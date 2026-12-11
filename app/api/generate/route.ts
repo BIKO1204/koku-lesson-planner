@@ -4,7 +4,7 @@ import OpenAI from "openai";
 
 export const runtime = "nodejs";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
+// Initialize only when processing a valid request.
 
 const JSON_SCHEMA: Record<string, any> = {
   type: "object",
@@ -172,7 +172,8 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const prompt = typeof body?.prompt === "string" ? body.prompt : "";
-  if (!prompt) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
+  if (prompt.length > 30000) return NextResponse.json({ error: "入力が長すぎます" }, { status: 413 });
+  if (!prompt.trim()) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
 
   const model = pickModel();
   const temperature = Number(process.env.GENERATE_TEMPERATURE ?? 0.4);
@@ -180,7 +181,28 @@ export async function POST(request: NextRequest) {
 
   const hoursFromBody = Number(body?.hours ?? 0); // いまClientは送ってないが、将来のために対応
   const hoursFromPrompt = extractHoursFromPrompt(prompt);
-  const expectedHours = Math.max(1, Math.floor(hoursFromBody || hoursFromPrompt || 1));
+  const requestedHours = hoursFromBody || hoursFromPrompt || 1;
+  if (!Number.isInteger(requestedHours) || requestedHours < 1 || requestedHours > 50) {
+    return NextResponse.json({ error: "授業時間数は1〜50の整数で指定してください" }, { status: 400 });
+  }
+  const expectedHours = requestedHours;
+  if (!process.env.OPENAI_API_KEY) {
+    return NextResponse.json({ error: "授業案生成サービスの設定を確認してください" }, { status: 503 });
+  }
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 45000, maxRetries: 0 });
+  const schema = {
+    ...JSON_SCHEMA,
+    required: [...JSON_SCHEMA.required, "単元名"],
+    properties: {
+      ...JSON_SCHEMA.properties,
+      "授業の流れ": {
+        type: "object",
+        additionalProperties: false,
+        properties: Object.fromEntries(Array.from({ length: expectedHours }, (_, i) => [`${i + 1}時間目`, { type: "string" }])),
+        required: Array.from({ length: expectedHours }, (_, i) => `${i + 1}時間目`),
+      },
+    },
+  };
 
   const system = `
 あなたは小学校国語の授業設計の専門家です。
@@ -207,7 +229,7 @@ export async function POST(request: NextRequest) {
       response_format: strictSchema
         ? {
             type: "json_schema",
-            json_schema: { name: "LessonPlan", strict: true, schema: JSON_SCHEMA },
+            json_schema: { name: "LessonPlan", strict: true, schema: schema },
           }
         : { type: "json_object" },
       messages: [
@@ -296,7 +318,7 @@ ${miss.join("、")}
       return res;
     } catch (e2: any) {
       return NextResponse.json(
-        { error: e2?.message || "Internal Error", modelUsed: model },
+        { error: "授業案生成に失敗しました。時間をおいて再試行してください。" },
         { status: 500 }
       );
     }
