@@ -2,24 +2,29 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged } from "firebase/auth";
+import { onIdTokenChanged } from "firebase/auth";
 import { auth } from "../lib/firebase";
 
 export default function AdminLink() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        setIsAdmin(false);
-        return;
+    let active = true;
+    let revision = 0;
+    const unsubscribe = onIdTokenChanged(auth, async (user) => {
+      const current = ++revision;
+      setIsAdmin(false);
+      if (!user) return;
+      try {
+        const { claims } = await user.getIdTokenResult();
+        if (active && current === revision) {
+          setIsAdmin(claims.admin === true || claims.role === "admin");
+        }
+      } catch {
+        if (active && current === revision) setIsAdmin(false);
       }
-      user.getIdTokenResult().then((idTokenResult) => {
-        console.log("Claims:", idTokenResult.claims);
-        setIsAdmin(!!idTokenResult.claims.admin);
-      });
     });
-    return () => unsubscribe();
+    return () => { active = false; unsubscribe(); };
   }, []);
 
   if (!isAdmin) return null;

@@ -1,5 +1,7 @@
 // app/api/generate/route.ts
 import { NextResponse, NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import OpenAI from "openai";
 
 export const runtime = "nodejs";
@@ -14,6 +16,7 @@ const JSON_SCHEMA: Record<string, any> = {
     "学年",
     "ジャンル",
     "教材名",
+    "単元名",
     "授業時間数",
     "単元の目標",
     "評価の観点",
@@ -28,7 +31,7 @@ const JSON_SCHEMA: Record<string, any> = {
     "ジャンル": { type: "string" },
 
     "教材名": { type: "string" },
-    "単元名": { type: "string" }, // 後方互換（任意）
+    "単元名": { type: "string" }, // 後方互換
 
     "授業時間数": { type: "integer", minimum: 1 },
 
@@ -49,7 +52,7 @@ const JSON_SCHEMA: Record<string, any> = {
 
     "授業の流れ": {
       type: "object",
-      patternProperties: { "^\\d+時間目$": { type: "string" } },
+      properties: {},
       additionalProperties: false,
     },
 
@@ -170,9 +173,15 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) {
+    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
+
   const body = await request.json().catch(() => null);
   const prompt = typeof body?.prompt === "string" ? body.prompt : "";
-  if (!prompt) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
+  if (prompt.length > 30000) return NextResponse.json({ error: "入力が長すぎます" }, { status: 413 });
+  if (!prompt.trim()) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
 
   const model = pickModel();
   const temperature = Number(process.env.GENERATE_TEMPERATURE ?? 0.4);
@@ -180,7 +189,10 @@ export async function POST(request: NextRequest) {
 
   const hoursFromBody = Number(body?.hours ?? 0); // いまClientは送ってないが、将来のために対応
   const hoursFromPrompt = extractHoursFromPrompt(prompt);
-  const expectedHours = Math.max(1, Math.floor(hoursFromBody || hoursFromPrompt || 1));
+  const expectedHours = Math.floor(hoursFromBody || hoursFromPrompt || 1);
+  if (!Number.isSafeInteger(expectedHours) || expectedHours < 1 || expectedHours > 100) {
+    return NextResponse.json({ error: "授業時間数は1〜100の整数で指定してください" }, { status: 400 });
+  }
 
   const system = `
 あなたは小学校国語の授業設計の専門家です。
@@ -191,7 +203,19 @@ export async function POST(request: NextRequest) {
 - 「評価の観点」は各観点2〜5項目の配列で、観察可能な行動で書く。
 - 「言語活動の工夫」は“何を／どの形式で／どう交流するか”が分かる具体で書く。
 - 入力が空欄の時間目は、前後の流れに整合するよう補完する。
-- 「教材名」を正式キーとして必ず含める（互換のため必要なら「単元名」も同値で含めてよい）。
+- 「教材名」を正式キーとして必ず含める（「単元名」にも同値を含める）。
+
+【教材根拠と授業の実用性】
+- 教師が入力した目標・教育観・活動を尊重し、学年と指導事項に即した到達像を設定する。すべての観点を毎時間評価する必要はない。
+- 本文や教材情報が未提供の場合、具体的な叙述・詩句・段落番号・筆者の意図を捏造しない。教師が本文で確認する箇所と確認方法を示し、仮の解釈は仮説として扱う。
+- 各時に発問、予想される子どもの反応（例として）、その反応に応じた手立て、活動の成果物と評価の見取りを具体化する。活動の数は授業時間内に収まるよう調整する。
+- 単元の言語活動は目標を達成するための手段とし、活動の完成だけを評価しない。
+
+【ジャンル別指導の専門性】
+- 詩：初読の印象や疑問を共有し、音読を通して語感・響き・リズム・行分け・連・反復・間・比喩や言葉の選択など、実際の作品に現れる特徴から焦点を選ぶ。語り手と作者を安易に同一視せず、情景や語り手の感じ方について複数の読みを、言葉を根拠に比較する。唯一の正解や作者の気持ち当てにしない。読みの変化を、音読の工夫とその理由、鑑賞文、または表現技法を生かした創作などで可視化する。創作を行う場合は読解と創作を往還させ、選んだ表現の効果を説明・推敲する機会を設ける。低学年は声に出す楽しさ・感覚、中学年は言葉と情景の関係、高学年は表現の効果・解釈の比較を目安にし、作品や目標によって調整する。詩を物語文のように山場や心情変化に当てはめない。
+- 説明文：問いと答え、段落相互の関係、要旨、事例の選択と順序、理由・根拠、図表の役割、筆者の説明の工夫から目標に合う焦点を選ぶ。高学年では書き手の意図や読者への効果を本文に基づいて検討し、構成の比較や説明文を書く活動につなげることもできる。すべての説明文を同じ三部構成に当てはめない。
+- 物語文：設定、人物の行動・会話・情景描写、人物相互の関係、出来事の展開、人物像や心情の変化などから作品に合う焦点を選ぶ。叙述を根拠に解釈を交流し、再読で解釈を更新する。創作を行う場合は読み取った構成・描写の工夫を活用し、読み手への効果を確かめる。
+- いずれも全項目を機械的に盛り込まず、学年・教材・単元目標に照らして選択する。
 
 【授業の流れ（表示要件）】
 - 各「n時間目」の値は、箇条書きや見出しに分けず、連続した文章（1〜2段落）として書く。
@@ -199,6 +223,19 @@ export async function POST(request: NextRequest) {
 - 各時間目の文章の冒頭に「〇時間目は」「第〇時は」などのラベルを付けない（文章から開始）。
   `.trim();
 
+  const hourKeys = Array.from({ length: expectedHours }, (_, i) => `${i + 1}時間目`);
+  const schema = {
+    ...JSON_SCHEMA,
+    properties: {
+      ...JSON_SCHEMA.properties,
+      "授業の流れ": {
+        type: "object",
+        properties: Object.fromEntries(hourKeys.map((key) => [key, { type: "string" }])),
+        required: hourKeys,
+        additionalProperties: false,
+      },
+    },
+  };
   const callOnce = async (userContent: string, strictSchema: boolean) => {
     const resp = await openai.chat.completions.create({
       model,
@@ -207,7 +244,7 @@ export async function POST(request: NextRequest) {
       response_format: strictSchema
         ? {
             type: "json_schema",
-            json_schema: { name: "LessonPlan", strict: true, schema: JSON_SCHEMA },
+            json_schema: { name: "LessonPlan", strict: true, schema },
           }
         : { type: "json_object" },
       messages: [
@@ -249,7 +286,7 @@ export async function POST(request: NextRequest) {
 欠けている時間目だけを、条件を満たす文章で補完してください。
 既存の時間目の文章は変更せず、欠けているキー（空文字を含む）だけを埋めてください。
 必ず「授業の流れ」に 1時間目〜${expectedHours}時間目 の全キーを含めてください。
-各時間の文章は120〜200字程度。冒頭に「〇時間目は」を付けない。箇条書き禁止。
+各時間の文章は、発問・活動・評価が具体的に伝わる分量にする。冒頭に「〇時間目は」を付けない。箇条書き禁止。
 
 【元の依頼プロンプト】
 ${prompt}
@@ -296,7 +333,7 @@ ${miss.join("、")}
       return res;
     } catch (e2: any) {
       return NextResponse.json(
-        { error: e2?.message || "Internal Error", modelUsed: model },
+        { error: "授業案の生成に失敗しました" },
         { status: 500 }
       );
     }

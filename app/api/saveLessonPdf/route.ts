@@ -1,44 +1,58 @@
 // app/api/saveLessonPdf/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
-import { initializeApp, cert, getApps, ServiceAccount } from "firebase-admin/app";
-import { getStorage } from "firebase-admin/storage";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
+import { getAdminStorage } from "@/lib/firebaseAdmin";
 import { google } from "googleapis";
 import type { JWTInput } from "google-auth-library";
 import { Readable } from "stream";
 
-// serviceAccount.jsonをimport（パスは環境に合わせて調整してください）
-import serviceAccountJson from "../../../serviceAccount.json";
+export const runtime = "nodejs";
 
-// ServiceAccount型にキャスト
-const serviceAccount = serviceAccountJson as ServiceAccount;
-
-const bucketName    = process.env.FIREBASE_STORAGE_BUCKET!;
-const driveFolderId = process.env.GOOGLE_DRIVE_FOLDER_ID!;
-if (!bucketName)    throw new Error("Missing env: FIREBASE_STORAGE_BUCKET");
-if (!driveFolderId) throw new Error("Missing env: GOOGLE_DRIVE_FOLDER_ID");
-
-const adminApp = !getApps().length
-  ? initializeApp({ credential: cert(serviceAccount), storageBucket: bucketName })
-  : getApps()[0];
-
-// バケット名を明示的に指定
-const bucket = getStorage(adminApp).bucket(bucketName);
-
-const auth  = new google.auth.GoogleAuth({
-  credentials: serviceAccount as unknown as JWTInput,
-  scopes: ["https://www.googleapis.com/auth/drive.file"],
-});
-const drive = google.drive({ version: "v3", auth });
+function getPdfServices() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  const bucketName = process.env.FIREBASE_STORAGE_BUCKET;
+  const driveFolderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+  if (!raw || !bucketName || !driveFolderId) {
+    throw new Error("PDF保存用のサーバー設定が不足しています");
+  }
+  const credentials = JSON.parse(raw) as JWTInput;
+  if (!credentials.client_email || !credentials.private_key) {
+    throw new Error("PDF保存用の認証設定が不完全です");
+  }
+  credentials.private_key = credentials.private_key.replace(/\\n/g, "\n");
+  const auth = new google.auth.GoogleAuth({
+    credentials,
+    scopes: ["https://www.googleapis.com/auth/drive.file"],
+  });
+  return {
+    bucket: getAdminStorage().bucket(bucketName),
+    drive: google.drive({ version: "v3", auth }),
+    driveFolderId,
+  };
+}
 
 export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) {
+    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
+
   try {
     const formData = await req.formData();
     const fileBlob = formData.get("file");
     if (!(fileBlob instanceof Blob)) {
-      throw new Error("file フィールドが見つかりません");
+      return NextResponse.json({ error: "PDFファイルが必要です" }, { status: 400 });
     }
 
+    if (fileBlob.size > 4 * 1024 * 1024) {
+      return NextResponse.json({ error: "PDFは4MB以下にしてください" }, { status: 413 });
+    }
+    if (fileBlob.type !== "application/pdf" || await fileBlob.slice(0, 5).text() !== "%PDF-") {
+      return NextResponse.json({ error: "PDF形式のファイルが必要です" }, { status: 400 });
+    }
+    const { bucket, drive, driveFolderId } = getPdfServices();
     const arrayBuf = await fileBlob.arrayBuffer();
     const buffer   = Buffer.from(arrayBuf);
 
@@ -46,7 +60,7 @@ export async function POST(req: NextRequest) {
       ? fileBlob.name
       : `lessonPdf-${Date.now()}.pdf`;
 
-    await bucket.file(`lessons/${filename}`).save(buffer, {
+    await bucket.file(`lessons/${encodeURIComponent(session.user.email)}/${crypto.randomUUID()}.pdf`).save(buffer, {
       contentType: "application/pdf",
     });
 
@@ -71,7 +85,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error("saveLessonPdf error:", err);
     return NextResponse.json(
-      { error: err.message || "PDF保存に失敗しました" },
+      { error: "PDF保存に失敗しました" },
       { status: 500 }
     );
   }

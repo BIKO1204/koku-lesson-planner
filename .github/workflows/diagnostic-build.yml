@@ -1,0 +1,31 @@
+name: Diagnostic build
+on:
+  push:
+    branches:
+      - fix/auth-and-generation-20261211
+permissions:
+  contents: read
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install tsc --noEmit
+      - name: Build without production credentials
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          # Non-production placeholders for static compilation only.
+          NEXT_PUBLIC_FIREBASE_API_KEY: 'AIzaSyCIPlaceholderNotARealFirebaseKey'
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: 'ci-placeholder.invalid'
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'ci-placeholder'
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: 'ci-placeholder.invalid'
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: '000000000000'
+          NEXT_PUBLIC_FIREBASE_APP_ID: '1:000000000000:web:0000000000000000'
+          OPENAI_API_KEY: 'sk-ci-placeholder-not-a-real-key'
