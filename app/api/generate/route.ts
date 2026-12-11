@@ -1,5 +1,7 @@
 // app/api/generate/route.ts
 import { NextResponse, NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import OpenAI from "openai";
 
 export const runtime = "nodejs";
@@ -171,9 +173,15 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) {
+    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
+
   const body = await request.json().catch(() => null);
   const prompt = typeof body?.prompt === "string" ? body.prompt : "";
-  if (!prompt) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
+  if (prompt.length > 30000) return NextResponse.json({ error: "入力が長すぎます" }, { status: 413 });
+  if (!prompt.trim()) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
 
   const model = pickModel();
   const temperature = Number(process.env.GENERATE_TEMPERATURE ?? 0.4);
@@ -313,7 +321,7 @@ ${miss.join("、")}
       return res;
     } catch (e2: any) {
       return NextResponse.json(
-        { error: e2?.message || "Internal Error", modelUsed: model },
+        { error: "授業案の生成に失敗しました" },
         { status: 500 }
       );
     }
