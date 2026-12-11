@@ -61,9 +61,10 @@ function Dashboard() {
       try {
         const res = await fetch("/api/firebase/custom-token", { cache: "no-store" });
         if (!res.ok) return;
-        const { token } = await res.json();
-        if (!token) return;
-        await signInWithCustomToken(auth, token);
+        const { customToken, token } = await res.json();
+        const firebaseToken = customToken ?? token;
+        if (typeof firebaseToken !== "string" || !firebaseToken) return;
+        await signInWithCustomToken(auth, firebaseToken);
       } catch { /* noop */ }
     })();
   }, []);
