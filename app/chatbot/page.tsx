@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { doc, setDoc } from "firebase/firestore";
-import { db } from "../firebaseConfig"; // firestore設定ファイル
+import { db, auth } from "../firebaseConfig"; // firestore設定ファイル
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { useSession, signOut } from "next-auth/react";
@@ -242,10 +242,11 @@ export default function KokuLessonChatBot() {
 
 上記情報をもとに、時間割形式（例：1時間目: ○○、2時間目: ○○）で授業案の詳細をJSONで返してください。`;
 
+      const idToken = await auth.currentUser?.getIdToken();
       const res = await fetch("/api/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
+        headers: { "Content-Type": "application/json", ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
+        body: JSON.stringify({ prompt, hours: Number(context["inputHours"]) }),
       });
 
       if (!res.ok) throw new Error(await res.text());
