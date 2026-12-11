@@ -14,6 +14,7 @@ const JSON_SCHEMA: Record<string, any> = {
     "学年",
     "ジャンル",
     "教材名",
+    "単元名",
     "授業時間数",
     "単元の目標",
     "評価の観点",
@@ -28,7 +29,7 @@ const JSON_SCHEMA: Record<string, any> = {
     "ジャンル": { type: "string" },
 
     "教材名": { type: "string" },
-    "単元名": { type: "string" }, // 後方互換（任意）
+    "単元名": { type: "string" }, // 後方互換
 
     "授業時間数": { type: "integer", minimum: 1 },
 
@@ -49,7 +50,7 @@ const JSON_SCHEMA: Record<string, any> = {
 
     "授業の流れ": {
       type: "object",
-      patternProperties: { "^\\d+時間目$": { type: "string" } },
+      properties: {},
       additionalProperties: false,
     },
 
@@ -180,7 +181,10 @@ export async function POST(request: NextRequest) {
 
   const hoursFromBody = Number(body?.hours ?? 0); // いまClientは送ってないが、将来のために対応
   const hoursFromPrompt = extractHoursFromPrompt(prompt);
-  const expectedHours = Math.max(1, Math.floor(hoursFromBody || hoursFromPrompt || 1));
+  const expectedHours = Math.floor(hoursFromBody || hoursFromPrompt || 1);
+  if (!Number.isSafeInteger(expectedHours) || expectedHours < 1 || expectedHours > 100) {
+    return NextResponse.json({ error: "授業時間数は1〜100の整数で指定してください" }, { status: 400 });
+  }
 
   const system = `
 あなたは小学校国語の授業設計の専門家です。
@@ -191,7 +195,7 @@ export async function POST(request: NextRequest) {
 - 「評価の観点」は各観点2〜5項目の配列で、観察可能な行動で書く。
 - 「言語活動の工夫」は“何を／どの形式で／どう交流するか”が分かる具体で書く。
 - 入力が空欄の時間目は、前後の流れに整合するよう補完する。
-- 「教材名」を正式キーとして必ず含める（互換のため必要なら「単元名」も同値で含めてよい）。
+- 「教材名」を正式キーとして必ず含める（「単元名」にも同値を含める）。
 
 【授業の流れ（表示要件）】
 - 各「n時間目」の値は、箇条書きや見出しに分けず、連続した文章（1〜2段落）として書く。
@@ -199,6 +203,19 @@ export async function POST(request: NextRequest) {
 - 各時間目の文章の冒頭に「〇時間目は」「第〇時は」などのラベルを付けない（文章から開始）。
   `.trim();
 
+  const hourKeys = Array.from({ length: expectedHours }, (_, i) => `${i + 1}時間目`);
+  const schema = {
+    ...JSON_SCHEMA,
+    properties: {
+      ...JSON_SCHEMA.properties,
+      "授業の流れ": {
+        type: "object",
+        properties: Object.fromEntries(hourKeys.map((key) => [key, { type: "string" }])),
+        required: hourKeys,
+        additionalProperties: false,
+      },
+    },
+  };
   const callOnce = async (userContent: string, strictSchema: boolean) => {
     const resp = await openai.chat.completions.create({
       model,
@@ -207,7 +224,7 @@ export async function POST(request: NextRequest) {
       response_format: strictSchema
         ? {
             type: "json_schema",
-            json_schema: { name: "LessonPlan", strict: true, schema: JSON_SCHEMA },
+            json_schema: { name: "LessonPlan", strict: true, schema },
           }
         : { type: "json_object" },
       messages: [
