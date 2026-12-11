@@ -1,10 +1,13 @@
 // app/api/generate/route.ts
 import { NextResponse, NextRequest } from "next/server";
 import OpenAI from "openai";
+import { getAdminAuth, getAdminDb } from "@/lib/firebaseAdmin";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/authOptions";
 
 export const runtime = "nodejs";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
+// Initialize only when processing a valid request.
 
 const JSON_SCHEMA: Record<string, any> = {
   type: "object",
@@ -172,7 +175,29 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const prompt = typeof body?.prompt === "string" ? body.prompt : "";
-  if (!prompt) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
+  if (prompt.length > 30000) return NextResponse.json({ error: "入力が長すぎます" }, { status: 413 });
+  if (!prompt.trim()) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
+
+  // Both existing login paths resolve to a Firebase UID.
+  let uid: string;
+  try {
+    const bearer = request.headers.get("authorization");
+    const auth = getAdminAuth();
+    if (bearer?.startsWith("Bearer ")) {
+      uid = (await auth.verifyIdToken(bearer.slice(7), true)).uid;
+    } else {
+      const session = await getServerSession(authOptions);
+      const email = session?.user?.email?.trim().toLowerCase();
+      if (!email) return NextResponse.json({ error: "ログインしてください" }, { status: 401 });
+      const user = await auth.getUserByEmail(email);
+      if (user.disabled) return NextResponse.json({ error: "利用できないアカウントです" }, { status: 403 });
+      uid = user.uid;
+    }
+  } catch (error) {
+    const code = (error as { code?: string })?.code;
+    if (code?.startsWith("auth/")) return NextResponse.json({ error: "ログインし直してください" }, { status: 401 });
+    return NextResponse.json({ error: "認証サービスを利用できません" }, { status: 503 });
+  }
 
   const model = pickModel();
   const temperature = Number(process.env.GENERATE_TEMPERATURE ?? 0.4);
@@ -180,7 +205,49 @@ export async function POST(request: NextRequest) {
 
   const hoursFromBody = Number(body?.hours ?? 0); // いまClientは送ってないが、将来のために対応
   const hoursFromPrompt = extractHoursFromPrompt(prompt);
-  const expectedHours = Math.max(1, Math.floor(hoursFromBody || hoursFromPrompt || 1));
+  const requestedHours = hoursFromBody || hoursFromPrompt || 1;
+  if (!Number.isInteger(requestedHours) || requestedHours < 1 || requestedHours > 50) {
+    return NextResponse.json({ error: "授業時間数は1〜50の整数で指定してください" }, { status: 400 });
+  }
+  const expectedHours = requestedHours;
+  if (!process.env.OPENAI_API_KEY) {
+    return NextResponse.json({ error: "授業案生成サービスの設定を確認してください" }, { status: 503 });
+  }
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 45000, maxRetries: 0 });
+  const schema = {
+    ...JSON_SCHEMA,
+    required: [...JSON_SCHEMA.required, "単元名"],
+    properties: {
+      ...JSON_SCHEMA.properties,
+      "授業の流れ": {
+        type: "object",
+        additionalProperties: false,
+        properties: Object.fromEntries(Array.from({ length: expectedHours }, (_, i) => [`${i + 1}時間目`, { type: "string" }])),
+        required: Array.from({ length: expectedHours }, (_, i) => `${i + 1}時間目`),
+      },
+    },
+  };
+
+  // Server-side atomic limits, shared across serverless instances.
+  // Count attempts (including failures) to bound provider costs.
+  const now = new Date();
+  const month = now.toISOString().slice(0, 7);
+  const day = now.toISOString().slice(0, 10);
+  const usage = getAdminDb().collection("_generationUsage").doc(uid);
+  try {
+    const allowed = await getAdminDb().runTransaction(async (tx) => {
+      const snap = await tx.get(usage);
+      const old = snap.data();
+      const monthly = old?.month === month ? Number(old.monthly || 0) : 0;
+      const daily = old?.day === day ? Number(old.daily || 0) : 0;
+      if (monthly >= 100 || daily >= 20) return false;
+      tx.set(usage, { month, day, monthly: monthly + 1, daily: daily + 1 });
+      return true;
+    });
+    if (!allowed) return NextResponse.json({ error: "生成回数の上限に達しました" }, { status: 429 });
+  } catch {
+    return NextResponse.json({ error: "利用回数の確認に失敗しました" }, { status: 503 });
+  }
 
   const system = `
 あなたは小学校国語の授業設計の専門家です。
@@ -207,7 +274,7 @@ export async function POST(request: NextRequest) {
       response_format: strictSchema
         ? {
             type: "json_schema",
-            json_schema: { name: "LessonPlan", strict: true, schema: JSON_SCHEMA },
+            json_schema: { name: "LessonPlan", strict: true, schema: schema },
           }
         : { type: "json_object" },
       messages: [
@@ -296,7 +363,7 @@ ${miss.join("、")}
       return res;
     } catch (e2: any) {
       return NextResponse.json(
-        { error: e2?.message || "Internal Error", modelUsed: model },
+        { error: "授業案生成に失敗しました。時間をおいて再試行してください。" },
         { status: 500 }
       );
     }
