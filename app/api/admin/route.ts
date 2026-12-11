@@ -3,26 +3,7 @@ export const runtime = "nodejs"; // ← これを必ず先頭に
 import { NextRequest, NextResponse } from "next/server";
 import admin from "firebase-admin";
 
-if (!admin.apps.length) {
-  const serviceAccountRaw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  let serviceAccount = null;
-  try {
-    if (!serviceAccountRaw) throw new Error("サービスアカウント情報が設定されていません。");
-    serviceAccount = JSON.parse(serviceAccountRaw);
-
-    // 「\\n」を「\n」に置換！（これが重要）
-    if (serviceAccount.private_key && typeof serviceAccount.private_key === "string") {
-      serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
-    }
-  } catch (e) {
-    throw new Error("サービスアカウント情報のJSON解析に失敗しました。" + (e instanceof Error ? e.message : ""));
-  }
-
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || undefined,
-  });
-}
+import { getAdminAuth } from "@/lib/firebaseAdmin";
 
 export async function GET(request: NextRequest) {
   if (request.method !== "GET") {
@@ -35,13 +16,13 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "認証トークンがありません。" }, { status: 401 });
     }
     const idToken = authHeader.split("Bearer ")[1];
-    const decodedToken = await admin.auth().verifyIdToken(idToken);
+    const decodedToken = await getAdminAuth().verifyIdToken(idToken, true);
 
     if (!(decodedToken.admin === true || decodedToken.role === "admin")) {
       return NextResponse.json({ error: "管理者権限がありません。" }, { status: 403 });
     }
 
-    const listUsersResult = await admin.auth().listUsers(1000);
+    const listUsersResult = await getAdminAuth().listUsers(1000);
     const users = listUsersResult.users.map((userRecord) => ({
       id: userRecord.uid,
       email: userRecord.email,
@@ -68,7 +49,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "認証トークンがありません。" }, { status: 401 });
     }
     const idToken = authHeader.split("Bearer ")[1];
-    const decodedToken = await admin.auth().verifyIdToken(idToken);
+    const decodedToken = await getAdminAuth().verifyIdToken(idToken, true);
 
     if (!(decodedToken.admin === true || decodedToken.role === "admin")) {
       return NextResponse.json({ error: "管理者権限がありません。" }, { status: 403 });
@@ -100,10 +81,11 @@ export async function POST(request: NextRequest) {
     const promises = [];
     if (role !== undefined) {
       const isAdmin = role === "admin";
-      promises.push(admin.auth().setCustomUserClaims(uid, { role, admin: isAdmin }));
+      const target = await getAdminAuth().getUser(uid);
+      promises.push(getAdminAuth().setCustomUserClaims(uid, { ...target.customClaims, role, admin: isAdmin }));
     }
     if ("disabled" in updateParams) {
-      promises.push(admin.auth().updateUser(uid, updateParams));
+      promises.push(getAdminAuth().updateUser(uid, updateParams));
     }
 
     await Promise.all(promises);
