@@ -1,6 +1,8 @@
 // app/api/saveLessonPdf/route.ts
 
 import { NextResponse, NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import { getAdminStorage } from "@/lib/firebaseAdmin";
 import { google } from "googleapis";
 import type { JWTInput } from "google-auth-library";
@@ -32,13 +34,24 @@ function getPdfServices() {
 }
 
 export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) {
+    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
+
   try {
     const formData = await req.formData();
     const fileBlob = formData.get("file");
     if (!(fileBlob instanceof Blob)) {
-      throw new Error("file フィールドが見つかりません");
+      return NextResponse.json({ error: "PDFファイルが必要です" }, { status: 400 });
     }
 
+    if (fileBlob.size > 4 * 1024 * 1024) {
+      return NextResponse.json({ error: "PDFは4MB以下にしてください" }, { status: 413 });
+    }
+    if (fileBlob.type !== "application/pdf" || await fileBlob.slice(0, 5).text() !== "%PDF-") {
+      return NextResponse.json({ error: "PDF形式のファイルが必要です" }, { status: 400 });
+    }
     const { bucket, drive, driveFolderId } = getPdfServices();
     const arrayBuf = await fileBlob.arrayBuffer();
     const buffer   = Buffer.from(arrayBuf);
@@ -47,7 +60,7 @@ export async function POST(req: NextRequest) {
       ? fileBlob.name
       : `lessonPdf-${Date.now()}.pdf`;
 
-    await bucket.file(`lessons/${filename}`).save(buffer, {
+    await bucket.file(`lessons/${encodeURIComponent(session.user.email)}/${crypto.randomUUID()}.pdf`).save(buffer, {
       contentType: "application/pdf",
     });
 
