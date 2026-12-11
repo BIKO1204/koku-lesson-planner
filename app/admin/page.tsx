@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAuth } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 type User = {
   id: string;
@@ -17,39 +18,41 @@ export default function AdminPage() {
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // ここでカスタムクレームをログ出力して確認
-  useEffect(() => {
-    const auth = getAuth();
-    auth.currentUser?.getIdTokenResult().then((idTokenResult) => {
-      console.log("クライアント側のカスタムクレーム:", idTokenResult.claims);
-    });
-  }, []);
-
   async function getAuthToken() {
-    const auth = getAuth();
     const user = auth.currentUser;
     if (!user) throw new Error("ログインしていません");
-    return await user.getIdToken(true);
+    return user.getIdToken(true);
   }
 
   useEffect(() => {
-    async function fetchUsers() {
+    let active = true;
+    let revision = 0;
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      const current = ++revision;
+      const isCurrent = () => active && revision === current;
+      setUsers([]);
+      setErrorMsg(null);
+      if (!user) {
+        setLoading(false);
+        setErrorMsg("認証が完了していません。ログイン状態をご確認ください。");
+        return;
+      }
+      setLoading(true);
       try {
-        const token = await getAuthToken();
+        const token = await user.getIdToken(true);
         const res = await fetch("/api/admin", {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "ユーザー一覧取得エラー");
-        setUsers(data.users);
+        if (isCurrent()) setUsers(data.users);
       } catch (error) {
-        console.error("ユーザー取得エラー:", error);
-        setErrorMsg("ユーザー取得に失敗しました");
+        if (isCurrent()) setErrorMsg(error instanceof Error ? error.message : "ユーザー取得に失敗しました");
       } finally {
-        setLoading(false);
+        if (isCurrent()) setLoading(false);
       }
-    }
-    fetchUsers();
+    });
+    return () => { active = false; unsubscribe(); };
   }, []);
 
   async function handleUpdate(user: User) {
