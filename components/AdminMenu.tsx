@@ -1,13 +1,13 @@
 "use client";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 import { useEffect, useState } from "react";
-import { getAuth } from "firebase/auth";
 
 export default function AdminMenu() {
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
-    const auth = getAuth();
+    const auth = getFirebaseAuth();
     const user = auth.currentUser;
 
     if (!user) {

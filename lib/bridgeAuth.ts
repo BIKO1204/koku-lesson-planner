@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
-import { auth } from "@/lib/firebase";
+import { getFirebaseAuth } from "@/lib/firebase";
 import {
   browserLocalPersistence,
   setPersistence,
@@ -19,6 +19,7 @@ import {
  * - 未ログイン or 異なるUIDなら再サインイン
  */
 export async function ensureFirebaseAuth(): Promise<void> {
+  const auth = getFirebaseAuth();
   // 既に同一UIDで入っていれば何もしない
   const current = auth.currentUser;
   if (current?.uid?.startsWith("nextauth:")) {

@@ -1,10 +1,11 @@
 "use client";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "./contexts/AuthContext";
-import { getAuth, onAuthStateChanged, signInWithCustomToken } from "firebase/auth";
+import { onAuthStateChanged, signInWithCustomToken } from "firebase/auth";
 
 /* =========================================================
  * HomeRedirect（変更なし）
@@ -56,7 +57,7 @@ function Dashboard() {
   // NextAuth → Firebase ブリッジ（未ログインなら custom token サインイン）
   useEffect(() => {
     (async () => {
-      const auth = getAuth();
+      const auth = getFirebaseAuth();
       if (auth.currentUser) return;
       try {
         const res = await fetch("/api/firebase/custom-token", { cache: "no-store" });
@@ -70,7 +71,7 @@ function Dashboard() {
 
   // Firebase claimsで管理者判定
   useEffect(() => {
-    const auth = getAuth();
+    const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (!u) return setIsAdmin(false);
       try {

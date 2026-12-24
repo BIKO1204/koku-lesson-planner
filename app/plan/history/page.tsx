@@ -4,7 +4,7 @@ import React, { useEffect, useState, CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { db } from "../../firebaseConfig";
+import { getDb } from "@/lib/firebase";
 import {
   collection,
   getDocs,
@@ -109,7 +109,7 @@ async function findLinkedPracticeRecords(id: string, userEmail: string) {
   const linked: string[] = [];
   for (const coll of PRACTICE_COLLECTIONS) {
     try {
-      const snap = await getDoc(doc(db, coll, id));
+      const snap = await getDoc(doc(getDb(), coll, id));
       if (snap.exists()) {
         const data = snap.data() as any;
         if (!userEmail || data?.author === userEmail) {
@@ -217,7 +217,7 @@ export default function HistoryPage() {
     if (!userEmail) return [];
     const all: LessonPlan[] = [];
     for (const coll of LESSON_PLAN_COLLECTIONS) {
-      const q = query(collection(db, coll), where("author", "==", userEmail));
+      const q = query(collection(getDb(), coll), where("author", "==", userEmail));
       const snap = await getDocs(q);
       snap.forEach((d) => {
         const data = d.data() as any;
@@ -316,7 +316,7 @@ export default function HistoryPage() {
     try {
       for (const coll of LESSON_PLAN_COLLECTIONS) {
         try {
-          await deleteDoc(doc(db, coll, id));
+          await deleteDoc(doc(getDb(), coll, id));
           remoteDeleted = true;
         } catch {
           /* そのコレクションに無ければ無視 */

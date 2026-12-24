@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY, // .envなどで設定してください
-});
+import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,6 +21,7 @@ ${feedbackText}
 【更新案】
 `;
 
+    const openai = getOpenAI();
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [{ role: "user", content: prompt }],
@@ -34,6 +31,9 @@ ${feedbackText}
 
     return NextResponse.json({ result });
   } catch (error) {
+    if (error instanceof OpenAIConfigError) {
+      return NextResponse.json({ error: OPENAI_CONFIG_ERROR_MESSAGE }, { status: 503 });
+    }
     console.error("updateEducationModel API error:", error);
     return NextResponse.json({ error: "APIエラーが発生しました。" }, { status: 500 });
   }

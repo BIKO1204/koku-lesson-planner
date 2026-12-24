@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 
 export async function POST(request: Request) {
   try {
@@ -28,6 +24,7 @@ ${feedbackText}
 philosophy, evaluationFocus, languageFocus, childFocus
 `;
 
+    const openai = getOpenAI();
     const completion = await openai.chat.completions.create({
       model: "gpt-4",
       messages: [{ role: "user", content: prompt }],
@@ -49,6 +46,9 @@ philosophy, evaluationFocus, languageFocus, childFocus
 
     return NextResponse.json(updatedModel);
   } catch (error) {
+    if (error instanceof OpenAIConfigError) {
+      return NextResponse.json({ error: OPENAI_CONFIG_ERROR_MESSAGE }, { status: 503 });
+    }
     console.error(error);
     return NextResponse.json(
       { error: "解析に失敗しました。" },

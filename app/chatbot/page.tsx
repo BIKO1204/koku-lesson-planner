@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { doc, setDoc } from "firebase/firestore";
-import { db } from "../firebaseConfig"; // firestore設定ファイル
+import { getDb } from "@/lib/firebase";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { useSession, signOut } from "next-auth/react";
@@ -273,7 +273,7 @@ export default function KokuLessonChatBot() {
     }
     try {
       const id = Date.now().toString();
-      await setDoc(doc(db, "lesson_plans", id), {
+      await setDoc(doc(getDb(), "lesson_plans", id), {
         context,
         evalKnowledge,
         evalThinking,

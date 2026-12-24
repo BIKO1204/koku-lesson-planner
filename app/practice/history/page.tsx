@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { openDB } from "idb";
 import { signOut, useSession } from "next-auth/react";
-import { db } from "../../firebaseConfig";
+import { getDb } from "@/lib/firebase";
 import {
   collection,
   getDocs,
@@ -90,7 +90,7 @@ async function fetchRemotePracticeRecords(userEmail: string): Promise<PracticeRe
   if (!userEmail) return [];
   const all: PracticeRecord[] = [];
   for (const coll of PRACTICE_COLLECTIONS) {
-    const qy = query(collection(db, coll), where("author", "==", userEmail));
+    const qy = query(collection(getDb(), coll), where("author", "==", userEmail));
     const snap = await getDocs(qy);
     snap.forEach((d) => {
       const data = d.data() as any;
@@ -116,7 +116,7 @@ async function fetchRemotePracticeRecords(userEmail: string): Promise<PracticeRe
 async function fetchAllLessonPlans(): Promise<LessonPlan[]> {
   let allPlans: LessonPlan[] = [];
   for (const collectionName of LESSON_PLAN_COLLECTIONS) {
-    const snap = await getDocs(collection(db, collectionName));
+    const snap = await getDocs(collection(getDb(), collectionName));
     const plans = snap.docs.map((d) => ({
       id: d.id,
       modelType: normalizeModelType(collectionName), // => reading など
@@ -220,7 +220,7 @@ export default function PracticeHistoryPage() {
       await deleteLocalRecord(lessonId);
       for (const coll of PRACTICE_COLLECTIONS) {
         try {
-          await deleteDocFs(doc(db, coll, lessonId));
+          await deleteDocFs(doc(getDb(), coll, lessonId));
         } catch {
           /* 無しは無視 */
         }
@@ -242,7 +242,7 @@ export default function PracticeHistoryPage() {
     const unit = rec.unitName || rec.lessonTitle || "";
 
     try {
-      const existing = await getDoc(doc(db, coll, rec.lessonId));
+      const existing = await getDoc(doc(getDb(), coll, rec.lessonId));
       if (existing.exists()) {
         alert("この授業案は既に存在します。");
         setLessonPlans((prev) =>
@@ -283,7 +283,7 @@ export default function PracticeHistoryPage() {
       };
 
       await setDoc(
-        doc(db, coll, rec.lessonId),
+        doc(getDb(), coll, rec.lessonId),
         {
           author: authorEmail,
           grade: rec.grade || "",
@@ -320,7 +320,7 @@ export default function PracticeHistoryPage() {
     setSharingId(rec.lessonId);
     try {
       await setDoc(
-        doc(db, coll, rec.lessonId),
+        doc(getDb(), coll, rec.lessonId),
         {
           isShared: true, // 新スキーマ想定
           shared: true, // 互換フィールド

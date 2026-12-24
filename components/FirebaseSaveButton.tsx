@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { collection, addDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
 import { useSession } from "next-auth/react";  // 追加
 
 export type FirestoreSaveButtonProps = {
@@ -22,7 +22,7 @@ export default function FirestoreSaveButton({ data, className = "" }: FirestoreS
 
     setLoading(true);
     try {
-      await addDoc(collection(db, "lesson_plans"), {
+      await addDoc(collection(getDb(), "lesson_plans"), {
         ...data,
         author: session.user.email,   // ← ここで投稿者のメールをセット！
         timestamp: new Date().toISOString(),

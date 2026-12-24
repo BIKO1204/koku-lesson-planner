@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { signInWithCustomToken, signOut as fbSignOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 export default function FirebaseAuthGate() {
   const { data: session, status } = useSession();
@@ -18,7 +18,7 @@ export default function FirebaseAuthGate() {
 
         // NextAuth が未ログインなら Firebase もログアウト
         if (status === "unauthenticated") {
-          if (auth.currentUser) await fbSignOut(auth);
+          if (getFirebaseAuth().currentUser) await fbSignOut(getFirebaseAuth());
           return;
         }
 
@@ -28,7 +28,7 @@ export default function FirebaseAuthGate() {
         if (!email) return;
 
         // すでに Firebase ログイン済みなら基本何もしない
-        if (auth.currentUser) return;
+        if (getFirebaseAuth().currentUser) return;
 
         // custom token 取得 → Firebaseサインイン
         const res = await fetch("/api/firebase/custom-token", { method: "GET" });
@@ -39,7 +39,7 @@ export default function FirebaseAuthGate() {
         if (!customToken) throw new Error("customToken missing in response");
 
         if (cancelled) return;
-        await signInWithCustomToken(auth, customToken);
+        await signInWithCustomToken(getFirebaseAuth(), customToken);
       } catch (e) {
         console.error("FirebaseAuthGate failed:", e);
       }

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { onIdTokenChanged } from "firebase/auth";
-import { auth } from "../lib/firebase";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 export default function AdminLink() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -11,7 +11,7 @@ export default function AdminLink() {
   useEffect(() => {
     let active = true;
     let revision = 0;
-    const unsubscribe = onIdTokenChanged(auth, async (user) => {
+    const unsubscribe = onIdTokenChanged(getFirebaseAuth(), async (user) => {
       const current = ++revision;
       setIsAdmin(false);
       if (!user) return;

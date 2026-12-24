@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { db } from "../lib/firebase";
+import { getDb } from "@/lib/firebase";
 import { collection, addDoc, query, onSnapshot, orderBy } from "firebase/firestore";
 
 export default function PracticeDetailWithComments() {
@@ -13,7 +13,7 @@ export default function PracticeDetailWithComments() {
   const lessonId = "exampleLessonId"; // 実際はpropsやURLから取得してください
 
   useEffect(() => {
-    const commentsRef = collection(db, "practiceRecords", lessonId, "comments");
+    const commentsRef = collection(getDb(), "practiceRecords", lessonId, "comments");
     const q = query(commentsRef, orderBy("createdAt"));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       setComments(snapshot.docs.map(doc => doc.data() as { text: string; userId?: string }));
@@ -25,7 +25,7 @@ export default function PracticeDetailWithComments() {
   const postComment = async () => {
     if (!newComment.trim()) return;
     try {
-      const commentsRef = collection(db, "practiceRecords", lessonId, "comments");
+      const commentsRef = collection(getDb(), "practiceRecords", lessonId, "comments");
       await addDoc(commentsRef, {
         text: newComment.trim(),
         createdAt: new Date(),

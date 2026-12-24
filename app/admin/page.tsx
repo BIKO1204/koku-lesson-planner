@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 type User = {
   id: string;
@@ -19,7 +19,7 @@ export default function AdminPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function getAuthToken() {
-    const user = auth.currentUser;
+    const user = getFirebaseAuth().currentUser;
     if (!user) throw new Error("ログインしていません");
     return user.getIdToken(true);
   }
@@ -27,7 +27,7 @@ export default function AdminPage() {
   useEffect(() => {
     let active = true;
     let revision = 0;
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onAuthStateChanged(getFirebaseAuth(), async (user) => {
       const current = ++revision;
       const isCurrent = () => active && revision === current;
       setUsers([]);

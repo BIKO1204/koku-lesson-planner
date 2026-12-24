@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 
 export async function POST(request: Request) {
   try {
@@ -16,6 +12,7 @@ export async function POST(request: Request) {
       );
     }
 
+    const openai = getOpenAI();
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages,
@@ -24,6 +21,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ result: completion.choices[0].message });
   } catch (error) {
+    if (error instanceof OpenAIConfigError) {
+      return NextResponse.json({ error: OPENAI_CONFIG_ERROR_MESSAGE }, { status: 503 });
+    }
     console.error("OpenAI API error:", error);
     return NextResponse.json(
       { error: "OpenAI API request failed" },

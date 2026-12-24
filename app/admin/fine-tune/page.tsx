@@ -1,8 +1,9 @@
 // app/admin/fine-tune/page.tsx
 "use client";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 import React, { useEffect, useState } from "react";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 
 type Target = "plan" | "practice"; // ★ UIも内部もこれで統一
 
@@ -24,12 +25,12 @@ export default function AdminFineTunePage() {
   const [uid, setUid] = useState<string | null>(null);
 
   useEffect(() => {
-    const auth = getAuth();
+    const auth = getFirebaseAuth();
     return onAuthStateChanged(auth, (u) => setUid(u?.uid ?? null));
   }, []);
 
   async function getBearer() {
-    const auth = getAuth();
+    const auth = getFirebaseAuth();
     const u = auth.currentUser;
     if (!u) throw new Error("Not logged in");
     const token = await u.getIdToken(true);

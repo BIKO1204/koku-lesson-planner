@@ -3,6 +3,7 @@ node_modules/
 
 # 環境変数ファイルは除外
 .env*
+!.env.example
 env.local
 
 # Firebaseサービスアカウントファイルは除外（プロジェクトルート直下）

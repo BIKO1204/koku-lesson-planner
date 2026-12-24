@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../contexts/AuthContext";
 import { doc, getDoc } from "firebase/firestore";  // updateDoc を外しました
-import { db } from "../firebaseConfig.js";
+import { getDb } from "@/lib/firebase";
 
 export default function RegisterPage() {
   const { user, signup, loading } = useAuth();
@@ -35,7 +35,7 @@ export default function RegisterPage() {
       setError("招待コードを入力してください。");
       return;
     }
-    const inviteRef = doc(db, "invites", inviteCode.trim());
+    const inviteRef = doc(getDb(), "invites", inviteCode.trim());
     const snap = await getDoc(inviteRef);
     if (!snap.exists()) {
       setError("招待コードが見つかりません。");

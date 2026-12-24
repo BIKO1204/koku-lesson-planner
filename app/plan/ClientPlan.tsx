@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, CSSProperties, FormEvent } from "
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Papa from "papaparse";
-import { db, auth } from "../firebaseConfig";
+import { getDb, getFirebaseAuth } from "@/lib/firebase";
 import {
   doc,
   setDoc,
@@ -535,7 +535,7 @@ export default function ClientPlan() {
   /** Firebase認証UID（クラウド下書き用） */
   const [uid, setUid] = useState<string | null>(null);
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => setUid(u?.uid ?? null));
+    const unsub = onAuthStateChanged(getFirebaseAuth(), (u) => setUid(u?.uid ?? null));
     return () => unsub();
   }, []);
 
@@ -623,7 +623,7 @@ export default function ClientPlan() {
     let mounted = true;
     (async () => {
       try {
-        const colRef = collection(db, "educationModels");
+        const colRef = collection(getDb(), "educationModels");
         const snapshot = await getDocs(colRef);
         if (!mounted) return;
         const models = snapshot.docs.map((docSnap) => {
@@ -722,7 +722,7 @@ export default function ClientPlan() {
       let cloud: any = null;
       if (uid) {
         try {
-          const snap = await getDoc(doc(db, "lesson_plan_drafts", uid));
+          const snap = await getDoc(doc(getDb(), "lesson_plan_drafts", uid));
           if (snap.exists()) cloud = snap.data()?.payload ?? null;
         } catch (e) {
           console.warn("クラウド下書きの読み込みに失敗:", e);
@@ -835,7 +835,7 @@ export default function ClientPlan() {
     if (!uid) return;
     try {
       await setDoc(
-        doc(db, "lesson_plan_drafts", uid),
+        doc(getDb(), "lesson_plan_drafts", uid),
         { ownerUid: uid, payload: draft, updatedAt: serverTimestamp() },
         { merge: true }
       );
@@ -1310,7 +1310,7 @@ export default function ClientPlan() {
     // Firestore保存先（4分類コレクション）
     try {
       await setDoc(
-        doc(db, selectedAuthor.collection, idToUse),
+        doc(getDb(), selectedAuthor.collection, idToUse),
         {
           ownerUid: uid,
 
@@ -1390,7 +1390,7 @@ export default function ClientPlan() {
       localStorage.removeItem(EDIT_KEY);
       if (uid) {
         await setDoc(
-          doc(db, "lesson_plan_drafts", uid),
+          doc(getDb(), "lesson_plan_drafts", uid),
           { ownerUid: uid, payload: null, updatedAt: serverTimestamp() },
           { merge: true }
         );
@@ -1752,7 +1752,7 @@ export default function ClientPlan() {
                 if (uid) {
                   try {
                     await setDoc(
-                      doc(db, "lesson_plan_drafts", uid),
+                      doc(getDb(), "lesson_plan_drafts", uid),
                       { ownerUid: uid, payload: null, updatedAt: serverTimestamp() },
                       { merge: true }
                     );

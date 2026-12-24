@@ -2,11 +2,9 @@
 import { NextResponse, NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
-import OpenAI from "openai";
+import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 
 export const runtime = "nodejs";
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
 const JSON_SCHEMA: Record<string, any> = {
   type: "object",
@@ -192,6 +190,16 @@ export async function POST(request: NextRequest) {
   const expectedHours = Math.floor(hoursFromBody || hoursFromPrompt || 1);
   if (!Number.isSafeInteger(expectedHours) || expectedHours < 1 || expectedHours > 100) {
     return NextResponse.json({ error: "授業時間数は1〜100の整数で指定してください" }, { status: 400 });
+  }
+
+  let openai: ReturnType<typeof getOpenAI>;
+  try {
+    openai = getOpenAI();
+  } catch (e) {
+    if (e instanceof OpenAIConfigError) {
+      return NextResponse.json({ error: OPENAI_CONFIG_ERROR_MESSAGE }, { status: 503 });
+    }
+    throw e;
   }
 
   const system = `

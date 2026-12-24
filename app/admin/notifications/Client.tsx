@@ -12,7 +12,7 @@ import {
   doc,
   serverTimestamp,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
 
 type Notification = {
   id: string;
@@ -43,7 +43,7 @@ export default function NotificationAdmin() {
 
   // リアルタイム購読
   useEffect(() => {
-    const qy = query(collection(db, "通知"), orderBy("createdAt", "desc"));
+    const qy = query(collection(getDb(), "通知"), orderBy("createdAt", "desc"));
     const unsub = onSnapshot(
       qy,
       (snap) => {
@@ -78,7 +78,7 @@ export default function NotificationAdmin() {
     }
     try {
       setSubmitting(true);
-      await addDoc(collection(db, "通知"), {
+      await addDoc(collection(getDb(), "通知"), {
         title: newTitle.trim(),
         message: newMessage.trim(),
         visible: newVisible,
@@ -123,7 +123,7 @@ export default function NotificationAdmin() {
     }
     try {
       setSaving(true);
-      const ref = doc(db, "通知", editingId);
+      const ref = doc(getDb(), "通知", editingId);
       await updateDoc(ref, {
         title: editTitle.trim(),
         message: editMessage.trim(),
@@ -143,7 +143,7 @@ export default function NotificationAdmin() {
   // 表示/非表示トグル
   async function toggleVisible(id: string, current: boolean) {
     try {
-      const ref = doc(db, "通知", id);
+      const ref = doc(getDb(), "通知", id);
       await updateDoc(ref, { visible: !current });
       setOkMsg(current ? "非表示にしました" : "表示にしました");
       setTimeout(() => setOkMsg(null), 2000);
@@ -157,7 +157,7 @@ export default function NotificationAdmin() {
   async function deleteNotification(id: string) {
     if (!confirm("この通知を削除しますか？")) return;
     try {
-      const ref = doc(db, "通知", id);
+      const ref = doc(getDb(), "通知", id);
       await deleteDoc(ref);
       setOkMsg("通知を削除しました");
       setTimeout(() => setOkMsg(null), 2000);

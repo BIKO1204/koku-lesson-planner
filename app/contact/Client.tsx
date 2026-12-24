@@ -1,7 +1,8 @@
 "use client";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 
 type FormState = {
   name: string;
@@ -31,7 +32,7 @@ export default function ContactClient() {
 
   // ログインしていれば、初期値を自動入力
   useEffect(() => {
-    const auth = getAuth();
+    const auth = getFirebaseAuth();
     const unsub = onAuthStateChanged(auth, (u) => {
       if (!u) return;
       setForm((prev) => ({

@@ -15,11 +15,10 @@ import {
   increment,
   runTransaction,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb, getFirebaseStorage } from "@/lib/firebase";
 import { useSession, signOut } from "next-auth/react";
 
 import {
-  getStorage,
   ref as storageRef,
   uploadBytes,
   getDownloadURL,
@@ -164,7 +163,6 @@ export default function PracticeSharePage() {
   // ▼ PDF匿名化チェック状態（レッスンIDごと）
   const [pdfConfirm, setPdfConfirm] = useState<Record<string, boolean>>({});
 
-  const storage = getStorage();
   const isMobile = useIsMobile();
 
   // メニュー開閉
@@ -185,7 +183,7 @@ export default function PracticeSharePage() {
     let allRecords: PracticeRecord[] = [];
 
     modelCollections.forEach((colName) => {
-      const qy = query(collection(db, colName), orderBy("practiceDate", "desc"));
+      const qy = query(collection(getDb(), colName), orderBy("practiceDate", "desc"));
       const unsubscribe = onSnapshot(qy, (snapshot) => {
         const recs: PracticeRecord[] = snapshot.docs
           .map((docSnap) => {
@@ -226,7 +224,7 @@ export default function PracticeSharePage() {
     let allPlans: LessonPlan[] = [];
 
     lessonPlanCollections.forEach((colName) => {
-      const qy = query(collection(db, colName));
+      const qy = query(collection(getDb(), colName));
       const unsubscribe = onSnapshot(qy, (snapshot) => {
         const plansData: LessonPlan[] = snapshot.docs.map((docSnap) => ({
           id: docSnap.id,
@@ -332,10 +330,10 @@ export default function PracticeSharePage() {
       return;
     }
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, lessonId);
+    const docRef = doc(getDb(), collectionName, lessonId);
 
     try {
-      await runTransaction(db, async (transaction) => {
+      await runTransaction(getDb(), async (transaction) => {
         const snap = await transaction.get(docRef);
         if (!snap.exists()) throw new Error("該当データがありません");
         const data = snap.data() as any;
@@ -388,7 +386,7 @@ export default function PracticeSharePage() {
       return;
     }
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, lessonId);
+    const docRef = doc(getDb(), collectionName, lessonId);
 
     try {
       await updateDoc(docRef, {
@@ -446,7 +444,7 @@ export default function PracticeSharePage() {
       comment: editingCommentText,
     };
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, recordId);
+    const docRef = doc(getDb(), collectionName, recordId);
     try {
       await updateDoc(docRef, { comments: updatedComments });
       cancelEditComment();
@@ -473,7 +471,7 @@ export default function PracticeSharePage() {
     const updatedComments = [...record.comments];
     updatedComments.splice(index, 1);
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, recordId);
+    const docRef = doc(getDb(), collectionName, recordId);
     try {
       await updateDoc(docRef, { comments: updatedComments });
     } catch (e) {
@@ -508,11 +506,11 @@ export default function PracticeSharePage() {
 
     setUploadingPdfIds((prev) => [...prev, lessonId]);
     try {
-      const pdfRef = storageRef(storage, `practiceRecords/${lessonId}/${file.name}`);
+      const pdfRef = storageRef(getFirebaseStorage(), `practiceRecords/${lessonId}/${file.name}`);
       await uploadBytes(pdfRef, file);
       const url = await getDownloadURL(pdfRef);
       const collectionName = `practiceRecords_${record.modelType}`;
-      const docRef = doc(db, collectionName, lessonId);
+      const docRef = doc(getDb(), collectionName, lessonId);
 
       const newPdfFiles = record.pdfFiles ? [...record.pdfFiles] : [];
       newPdfFiles.push({ url, name: file.name });
@@ -549,11 +547,11 @@ export default function PracticeSharePage() {
 
     setUploadingPdfIds((prev) => [...prev, lessonId]);
     try {
-      const pdfRef = storageRef(storage, `practiceRecords/${lessonId}/${pdfName}`);
+      const pdfRef = storageRef(getFirebaseStorage(), `practiceRecords/${lessonId}/${pdfName}`);
       await deleteObject(pdfRef);
 
       const collectionName = `practiceRecords_${record.modelType}`;
-      const docRef = doc(db, collectionName, lessonId);
+      const docRef = doc(getDb(), collectionName, lessonId);
       const newPdfFiles = (record.pdfFiles || []).filter((p) => p.name !== pdfName);
 
       await updateDoc(docRef, { pdfFiles: newPdfFiles });
@@ -1486,7 +1484,7 @@ export default function PracticeSharePage() {
                             return;
 
                           const collectionName = `practiceRecords_${record.modelType}`;
-                          const docRef = doc(db, collectionName, r.lessonId);
+                          const docRef = doc(getDb(), collectionName, r.lessonId);
                           updateDoc(docRef, { isShared: false })
                             .then(() =>
                               alert("共有を解除しました（個人の実践記録は残っています）")

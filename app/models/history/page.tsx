@@ -14,7 +14,7 @@ import {
   updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
 
 /* =========================
  * 型
@@ -234,7 +234,7 @@ function PortfolioEditor({
         reflection: reflection || undefined,
         portfolioUpdatedAt: serverTimestamp(),
       };
-      await updateDoc(doc(db, "educationModelsHistory", data.id), payload as any);
+      await updateDoc(doc(getDb(), "educationModelsHistory", data.id), payload as any);
       onSaved(payload);
     } catch (e) {
       console.error(e);
@@ -337,7 +337,7 @@ export default function GroupedHistoryPage() {
       setGroupedHistories([]);
       return;
     }
-    const colRef = collection(db, "educationModelsHistory");
+    const colRef = collection(getDb(), "educationModelsHistory");
     const qy = query(colRef, where("creatorId", "==", userId), orderBy("updatedAt", "desc"));
 
     const unsub = onSnapshot(
@@ -381,7 +381,7 @@ export default function GroupedHistoryPage() {
   const deleteHistory = async (id: string) => {
     if (!confirm("この履歴を削除しますか？")) return;
     try {
-      await deleteDoc(doc(db, "educationModelsHistory", id));
+      await deleteDoc(doc(getDb(), "educationModelsHistory", id));
       setGroupedHistories((prev) =>
         prev
           .map((g) => ({ ...g, histories: g.histories.filter((h) => h.id !== id) }))
