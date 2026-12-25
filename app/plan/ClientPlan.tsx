@@ -549,7 +549,14 @@ export default function ClientPlan() {
   const [unit, setUnit] = useState("");
   const [hours, setHours] = useState("");
   const [unitGoal, setUnitGoal] = useState("");
-  const [materialMemo, setMaterialMemo] = useState("");
+  const [memoFields, setMemoFields] = useState<Record<string, string>>({});
+  const materialMemo = [
+    ["作者・出典", memoFields.author], ["あらすじ・内容の概要", memoFields.summary],
+    ["中心人物", memoFields.mainCharacter], ["対人物", memoFields.counterCharacter],
+    ["はじめ", memoFields.beginning], ["中", memoFields.middle], ["終わり", memoFields.ending],
+    ["クライマックス", memoFields.climax], ["授業で扱いたいポイント", memoFields.points],
+    ["授業で扱いたい用語", memoFields.terms],
+  ].filter(([, v]) => v?.trim()).map(([k, v]) => `【${k}】${v!.trim()}`).join("\n");
   const [memoLoading, setMemoLoading] = useState(false);
 
   /** ★ ジャンル別素材（UI入力） */
@@ -1699,8 +1706,8 @@ export default function ClientPlan() {
                     body: JSON.stringify({ subject, grade, genre, unit }),
                   });
                   const data = await res.json().catch(() => ({}));
-                  if (!res.ok || !data.memo) throw new Error(data.error || "下調べに失敗しました");
-                  setMaterialMemo(String(data.memo));
+                  if (!res.ok || !data.fields) throw new Error(data.error || "下調べに失敗しました");
+                  setMemoFields(data.fields);
                 } catch (e: any) {
                   alert(e?.message || "下調べに失敗しました。しばらく待ってからもう一度お試しください。");
                 } finally {
@@ -1711,13 +1718,29 @@ export default function ClientPlan() {
             >
               {memoLoading ? "下調べ中…" : "教材メモを自動で下調べする"}
             </button>
-            <textarea
-              value={materialMemo}
-              onChange={(e) => setMaterialMemo(e.target.value)}
-              rows={8}
-              placeholder="下調べの結果がここに入ります。自分で書いてもかまいません。"
-              style={{ ...inputStyle, marginTop: 8 }}
-            />
+            {([
+              ["author", "作者・出典", "例：新美南吉『赤い鳥』1932年"],
+              ["summary", "あらすじ・内容の概要", "物語や説明の流れを短く"],
+              ["mainCharacter", "中心人物", "例：ごん（いたずら好きで、後悔から贈り物を続ける）"],
+              ["counterCharacter", "対人物", "例：兵十（届け主を知らず、誤解してしまう）"],
+              ["beginning", "はじめ", "最初の場面・設定"],
+              ["middle", "中", "出来事が進む場面"],
+              ["ending", "終わり", "結末"],
+              ["climax", "クライマックス（山場）", "一番大事な場面"],
+              ["points", "授業で扱いたいポイント", "読みの中心にしたいこと"],
+              ["terms", "授業で扱いたい用語", "言葉と意味を1行ずつ"],
+            ] as const).map(([key, label, placeholder]) => (
+              <label key={key} style={{ display: "block", marginTop: 10 }}>
+                {label}：<br />
+                <textarea
+                  value={memoFields[key] || ""}
+                  onChange={(e) => setMemoFields((prev) => ({ ...prev, [key]: e.target.value }))}
+                  rows={key === "summary" || key === "points" || key === "terms" ? 3 : 2}
+                  placeholder={placeholder}
+                  style={inputStyle}
+                />
+              </label>
+            ))}
           </div>
 
           <label>
