@@ -525,7 +525,8 @@ export default function GroupedHistoryPage() {
         <h1 className="font-mincho" style={titleStyle}>教育観履歴（教育観ポートフォリオ）</h1>
 
         {/* ページの価値（説明） */}
-        <section style={valueNoteStyle}>
+        <details style={valueNoteStyle}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>このページの説明（タップで開閉）</summary>
           <p style={{ margin: 0 }}>
             ここでは、あなたの<strong>教育観の変化</strong>をモデルごとに時系列で見渡し、変更の
             <strong>きっかけ・理由・振り返り</strong>まで一緒に残せます。
@@ -535,7 +536,7 @@ export default function GroupedHistoryPage() {
           <p style={{ margin: "6px 0 0" }}>
             サマリー（このモデル内の変化の要約）は、<strong>どの領域が変わってきたか</strong>をひと目で確認するための短いまとめです。
           </p>
-        </section>
+        </details>
 
         {/* フィルタ＆操作バー */}
         <section style={filterBarStyle}>

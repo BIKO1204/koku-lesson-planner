@@ -550,6 +550,11 @@ export default function PracticeHistoryPage() {
       <main style={mainContainerStyle}>
         <h2 className="font-mincho" style={{ fontSize: "1.8rem", marginBottom: 16 }}>実践記録一覧</h2>
 
+        <details style={{ background: "var(--kinari)", border: "1px solid var(--keisen)", borderLeft: "4px solid var(--ai)", borderRadius: 6, padding: "12px 16px", marginBottom: 20, lineHeight: 1.8 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>このページの説明（タップで開閉）</summary>
+          <p style={{ margin: 0 }}>ここには、あなたが作成した<strong>実践記録</strong>が一覧表示されます。記録を開くと、板書や振り返りの編集、共有の切り替え、PDF保存ができます。他の先生の記録は「共有版実践記録」から見られます。</p>
+        </details>
+
         {/* 共有ページへのリンク */}
         <div style={{ marginBottom: 20 }}>
           <Link
