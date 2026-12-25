@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/authOptions";
 import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 import { getAdminDb } from "@/lib/firebaseAdmin";
+import { selectCurriculumAlignment } from "@/lib/curriculum";
 import { createHash } from "crypto";
 
 export const runtime = "nodejs";
@@ -279,11 +280,7 @@ export async function POST(request: NextRequest) {
 - いずれも全項目を機械的に盛り込まず、学年・教材・単元目標に照らして選択する。
 
 【学習指導要領との対応】
-- 「学習指導要領との対応」には、単元の目標・評価の観点が、小学校学習指導要領（国語）のどの指導事項に該当するかを2〜4件、1件1行で書く。
-- 形式は箇条書きの1件ごとに記号表記で書く。思考力、判断力、表現力等は「A 話すこと・聞くこと（1）カ：要約」「B 書くこと（1）イ：要約」「C 読むこと（1）エ：要約」のように領域記号（A/B/C）＋領域名＋（1）＋項目記号（ア〜）で示す。知識及び技能は「知識及び技能（1）言葉の特徴や使い方 エ：要約」「知識及び技能（2）情報の扱い方 ア：要約」「知識及び技能（3）我が国の言語文化 ア：要約」のように示す。
-- 記号（A/B/C・（1）・項目記号）は、確実に分かる場合のみ付ける。少しでも曖昧なら記号を書かず、領域と内容の要約だけにして「要確認」を添える。
-- 学習指導要領の文言を引用の形で捏造しない。要約であることが分かる書き方にする。
-- 該当が曖昧で根拠が弱い場合は、断定せず「該当は要確認」と明記する。
+- 「学習指導要領との対応」は空配列 [] にする（サーバー側でデータ表から付ける）。
 
 【授業の流れ（表示要件）】
 - 各「n時間目」の値は、次のラベル付き改行形式で書く（各ラベルは行頭に置き、ラベルごとに改行する。目安600〜900字、短く要約しない）:
@@ -394,6 +391,19 @@ ${miss.join("、")}
 
     obj = stripHourPrefixFromFlow(obj);
 
+    // 学習指導要領との対応はAIに自由生成させず、データ表から選ばせる
+    try {
+      const items = await selectCurriculumAlignment(openai, model, {
+        grade: String(obj["学年"] ?? ""),
+        genre: String(obj["ジャンル"] ?? ""),
+        unitGoal: String(obj["単元の目標"] ?? ""),
+      });
+      obj["学習指導要領との対応"] = items.length > 0 ? items : ["該当は要確認"];
+    } catch (err) {
+      console.error("[generate] curriculum alignment failed", err);
+      obj["学習指導要領との対応"] = ["該当は要確認"];
+    }
+
     const res = NextResponse.json(obj);
     res.headers.set("X-OpenAI-Model-Used", model);
     return res;
@@ -406,6 +416,19 @@ ${miss.join("、")}
       obj = normalizeKeysAndShapes(obj, expectedHours);
       obj = ensureFlowKeys(obj, expectedHours);
       obj = stripHourPrefixFromFlow(obj);
+
+      // 学習指導要領との対応はAIに自由生成させず、データ表から選ばせる
+      try {
+        const items = await selectCurriculumAlignment(openai, model, {
+          grade: String(obj["学年"] ?? ""),
+          genre: String(obj["ジャンル"] ?? ""),
+          unitGoal: String(obj["単元の目標"] ?? ""),
+        });
+        obj["学習指導要領との対応"] = items.length > 0 ? items : ["該当は要確認"];
+      } catch (err) {
+        console.error("[generate] curriculum alignment failed", err);
+        obj["学習指導要領との対応"] = ["該当は要確認"];
+      }
 
       const res = NextResponse.json(obj);
       res.headers.set("X-OpenAI-Model-Used", model);

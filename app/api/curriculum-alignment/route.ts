@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
+import { selectCurriculumAlignment } from "@/lib/curriculum";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -46,43 +47,14 @@ export async function POST(req: NextRequest) {
     "gpt-4o-2024-08-06";
 
   try {
-    const completion = await openai.chat.completions.create({
-      model,
-      temperature: 0.2,
-      max_tokens: 600,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content:
-            "あなたは小学校国語の授業案を学習指導要領に対応付ける補助者です。JSONのみで答えてください。",
-        },
-        {
-          role: "user",
-          content: `次の単元の目標が、小学校学習指導要領（国語）のどの指導事項に該当するか、2〜4件をJSONで返してください。
-形式: {"対応": ["C 読むこと（1）エ：要約", "知識及び技能（1）言葉の特徴や使い方 エ：要約"]}
-- 記号表記にする。思考力、判断力、表現力等は「A 話すこと・聞くこと（1）カ：要約」のように領域記号＋領域名＋（1）＋項目記号、知識及び技能は「知識及び技能（1）言葉の特徴や使い方 エ：要約」のように示す。記号は確実に分かる場合のみ付け、曖昧なら記号を書かず領域と内容の要約だけにして「要確認」を添える。
-- 学習指導要領の文言を引用の形で捏造しない。要約であることが分かる書き方にする。
-- 該当が曖昧で根拠が弱い場合は「該当は要確認」と明記する。
-
-学年: ${grade}
-ジャンル: ${genre}
-単元の目標: ${unitGoal}`,
-        },
-      ],
+    const items = await selectCurriculumAlignment(openai, model, {
+      grade,
+      genre,
+      unitGoal,
     });
-
-    const text = completion.choices[0]?.message?.content ?? "";
-    let items: string[] = [];
-    try {
-      const parsed = JSON.parse(text);
-      const arr = parsed?.["対応"];
-      if (Array.isArray(arr)) items = arr.map((v: any) => String(v)).filter((v) => v.trim());
-    } catch {
-      items = [];
-    }
-    if (items.length === 0) items = ["該当は要確認"];
-    return NextResponse.json({ "学習指導要領との対応": items.slice(0, 4) });
+    return NextResponse.json({
+      "学習指導要領との対応": items.length > 0 ? items : ["該当は要確認"],
+    });
   } catch (e: any) {
     console.error("[curriculum-alignment] failed:", {
       name: e?.name,
