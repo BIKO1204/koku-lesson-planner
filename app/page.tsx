@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "./contexts/AuthContext";
 import { onAuthStateChanged, signInWithCustomToken } from "firebase/auth";
 import Landing from "@/components/Landing";
+import { signOut } from "next-auth/react";
 import Icon, { IconChip, type IconName } from "@/components/Icons";
 
 /* =========================================================
@@ -136,6 +137,14 @@ function Dashboard() {
           </Link>
         ))}
       </nav>
+
+      <button
+        onClick={() => signOut({ callbackUrl: "/" })}
+        style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 28, minHeight: 52, padding: "12px 20px", background: "transparent", color: "var(--sumi)", border: "1px solid var(--keisen)", borderRadius: 6, fontSize: 16, fontWeight: 700, cursor: "pointer" }}
+      >
+        <Icon name="logout" size={20} />
+        ログアウト
+      </button>
     </main>
   );
 }
