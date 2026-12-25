@@ -123,14 +123,14 @@ export default function SelectPlansPage() {
         ← 戻る
       </button>
 
-      <h1 style={headingStyle}>Firestore: 授業案選択ページ</h1>
+      <h1 className="font-mincho" style={headingStyle}>Firestore: 授業案選択ページ</h1>
 
       <div style={actionsStyle}>
         <button onClick={handleDownload} style={downloadButtonStyle}>
-          📥 選択データをJSONダウンロード
+          選択データをJSONダウンロード
         </button>
         <button onClick={handleBulkDelete} style={deleteButtonStyle}>
-          🗑 選択データを一括削除 ({selectedIds.size})
+          選択データを一括削除 ({selectedIds.size})
         </button>
       </div>
 
@@ -166,7 +166,7 @@ export default function SelectPlansPage() {
 
 const mainStyle: React.CSSProperties = {
   padding: "1.5rem",
-  fontFamily: "sans-serif",
+  fontFamily: "var(--font-gothic)",
   maxWidth: "900px",
   margin: "0 auto",
 };
@@ -175,7 +175,7 @@ const backButtonStyle: React.CSSProperties = {
   marginBottom: "1rem",
   background: "none",
   border: "none",
-  color: "#1976d2",
+  color: "var(--ai)",
   cursor: "pointer",
   fontSize: "1rem",
 };
@@ -194,8 +194,8 @@ const actionsStyle: React.CSSProperties = {
 
 const downloadButtonStyle: React.CSSProperties = {
   padding: "0.6rem 1rem",
-  backgroundColor: "#009688",
-  color: "white",
+  backgroundColor: "var(--wakatake-dark)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: "6px",
   cursor: "pointer",
@@ -203,8 +203,8 @@ const downloadButtonStyle: React.CSSProperties = {
 
 const deleteButtonStyle: React.CSSProperties = {
   padding: "0.6rem 1rem",
-  backgroundColor: "#f44336",
-  color: "white",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: "6px",
   cursor: "pointer",
@@ -212,7 +212,7 @@ const deleteButtonStyle: React.CSSProperties = {
 
 const emptyStyle: React.CSSProperties = {
   textAlign: "center",
-  color: "#666",
+  color: "var(--sumi-soft)",
   marginTop: "2rem",
 };
 
@@ -223,7 +223,7 @@ const listStyle: React.CSSProperties = {
 
 const itemStyle: React.CSSProperties = {
   position: "relative",
-  border: "1px solid #ddd",
+  border: "1px solid var(--keisen)",
   borderRadius: "8px",
   padding: "1rem",
   marginBottom: "1rem",
@@ -244,7 +244,7 @@ const infoStyle: React.CSSProperties = {
 
 const resultStyle: React.CSSProperties = {
   whiteSpace: "pre-wrap",
-  background: "#fafafa",
+  background: "var(--kinari)",
   padding: "0.5rem",
   borderRadius: "4px",
   marginTop: "0.5rem",

@@ -1,26 +1,176 @@
 @import "tailwindcss";
 
+/* =========================================================
+ * 国語授業プランナー デザインシステム
+ * コンセプト「教員の研究ノート」（DESIGN_CONCEPT.md）
+ * 色は和色5色＋罫線に絞る。数字は算用数字で統一する。
+ * ======================================================= */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --kinari: #faf6ee; /* 生成り（背景） */
+  --paper: #fffdf7; /* カード面（生成りより一段白い紙） */
+  --sumi: #2b2b28; /* 墨（本文） */
+  --sumi-soft: #4a4a44; /* 説明文（生成り上でコントラスト4.5:1以上） */
+  --ai: #274156; /* 藍（主色・見出し・補助） */
+  --ai-tint: #e6edf2;
+  --shu: #c73e2e; /* 朱（差し色・主CTA・重要ラベル） */
+  --shu-dark: #a93224; /* 朱の文字用（淡色地で4.5:1以上） */
+  --shu-tint: #f9e9e5;
+  --wakatake: #6a8f71; /* 若竹（補助・成功・共有） */
+  --wakatake-dark: #3f5d45; /* 若竹の文字用 */
+  --wakatake-tint: #eaf0ea;
+  --keisen: #d8cfbc; /* 罫線 */
+  --keisen-faint: rgba(216, 207, 188, 0.32); /* 背景の罫線・マス目（ごく薄く） */
+
+  --background: var(--kinari);
+  --foreground: var(--sumi);
+
+  --font-gothic: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic", sans-serif;
+  --font-mincho: "Hiragino Mincho ProN", "YuMincho", "Noto Serif JP", serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-gothic);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--kinari);
+  color: var(--sumi);
+  font-family: var(--font-gothic);
+  line-height: 1.7;
+}
+
+/* 見出し・教材名など明朝で組む箇所 */
+.font-mincho {
+  font-family: var(--font-mincho);
+}
+
+/* 紙のカード */
+.koku-card {
+  background: var(--paper);
+  border: 1px solid var(--keisen);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(43, 43, 40, 0.06);
+}
+
+/* 主CTA（塗りは1画面に1つ） */
+.koku-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 14px 28px;
+  background: var(--shu);
+  color: var(--kinari);
+  font-size: 17px;
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* 副ボタン（生成り地に藍の罫） */
+.koku-btn-sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  background: var(--paper);
+  color: var(--ai);
+  font-size: 15px;
+  font-weight: 700;
+  border: 1.5px solid var(--ai);
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* メニュー項目（カード全体がタップ領域・右端›） */
+.koku-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--keisen);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(43, 43, 40, 0.06);
+  text-decoration: none;
+  color: var(--sumi);
+}
+.koku-menu-item .koku-menu-label {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.koku-menu-item .koku-menu-desc {
+  font-size: 13.5px;
+  color: var(--sumi-soft);
+  line-height: 1.6;
+  margin-top: 2px;
+}
+.koku-menu-item .koku-menu-chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 22px;
+  color: var(--ai);
+  line-height: 1;
+}
+
+/* セクション見出し（明朝＋朱の罫） */
+.koku-section-title {
+  font-family: var(--font-mincho);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ai);
+  border-left: 4px solid var(--shu);
+  padding-left: 10px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+/* 授業案6ラベル行（左固定幅ラベル＋本文16px/行間1.85） */
+.koku-label-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.koku-label-row .koku-label {
+  flex: 0 0 8em;
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.6;
+  padding: 2px 8px;
+  border-left: 3px solid var(--ai);
+  background: var(--ai-tint);
+  color: var(--ai);
+  border-radius: 0 4px 4px 0;
+  margin-top: 3px;
+}
+.koku-label-row .koku-label-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (max-width: 480px) {
+  .koku-label-row {
+    gap: 8px;
+  }
+  .koku-label-row .koku-label {
+    flex-basis: 6.2em;
+    font-size: 13.5px;
+    padding: 2px 6px;
+  }
 }

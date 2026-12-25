@@ -42,7 +42,7 @@ export default function UpdateApprovalUI({
   };
 
   return (
-    <div style={{ padding: "1rem", border: "1px solid #ccc", borderRadius: 8, backgroundColor: "#f9f9f9" }}>
+    <div style={{ padding: "1rem", border: "1px solid var(--keisen)", borderRadius: 8, backgroundColor: "var(--kinari)" }}>
       <p>振り返り内容をAIで解析し、教育観モデルへの反映を承認しますか？</p>
 
       <textarea
@@ -62,7 +62,7 @@ export default function UpdateApprovalUI({
       </button>
 
       {proposal && (
-        <div style={{ marginBottom: "1rem", backgroundColor: "#e3f2fd", padding: "1rem", borderRadius: 8 }}>
+        <div style={{ marginBottom: "1rem", backgroundColor: "var(--ai-tint)", padding: "1rem", borderRadius: 8 }}>
           <h4>AIによる更新案</h4>
           <pre style={{ whiteSpace: "pre-wrap" }}>
             教育観：{proposal.philosophy}
@@ -80,13 +80,13 @@ export default function UpdateApprovalUI({
         <button
           onClick={handleApprove}
           disabled={!proposal}
-          style={{ marginRight: "1rem", padding: "0.5rem 1rem", backgroundColor: "#4CAF50", color: "white", border: "none", borderRadius: 6, cursor: proposal ? "pointer" : "not-allowed" }}
+          style={{ marginRight: "1rem", padding: "0.5rem 1rem", backgroundColor: "var(--wakatake-dark)", color: "var(--kinari)", border: "none", borderRadius: 6, cursor: proposal ? "pointer" : "not-allowed" }}
         >
           承認して更新
         </button>
         <button
           onClick={onCancel}
-          style={{ padding: "0.5rem 1rem", backgroundColor: "#f44336", color: "white", border: "none", borderRadius: 6 }}
+          style={{ padding: "0.5rem 1rem", backgroundColor: "var(--shu)", color: "var(--kinari)", border: "none", borderRadius: 6 }}
         >
           キャンセル
         </button>

@@ -20,10 +20,10 @@ export default function SaveButtons({ data, className = "" }: SaveButtonsProps) 
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Unknown error");
-      alert(`✅ Firebase: ${json.firebasePath}\n✅ Drive: ${json.driveLink}`);
+      alert(`Firebase: ${json.firebasePath}\nDrive: ${json.driveLink}`);
     } catch (err: any) {
       console.error(err);
-      alert("❌ 保存に失敗しました: " + err.message);
+      alert("保存に失敗しました: " + err.message);
     } finally {
       setLoading(false);
     }

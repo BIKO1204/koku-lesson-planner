@@ -39,10 +39,10 @@ export default function DriveSaveButton({ unit, className = "" }: DriveSaveButto
       if (!res.ok) throw new Error(await res.text());
 
       const { driveLink } = await res.json();
-      alert(`✅ Drive に保存しました\n${driveLink}`);
+      alert(`Drive に保存しました\n${driveLink}`);
     } catch (err: any) {
       console.error(err);
-      alert("❌ Drive 保存に失敗: " + err.message);
+      alert("Drive 保存に失敗: " + err.message);
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export default function DriveSaveButton({ unit, className = "" }: DriveSaveButto
       disabled={loading}
       className={`w-full px-4 py-2 rounded text-white disabled:opacity-50 bg-blue-500 hover:bg-blue-600 ${className}`}
     >
-      {loading ? "保存中…" : "📤 Drive に保存"}
+      {loading ? "保存中…" : "Drive に保存"}
     </button>
   );
 }

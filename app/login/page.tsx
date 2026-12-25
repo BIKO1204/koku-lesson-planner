@@ -27,10 +27,10 @@ export default function LoginPage() {
         alignItems: "center",
         justifyContent: "center",
         height: "100vh",
-        background: "#f2f2f5",
+        background: "var(--kinari)",
         padding: "2rem",
         boxSizing: "border-box",
-        fontFamily: "sans-serif",
+        fontFamily: "var(--font-gothic)",
       }}
     >
       <button
@@ -38,8 +38,8 @@ export default function LoginPage() {
         style={{
           padding: "1rem 2rem",
           fontSize: "1.4rem",
-          backgroundColor: "#4285F4",
-          color: "white",
+          backgroundColor: "var(--ai)",
+          color: "var(--kinari)",
           border: "none",
           borderRadius: 8,
           cursor: "pointer",

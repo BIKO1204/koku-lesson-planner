@@ -27,10 +27,10 @@ export default function FirestoreSaveButton({ data, className = "" }: FirestoreS
         author: session.user.email,   // ← ここで投稿者のメールをセット！
         timestamp: new Date().toISOString(),
       });
-      alert("✅ Firestore に保存しました");
+      alert("Firestore に保存しました");
     } catch (e: any) {
       console.error(e);
-      alert("❌ Firestore 保存に失敗: " + e.message);
+      alert("Firestore 保存に失敗: " + e.message);
     } finally {
       setLoading(false);
     }

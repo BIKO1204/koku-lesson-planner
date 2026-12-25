@@ -21,7 +21,7 @@ export default function AdminLinkClient(props: { style?: React.CSSProperties }) 
   if (!isAdmin) return null;
   return (
     <Link href="/admin/users" style={props.style}>
-      🔧 管理者ページ
+      管理者ページ
     </Link>
   );
 }

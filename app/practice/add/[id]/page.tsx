@@ -1013,7 +1013,7 @@ export default function PracticeAddPage() {
           <span style={barStyle}></span>
           <span style={barStyle}></span>
         </div>
-        <h1 style={{ color: "white", marginLeft: "1rem", fontSize: "1.25rem" }}>
+        <h1 className="font-mincho" style={{ color: "var(--kinari)", marginLeft: "1rem", fontSize: "1.25rem" }}>
           国語授業プランナー
         </h1>
       </nav>
@@ -1027,39 +1027,39 @@ export default function PracticeAddPage() {
           }}
           style={logoutButtonStyle}
         >
-          🔓 ログアウト
+          ログアウト
         </button>
 
         <div style={menuLinksWrapperStyle}>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/"); }}>
-            🏠 ホーム
+            ホーム
           </button>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/plan"); }}>
-            📋 授業作成
+            授業作成
           </button>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/plan/history"); }}>
-            📖 計画履歴
+            計画履歴
           </button>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/practice/history"); }}>
-            📷 実践履歴
+            実践履歴
           </button>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/practice/share"); }}>
-            🌐 共有版実践記録
+            共有版実践記録
           </button>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/models/create"); }}>
-            ✏️ 教育観作成
+            教育観作成
           </button>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/models"); }}>
-            📚 教育観一覧
+            教育観一覧
           </button>
           <button style={navBtnStyle} onClick={() => { setMenuOpen(false); router.push("/models/history"); }}>
-            🕒 教育観履歴
+            教育観履歴
           </button>
         </div>
       </div>
 
       <main style={containerStyle}>
-        <h2>実践記録作成・編集</h2>
+        <h2 className="font-mincho">実践記録作成・編集</h2>
 
         {/* 学習への提供チェックは同意文面確定まで非表示（既存値は学習根拠にしない） */}
 
@@ -1085,7 +1085,7 @@ export default function PracticeAddPage() {
 
           <p style={{ marginTop: 8 }}>
             <strong>※下書き保存：</strong> 自動保存はローカルのみ。
-            <strong>別端末でも画像付きで下書きを復元したい場合は「📝 下書きを保存」</strong>
+            <strong>別端末でも画像付きで下書きを復元したい場合は「下書きを保存」</strong>
             を押してください（画像はStorage、FirestoreにはURLのみ保存）。
           </p>
         </div>
@@ -1164,7 +1164,7 @@ export default function PracticeAddPage() {
                 style={{
                   marginLeft: 8,
                   padding: 4,
-                  background: lockMeta ? "#f5f5f5" : undefined,
+                  background: lockMeta ? "var(--kinari)" : undefined,
                 }}
               >
                 <option value="">{lockMeta ? (grade || "（未設定）") : "選択してください"}</option>
@@ -1177,7 +1177,7 @@ export default function PracticeAddPage() {
               </select>
             </label>
             {!lockMeta && (
-              <small style={{ color: "#666", display: "block", marginTop: 6 }}>
+              <small style={{ color: "var(--sumi-soft)", display: "block", marginTop: 6 }}>
                 授業案／既存記録が見つからなかったため手動入力が必要です。
               </small>
             )}
@@ -1195,7 +1195,7 @@ export default function PracticeAddPage() {
                 style={{
                   marginLeft: 8,
                   padding: 4,
-                  background: lockMeta ? "#f5f5f5" : undefined,
+                  background: lockMeta ? "var(--kinari)" : undefined,
                 }}
               >
                 <option value="">{lockMeta ? (genre || "（未設定）") : "選択してください"}</option>
@@ -1221,11 +1221,11 @@ export default function PracticeAddPage() {
                   marginLeft: 8,
                   padding: 4,
                   width: "calc(100% - 16px)",
-                  background: lockMeta ? "#f5f5f5" : undefined,
+                  background: lockMeta ? "var(--kinari)" : undefined,
                 }}
               />
             </label>
-            {!lockMeta && <small style={{ color: "#666" }}>授業案が無い場合は手動で入力してください。</small>}
+            {!lockMeta && <small style={{ color: "var(--sumi-soft)" }}>授業案が無い場合は手動で入力してください。</small>}
           </div>
 
           {/* モデルタイプ */}
@@ -1237,7 +1237,7 @@ export default function PracticeAddPage() {
                 style={{
                   marginLeft: 8,
                   padding: "4px 8px",
-                  background: "#eee",
+                  background: "var(--keisen)",
                   borderRadius: 4,
                   display: "inline-block",
                 }}
@@ -1246,7 +1246,7 @@ export default function PracticeAddPage() {
               </span>
             </label>
             {!modelLocked && (
-              <p style={{ marginTop: 8, color: "#e65100" }}>
+              <p style={{ marginTop: 8, color: "var(--shu)" }}>
                 ※授業案が見つかると自動設定されます。授業案から本ページに遷移するか、共有一覧の「編集」から開いてください。
               </p>
             )}
@@ -1266,7 +1266,7 @@ export default function PracticeAddPage() {
           </div>
 
           <label style={uploadLabelStyle}>
-            📷 板書写真をアップロード
+            板書写真をアップロード
             <input
               type="file"
               multiple
@@ -1322,7 +1322,7 @@ export default function PracticeAddPage() {
                     width: "100%",
                     height: "auto",
                     borderRadius: 8,
-                    border: "1px solid #ccc",
+                    border: "1px solid var(--keisen)",
                     display: "block",
                     maxWidth: "100%",
                     filter: enhancePreview ? "contrast(1.12) brightness(1.03) saturate(1.05)" : "none",
@@ -1344,11 +1344,11 @@ export default function PracticeAddPage() {
               <span>
                 児童の<strong>顔・氏名・その他個人を特定できる情報</strong>が写っていないことを確認しました。
                 {needsReconfirm && (
-                  <em style={{ color: "#e53935", marginLeft: 8 }}>（画像を変更したため、再確認が必要です）</em>
+                  <em style={{ color: "var(--shu)", marginLeft: 8 }}>（画像を変更したため、再確認が必要です）</em>
                 )}
               </span>
             </label>
-            <div id="confirm-help" style={{ fontSize: 12, color: "#666", marginTop: 6 }}>
+            <div id="confirm-help" style={{ fontSize: 12, color: "var(--sumi-soft)", marginTop: 6 }}>
               ポリシー版：{POLICY_VERSION}／シグネチャ： {currentSignature || "-"}
             </div>
           </div>
@@ -1380,9 +1380,9 @@ export default function PracticeAddPage() {
                   setDraftSaving(false);
                 }
               }}
-              style={{ ...secondaryBtnStyle, backgroundColor: "#13f46d3f", color: "#0a6a33" }}
+              style={{ ...secondaryBtnStyle, backgroundColor: "var(--wakatake-tint)", color: "var(--wakatake-dark)" }}
             >
-              {draftSaving ? "📝 下書き保存中..." : "📝 下書きを保存"}
+              {draftSaving ? "下書き保存中..." : "下書きを保存"}
             </button>
 
             <button
@@ -1407,9 +1407,9 @@ export default function PracticeAddPage() {
 
                 alert("下書きと画面入力をクリアしました（ローカル＋クラウド）");
               }}
-              style={{ ...secondaryBtnStyle, backgroundColor: "#bc181885", color: "#fff" }}
+              style={{ ...secondaryBtnStyle, backgroundColor: "#bc181885", color: "var(--kinari)" }}
             >
-              🧹 下書きと入力をクリア
+              下書きと入力をクリア
             </button>
           </div>
 
@@ -1420,11 +1420,11 @@ export default function PracticeAddPage() {
 
         {record && (
           <section id="practice-preview" style={previewBoxStyle}>
-            <h2>{lessonTitle}</h2>
+            <h2 className="font-mincho">{lessonTitle}</h2>
 
             {lessonPlan?.result && typeof lessonPlan.result === "object" && (
               <section style={planPreviewStyle}>
-                <h3 style={{ marginTop: 0, marginBottom: 8, color: "#1976d2" }}>授業案詳細（プレビュー）</h3>
+                <h3 style={{ marginTop: 0, marginBottom: 8, color: "var(--ai)" }}>授業案詳細（プレビュー）</h3>
 
                 <p>
                   <strong>教科書名：</strong>
@@ -1587,7 +1587,7 @@ export default function PracticeAddPage() {
                             width: "100%",
                             height: "auto",
                             borderRadius: 8,
-                            border: "1px solid #ccc",
+                            border: "1px solid var(--keisen)",
                             display: "block",
                             maxWidth: "100%",
                             filter: enhancePreview ? "contrast(1.12) brightness(1.03) saturate(1.05)" : "none",
@@ -1606,7 +1606,7 @@ export default function PracticeAddPage() {
           onClick={handleSaveBoth}
           style={{
             ...primaryBtnStyle,
-            backgroundColor: canSave ? "#4caf50" : "#9e9e9e",
+            backgroundColor: canSave ? "var(--wakatake-dark)" : "var(--sumi-soft)",
             cursor: canSave ? "pointer" : "not-allowed",
           }}
           disabled={uploading || draftSaving || !canSave}
@@ -1620,7 +1620,7 @@ export default function PracticeAddPage() {
               : "学年・ジャンル・教材名の入力が必要です"
           }
         >
-          {uploading ? "保存中..." : "💾 実践記録を保存・共有する"}
+          {uploading ? "保存中..." : "実践記録を保存・共有する"}
         </button>
       </main>
     </>
@@ -1636,7 +1636,7 @@ const navBarStyle: React.CSSProperties = {
   left: 0,
   width: "100%",
   height: 56,
-  backgroundColor: "#1976d2",
+  backgroundColor: "var(--ai)",
   display: "flex",
   alignItems: "center",
   padding: "0 1rem",
@@ -1652,7 +1652,7 @@ const hamburgerStyle: React.CSSProperties = {
 };
 const barStyle: React.CSSProperties = {
   height: 4,
-  backgroundColor: "white",
+  backgroundColor: "var(--paper)",
   borderRadius: 2,
 };
 const menuWrapperStyle = (menuOpen: boolean): React.CSSProperties => ({
@@ -1661,7 +1661,7 @@ const menuWrapperStyle = (menuOpen: boolean): React.CSSProperties => ({
   left: 0,
   width: 250,
   height: "calc(100vh - 56px)",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--kinari)",
   boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
   transform: menuOpen ? "translateX(0)" : "translateX(-100%)",
   transition: "transform 0.3s ease",
@@ -1671,8 +1671,8 @@ const menuWrapperStyle = (menuOpen: boolean): React.CSSProperties => ({
 });
 const logoutButtonStyle: React.CSSProperties = {
   padding: "0.75rem 1rem",
-  backgroundColor: "#e53935",
-  color: "white",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   border: "none",
@@ -1688,8 +1688,8 @@ const menuLinksWrapperStyle: React.CSSProperties = {
 const navBtnStyle: React.CSSProperties = {
   marginBottom: 8,
   padding: "0.5rem 1rem",
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   borderRadius: 6,
   border: "none",
   cursor: "pointer",
@@ -1713,13 +1713,13 @@ const containerStyle: React.CSSProperties = {
   padding: 24,
   maxWidth: 800,
   margin: "auto",
-  fontFamily: "sans-serif",
+  fontFamily: "var(--font-gothic)",
   paddingTop: 72,
 };
 const noticeBoxStyle: React.CSSProperties = {
-  border: "2px solid #ff7043",
-  backgroundColor: "#fff3e0",
-  color: "#5d4037",
+  border: "2px solid var(--shu)",
+  backgroundColor: "var(--shu-tint)",
+  color: "var(--sumi-soft)",
   borderRadius: 6,
   padding: 12,
   marginBottom: 16,
@@ -1729,8 +1729,8 @@ const uploadLabelStyle: React.CSSProperties = {
   marginBottom: 8,
   cursor: "pointer",
   padding: "8px 12px",
-  backgroundColor: "#1976d2",
-  color: "#fff",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   borderRadius: 6,
   textAlign: "center",
 };
@@ -1738,17 +1738,17 @@ const removeImgBtnStyle: React.CSSProperties = {
   backgroundColor: "rgba(229, 57, 53, 0.85)",
   border: "none",
   borderRadius: 4,
-  color: "white",
+  color: "var(--kinari)",
   width: 28,
   height: 28,
   cursor: "pointer",
   fontWeight: "bold",
 };
 const reorderBtnStyle: React.CSSProperties = {
-  backgroundColor: "#eeeeee",
-  border: "1px solid #ccc",
+  backgroundColor: "var(--keisen)",
+  border: "1px solid var(--keisen)",
   borderRadius: 4,
-  color: "#333",
+  color: "var(--sumi)",
   width: 28,
   height: 28,
   cursor: "pointer",
@@ -1756,8 +1756,8 @@ const reorderBtnStyle: React.CSSProperties = {
 };
 const primaryBtnStyle: React.CSSProperties = {
   padding: 12,
-  backgroundColor: "#4caf50",
-  color: "#fff",
+  backgroundColor: "var(--wakatake-dark)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   width: "100%",
@@ -1772,32 +1772,32 @@ const secondaryBtnStyle: React.CSSProperties = {
   cursor: "pointer",
 };
 const boxStyle: React.CSSProperties = {
-  border: "2px solid #1976d2",
+  border: "2px solid var(--ai)",
   borderRadius: 6,
   padding: 12,
   marginBottom: 16,
 };
 const confirmBoxStyle: React.CSSProperties = {
-  border: "1px solid #9e9e9e",
+  border: "1px solid var(--sumi-soft)",
   borderRadius: 6,
   padding: 12,
   marginTop: 12,
-  background: "#fafafa",
+  background: "var(--kinari)",
 };
 const previewBoxStyle: React.CSSProperties = {
   marginTop: 24,
   padding: 24,
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   borderRadius: 6,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--kinari)",
   fontSize: 14,
   lineHeight: 1.6,
-  fontFamily: "'Hiragino Kaku Gothic ProN', sans-serif",
+  fontFamily: "var(--font-gothic)",
 };
 const planPreviewStyle: React.CSSProperties = {
-  border: "2px solid #2196F3",
+  border: "2px solid var(--ai)",
   borderRadius: 6,
   padding: 12,
   marginBottom: 16,
-  backgroundColor: "#e3f2fd",
+  backgroundColor: "var(--ai-tint)",
 };

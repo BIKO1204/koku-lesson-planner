@@ -46,33 +46,33 @@ export default async function AdminUsersPage() {
 
   return (
     <main style={{ maxWidth: 900, margin: "40px auto", padding: "0 16px" }}>
-      <h1 style={{ fontSize: "1.5rem", marginBottom: 16 }}>ユーザー一覧（管理者）</h1>
+      <h1 className="font-mincho" style={{ fontSize: "1.5rem", marginBottom: 16 }}>ユーザー一覧（管理者）</h1>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
-            <tr style={{ background: "#f5f5f5" }}>
-              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #ddd" }}>名前</th>
-              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #ddd" }}>メール</th>
-              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid #ddd" }}>最終ログイン（JST）</th>
+            <tr style={{ background: "var(--kinari)" }}>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid var(--keisen)" }}>名前</th>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid var(--keisen)" }}>メール</th>
+              <th style={{ textAlign: "left", padding: 8, borderBottom: "1px solid var(--keisen)" }}>最終ログイン（JST）</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={3} style={{ padding: 12, color: "#666" }}>
+                <td colSpan={3} style={{ padding: 12, color: "var(--sumi-soft)" }}>
                   ユーザーがまだいません。
                 </td>
               </tr>
             ) : (
               rows.map((r) => (
                 <tr key={r.id}>
-                  <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>
+                  <td style={{ padding: 8, borderBottom: "1px solid var(--keisen)" }}>
                     {r.name || "（未設定）"}
                   </td>
-                  <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>
+                  <td style={{ padding: 8, borderBottom: "1px solid var(--keisen)" }}>
                     {r.email}
                   </td>
-                  <td style={{ padding: 8, borderBottom: "1px solid #eee" }}>
+                  <td style={{ padding: 8, borderBottom: "1px solid var(--keisen)" }}>
                     {fmtJST(r.lastLogin)}
                   </td>
                 </tr>

@@ -107,7 +107,7 @@ export default function StyleDetailPage() {
     setHistory(updatedHistory);
     setNote("");
 
-    alert("✅ 教育観モデルを更新しました！");
+    alert("教育観モデルを更新しました！");
   };
 
   if (!style) return <p style={{ padding: "2rem" }}>スタイルを読み込んでいます...</p>;
@@ -132,7 +132,7 @@ export default function StyleDetailPage() {
           <span style={barStyle}></span>
           <span style={barStyle}></span>
         </div>
-        <h1 style={{ color: "white", marginLeft: "1rem", fontSize: "1.25rem" }}>
+        <h1 className="font-mincho" style={{ color: "var(--kinari)", marginLeft: "1rem", fontSize: "1.25rem" }}>
           国語授業プランナー
         </h1>
       </nav>
@@ -148,20 +148,20 @@ export default function StyleDetailPage() {
       <div style={menuWrapperStyle(menuOpen)} aria-hidden={!menuOpen}>
         {/* ログアウトボタン */}
         <button onClick={() => { signOut(); closeMenu(); }} style={logoutButtonStyle}>
-          🔓 ログアウト
+          ログアウト
         </button>
 
         {/* メニューリンク */}
         <div style={menuScrollStyle}>
           {[ 
-            ["/", "🏠 ホーム"],
-            ["/plan", "📋 授業作成"],
-            ["/plan/history", "📖 計画履歴"],
-            ["/practice/history", "📷 実践履歴"],
-            ["/practice/share", "🌐 共有版実践記録"],
-            ["/models/create", "✏️ 教育観作成"],
-            ["/models", "📚 教育観一覧"],
-            ["/models/history", "🕒 教育観履歴"],
+            ["/", "ホーム"],
+            ["/plan", "授業作成"],
+            ["/plan/history", "計画履歴"],
+            ["/practice/history", "実践履歴"],
+            ["/practice/share", "共有版実践記録"],
+            ["/models/create", "教育観作成"],
+            ["/models", "教育観一覧"],
+            ["/models/history", "教育観履歴"],
           ].map(([href, label]) => (
             <button
               key={href}
@@ -183,7 +183,7 @@ export default function StyleDetailPage() {
           <Link href="/models">← スタイル一覧へ</Link>
         </nav>
 
-        <h2 style={{ fontSize: "1.6rem", marginBottom: "1rem" }}>{style.name}</h2>
+        <h2 className="font-mincho" style={{ fontSize: "1.6rem", marginBottom: "1rem" }}>{style.name}</h2>
 
         <section style={infoSectionStyle}>
           <p><strong>教育観：</strong><br />{style.philosophy}</p>
@@ -277,7 +277,7 @@ export default function StyleDetailPage() {
                   <p>授業時間：{plan.hours}時間</p>
                   <Link href="/plan/history">
                     <button style={relatedPlanButtonStyle}>
-                      📖 履歴ページで確認
+                      履歴ページで確認
                     </button>
                   </Link>
                 </li>
@@ -298,7 +298,7 @@ const navBarStyle: React.CSSProperties = {
   left: 0,
   width: "100%",
   height: 56,
-  backgroundColor: "#1976d2",
+  backgroundColor: "var(--ai)",
   display: "flex",
   alignItems: "center",
   padding: "0 1rem",
@@ -316,7 +316,7 @@ const hamburgerStyle: React.CSSProperties = {
 
 const barStyle: React.CSSProperties = {
   height: 4,
-  backgroundColor: "white",
+  backgroundColor: "var(--paper)",
   borderRadius: 2,
 };
 
@@ -339,7 +339,7 @@ const menuWrapperStyle = (menuOpen: boolean): React.CSSProperties => ({
   left: 0,
   width: 250,
   height: "calc(100vh - 56px)",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--kinari)",
   boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
   transform: menuOpen ? "translateX(0)" : "translateX(-100%)",
   transition: "transform 0.3s ease",
@@ -360,8 +360,8 @@ const menuScrollStyle: React.CSSProperties = {
 const navLinkStyle: React.CSSProperties = {
   display: "block",
   padding: "0.5rem 1rem",
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   textDecoration: "none",
@@ -376,8 +376,8 @@ const navLinkStyle: React.CSSProperties = {
 const logoutButtonStyle: React.CSSProperties = {
   margin: "1rem 0 1rem 0",
   padding: "0.75rem 1rem",
-  backgroundColor: "#e53935",
-  color: "white",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   border: "none",
@@ -391,7 +391,7 @@ const mainStyle: React.CSSProperties = {
   padding: "2rem 1rem",
   maxWidth: 800,
   margin: "0 auto",
-  fontFamily: "sans-serif",
+  fontFamily: "var(--font-gothic)",
   paddingTop: 72,
   boxSizing: "border-box",
   width: "100%",
@@ -399,7 +399,7 @@ const mainStyle: React.CSSProperties = {
 
 const infoSectionStyle: React.CSSProperties = {
   marginBottom: "2rem",
-  background: "#f9f9f9",
+  background: "var(--kinari)",
   padding: "1rem",
   borderRadius: "10px",
   whiteSpace: "pre-wrap",
@@ -416,7 +416,7 @@ const inputStyle: React.CSSProperties = {
   padding: 8,
   fontSize: "1rem",
   borderRadius: 6,
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   marginTop: 4,
   boxSizing: "border-box",
 };
@@ -428,8 +428,8 @@ const textareaStyle: React.CSSProperties = {
 };
 
 const buttonStyle: React.CSSProperties = {
-  backgroundColor: "#4CAF50",
-  color: "white",
+  backgroundColor: "var(--wakatake-dark)",
+  color: "var(--kinari)",
   padding: "0.8rem 1.2rem",
   fontSize: "1.1rem",
   border: "none",
@@ -444,11 +444,11 @@ const historyListStyle: React.CSSProperties = {
 };
 
 const historyItemStyle: React.CSSProperties = {
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   borderRadius: 8,
   padding: "1rem",
   marginBottom: "1rem",
-  backgroundColor: "#f9f9f9",
+  backgroundColor: "var(--kinari)",
   whiteSpace: "pre-wrap",
   fontFamily: "monospace",
   fontSize: "0.9rem",
@@ -457,15 +457,15 @@ const historyItemStyle: React.CSSProperties = {
 const relatedPlanItemStyle: React.CSSProperties = {
   marginBottom: "1rem",
   padding: "1rem",
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   borderRadius: "10px",
-  backgroundColor: "#fdfdfd",
+  backgroundColor: "var(--kinari)",
 };
 
 const relatedPlanButtonStyle: React.CSSProperties = {
   marginTop: "0.5rem",
-  backgroundColor: "#2196F3",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   padding: "0.5rem 1rem",

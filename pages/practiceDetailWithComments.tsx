@@ -49,7 +49,7 @@ export default function PracticeDetailWithComments() {
           <p>まだコメントはありません。</p>
         ) : (
           comments.map((c, i) => (
-            <p key={i} style={{ padding: "8px 0", borderBottom: "1px solid #ddd" }}>
+            <p key={i} style={{ padding: "8px 0", borderBottom: "1px solid var(--keisen)" }}>
               {c.text} {c.userId && <small>({c.userId})</small>}
             </p>
           ))
@@ -71,7 +71,7 @@ export default function PracticeDetailWithComments() {
             marginTop: 8,
             padding: "8px 16px",
             fontSize: 16,
-            backgroundColor: "#1976d2",
+            backgroundColor: "var(--ai)",
             color: "white",
             border: "none",
             borderRadius: 4,

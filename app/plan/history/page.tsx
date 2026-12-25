@@ -358,7 +358,7 @@ export default function HistoryPage() {
     borderRadius: 6,
     fontSize: "1rem",
     cursor: "pointer",
-    color: "white",
+    color: "var(--kinari)",
     border: "none",
     textAlign: "center",
     backgroundColor: bg,
@@ -371,7 +371,7 @@ export default function HistoryPage() {
     left: 0,
     width: "100%",
     height: 56,
-    backgroundColor: "#1976d2",
+    backgroundColor: "var(--ai)",
     display: "flex",
     alignItems: "center",
     padding: "0 1rem",
@@ -387,7 +387,7 @@ export default function HistoryPage() {
   };
   const barStyle: CSSProperties = {
     height: 4,
-    backgroundColor: "white",
+    backgroundColor: "var(--paper)",
     borderRadius: 2,
   };
   const menuWrapperStyle: CSSProperties = {
@@ -396,7 +396,7 @@ export default function HistoryPage() {
     left: 0,
     width: 250,
     height: "calc(100vh - 56px)",
-    backgroundColor: "#f0f0f0",
+    backgroundColor: "var(--kinari)",
     boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
     transform: menuOpen ? "translateX(0)" : "translateX(-100%)",
     transition: "transform 0.3s ease",
@@ -412,8 +412,8 @@ export default function HistoryPage() {
   };
   const logoutButtonStyle: CSSProperties = {
     padding: "0.75rem 1rem",
-    backgroundColor: "#e53935",
-    color: "white",
+    backgroundColor: "var(--shu)",
+    color: "var(--kinari)",
     fontWeight: "bold",
     borderRadius: 6,
     border: "none",
@@ -438,8 +438,8 @@ export default function HistoryPage() {
   const navLinkStyle: CSSProperties = {
     display: "block",
     padding: "0.5rem 1rem",
-    backgroundColor: "#1976d2",
-    color: "white",
+    backgroundColor: "var(--ai)",
+    color: "var(--kinari)",
     fontWeight: "bold",
     borderRadius: 6,
     textDecoration: "none",
@@ -449,11 +449,11 @@ export default function HistoryPage() {
 
   // ★ 注釈ボックス
   const infoNoteStyle: CSSProperties = {
-    background: "#fffef7",
-    border: "1px solid #ffecb3",
+    background: "var(--shu-tint)",
+    border: "1px solid var(--shu-tint)",
     borderRadius: 8,
     padding: "12px",
-    color: "#604a00",
+    color: "var(--sumi-soft)",
     marginBottom: "12px",
     lineHeight: 1.6,
     fontSize: "0.95rem",
@@ -478,7 +478,7 @@ export default function HistoryPage() {
           <span style={barStyle}></span>
           <span style={barStyle}></span>
         </div>
-        <h1 style={{ color: "white", marginLeft: "1rem", fontSize: "1.25rem" }}>
+        <h1 className="font-mincho" style={{ color: "var(--kinari)", marginLeft: "1rem", fontSize: "1.25rem" }}>
           国語授業プランナー
         </h1>
       </nav>
@@ -494,34 +494,34 @@ export default function HistoryPage() {
       <div style={menuWrapperStyle} aria-hidden={!menuOpen}>
         {/* ログアウトボタン */}
         <button onClick={() => signOut()} style={logoutButtonStyle}>
-          🔓 ログアウト
+          ログアウト
         </button>
 
         {/* メニューリンク */}
         <div style={menuScrollStyle}>
           <Link href="/" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🏠 ホーム
+            ホーム
           </Link>
           <Link href="/plan" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📋 授業作成
+            授業作成
           </Link>
           <Link href="/plan/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📖 計画履歴
+            計画履歴
           </Link>
           <Link href="/practice/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📷 実践履歴
+            実践履歴
           </Link>
           <Link href="/practice/share" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🌐 共有版実践記録
+            共有版実践記録
           </Link>
           <Link href="/models/create" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            ✏️ 教育観作成
+            教育観作成
           </Link>
           <Link href="/models" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📚 教育観一覧
+            教育観一覧
           </Link>
           <Link href="/models/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🕒 教育観履歴
+            教育観履歴
           </Link>
         </div>
       </div>
@@ -534,7 +534,7 @@ export default function HistoryPage() {
           margin: "auto",
         }}
       >
-        <h2 style={{ fontSize: isMobile ? "1.6rem" : "2rem", marginBottom: 16 }}>
+        <h2 className="font-mincho" style={{ fontSize: isMobile ? "1.6rem" : "2rem", marginBottom: 16 }}>
           保存された授業案一覧
         </h2>
 
@@ -553,7 +553,7 @@ export default function HistoryPage() {
           </summary>
           <p style={{ margin: 0 }}>
             このページには<strong>保存された授業案</strong>が一覧表示されます。各カードの
-            <strong>「✍️ 実践記録」</strong>ボタンを押すと、その授業案に基づいた
+            <strong>「実践記録」</strong>ボタンを押すと、その授業案に基づいた
             <strong>実践記録</strong>を作成できます。
           </p>
           <p style={{ margin: "6px 0 0" }}>
@@ -594,8 +594,8 @@ export default function HistoryPage() {
                     display: "flex",
                     flexDirection: isMobile ? "column" : "row",
                     gap: 16,
-                    backgroundColor: "#fdfdfd",
-                    border: "2px solid #ddd",
+                    backgroundColor: "var(--kinari)",
+                    border: "2px solid var(--keisen)",
                     borderRadius: 12,
                     padding: 16,
                     boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
@@ -629,7 +629,7 @@ export default function HistoryPage() {
                         <strong>時間数：</strong>
                         {plan.hours}時間
                       </p>
-                      <p style={{ fontSize: "0.9rem", color: "#555" }}>
+                      <p style={{ fontSize: "0.9rem", color: "var(--sumi-soft)" }}>
                         {plan.timestampMs
                           ? new Date(plan.timestampMs).toLocaleString("ja-JP")
                           : ""}
@@ -640,8 +640,8 @@ export default function HistoryPage() {
                           <div
                             className="h2pdf-avoid h2pdf-block"
                             style={{
-                              backgroundColor: "#fafafa",
-                              border: "1px solid #ddd",
+                              backgroundColor: "var(--kinari)",
+                              border: "1px solid var(--keisen)",
                               borderRadius: 8,
                               padding: 12,
                               marginTop: 12,
@@ -661,8 +661,8 @@ export default function HistoryPage() {
                           <div
                             className="h2pdf-avoid h2pdf-block"
                             style={{
-                              backgroundColor: "#fafafa",
-                              border: "1px solid #ddd",
+                              backgroundColor: "var(--kinari)",
+                              border: "1px solid var(--keisen)",
                               borderRadius: 8,
                               padding: 12,
                               marginTop: 12,
@@ -699,8 +699,8 @@ export default function HistoryPage() {
                           <div
                             className="h2pdf-avoid h2pdf-block"
                             style={{
-                              backgroundColor: "#fafafa",
-                              border: "1px solid #ddd", // ← 修正済み
+                              backgroundColor: "var(--kinari)",
+                              border: "1px solid var(--keisen)", // ← 修正済み
                               borderRadius: 8,
                               padding: 12,
                               marginTop: 12,
@@ -752,8 +752,8 @@ export default function HistoryPage() {
                           <div
                             className="h2pdf-avoid h2pdf-block"
                             style={{
-                              backgroundColor: "#fafafa",
-                              border: "1px solid #ddd",
+                              backgroundColor: "var(--kinari)",
+                              border: "1px solid var(--keisen)",
                               borderRadius: 8,
                               padding: 12,
                               marginTop: 12,
@@ -768,8 +768,8 @@ export default function HistoryPage() {
                           <div
                             className="h2pdf-avoid h2pdf-block"
                             style={{
-                              backgroundColor: "#fafafa",
-                              border: "1px solid #ddd",
+                              backgroundColor: "var(--kinari)",
+                              border: "1px solid var(--keisen)",
                               borderRadius: 8,
                               padding: 12,
                               marginTop: 12,
@@ -784,8 +784,8 @@ export default function HistoryPage() {
                           <div
                             className="h2pdf-avoid h2pdf-block"
                             style={{
-                              backgroundColor: "#fafafa",
-                              border: "1px solid #ddd",
+                              backgroundColor: "var(--kinari)",
+                              border: "1px solid var(--keisen)",
                               borderRadius: 8,
                               padding: 12,
                               marginTop: 12,
@@ -803,8 +803,8 @@ export default function HistoryPage() {
                                     <div
                                       key={`授業の流れ-${plan.id}-${key}-${i}`}
                                       style={{
-                                        borderLeft: "4px solid #4CAF50",
-                                        backgroundColor: "#fff",
+                                        borderLeft: "4px solid var(--wakatake-dark)",
+                                        backgroundColor: "var(--kinari)",
                                         borderRadius: 8,
                                         padding: "12px 16px",
                                         marginTop: 12,
@@ -821,7 +821,7 @@ export default function HistoryPage() {
                                             <p key={j} style={{ margin: "0 0 10px", lineHeight: 1.85 }}>
                                               {m ? (
                                                 <>
-                                                  <strong style={{ color: "#2e7d32" }}>【{m[1]}】</strong>
+                                                  <strong style={{ color: "var(--wakatake-dark)" }}>【{m[1]}】</strong>
                                                   {m[2]}
                                                 </>
                                               ) : (
@@ -856,7 +856,7 @@ export default function HistoryPage() {
                       onClick={() => router.push(`/practice/add/${plan.id}`)}
                       style={buttonStyle("#2612da92")}
                     >
-                      ✍️ 実践記録
+                      実践記録
                     </button>
 
                     {/* /plan が読むドラフト形で保存してから遷移 */}
@@ -868,16 +868,16 @@ export default function HistoryPage() {
                         } catch {}
                         router.push("/plan");
                       }}
-                      style={buttonStyle("#4caf50")}
+                      style={buttonStyle("var(--wakatake-dark)")}
                     >
-                      ✏️ 編集
+                      編集
                     </button>
 
                     <button
                       onClick={() => handleDeleteBoth(plan.id)}
-                      style={buttonStyle("#f44336")}
+                      style={buttonStyle("var(--shu)")}
                     >
-                      🗑 削除
+                      削除
                     </button>
 
                     {/* PDF保存 */}
@@ -899,9 +899,9 @@ export default function HistoryPage() {
                             .save();
                         });
                       }}
-                      style={buttonStyle("#FF9800")}
+                      style={buttonStyle("var(--shu)")}
                     >
-                      📄 PDF保存
+                      PDF保存
                     </button>
                   </div>
                 </article>

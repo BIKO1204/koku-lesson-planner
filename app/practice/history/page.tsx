@@ -348,7 +348,7 @@ export default function PracticeHistoryPage() {
     left: 0,
     width: "100%",
     height: 56,
-    backgroundColor: "#1976d2",
+    backgroundColor: "var(--ai)",
     display: "flex",
     alignItems: "center",
     padding: "0 1rem",
@@ -364,7 +364,7 @@ export default function PracticeHistoryPage() {
   };
   const barStyle: CSSProperties = {
     height: 4,
-    backgroundColor: "white",
+    backgroundColor: "var(--paper)",
     borderRadius: 2,
   };
   const menuWrapperStyle: CSSProperties = {
@@ -373,7 +373,7 @@ export default function PracticeHistoryPage() {
     left: 0,
     width: 250,
     height: "100vh",
-    backgroundColor: "#f0f0f0",
+    backgroundColor: "var(--kinari)",
     boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
     transform: menuOpen ? "translateX(0)" : "translateX(-100%)",
     transition: "transform 0.3s ease",
@@ -389,8 +389,8 @@ export default function PracticeHistoryPage() {
   };
   const logoutButtonStyle: CSSProperties = {
     padding: "0.75rem 1rem",
-    backgroundColor: "#e53935",
-    color: "white",
+    backgroundColor: "var(--shu)",
+    color: "var(--kinari)",
     fontWeight: "bold",
     borderRadius: 6,
     border: "none",
@@ -418,8 +418,8 @@ export default function PracticeHistoryPage() {
   const navLinkStyle: CSSProperties = {
     display: "block",
     padding: "0.5rem 1rem",
-    backgroundColor: "#1976d2",
-    color: "white",
+    backgroundColor: "var(--ai)",
+    color: "var(--kinari)",
     fontWeight: "bold",
     borderRadius: 6,
     textDecoration: "none",
@@ -429,8 +429,8 @@ export default function PracticeHistoryPage() {
   const cardStyle: CSSProperties = {
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "#fdfdfd",
-    border: "2px solid #ddd",
+    backgroundColor: "var(--kinari)",
+    border: "2px solid var(--keisen)",
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -446,7 +446,7 @@ export default function PracticeHistoryPage() {
     width: "140px",
     height: "36px",
     boxSizing: "border-box",
-    color: "white",
+    color: "var(--kinari)",
     border: "none",
     display: "inline-flex",
     alignItems: "center",
@@ -454,26 +454,26 @@ export default function PracticeHistoryPage() {
     whiteSpace: "nowrap",
   };
 
-  const pdfBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "#FF9800" };
-  const actionBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "#4CAF50" };
-  const deleteBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "#f44336" };
-  const restoreBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "#673ab7" };
-  const shareBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "#009688" }; // ★ 追加：再共有
+  const pdfBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "var(--shu)" };
+  const actionBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "var(--wakatake-dark)" };
+  const deleteBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "var(--shu)" };
+  const restoreBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "var(--ai)" };
+  const shareBtn: CSSProperties = { ...buttonBaseStyle, backgroundColor: "var(--wakatake-dark)" }; // ★ 追加：再共有
 
   const planBlockStyle: CSSProperties = {
-    backgroundColor: "#fafafa",
-    border: "1px solid #ccc",
+    backgroundColor: "var(--kinari)",
+    border: "1px solid var(--keisen)",
     borderRadius: 6,
     padding: 12,
     marginTop: 12,
     whiteSpace: "normal",
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-gothic)",
     fontSize: "0.9rem",
   };
 
   const mainContainerStyle: CSSProperties = {
     padding: 16,
-    fontFamily: "sans-serif",
+    fontFamily: "var(--font-gothic)",
     maxWidth: 960,
     width: "100%",
     margin: "0 auto",
@@ -505,7 +505,7 @@ export default function PracticeHistoryPage() {
           <span style={barStyle}></span>
           <span style={barStyle}></span>
         </div>
-        <h1 style={{ color: "white", marginLeft: "1rem", fontSize: "1.25rem" }}>国語授業プランナー</h1>
+        <h1 className="font-mincho" style={{ color: "var(--kinari)", marginLeft: "1rem", fontSize: "1.25rem" }}>国語授業プランナー</h1>
       </nav>
 
       {/* メニューオーバーレイ */}
@@ -514,40 +514,40 @@ export default function PracticeHistoryPage() {
       {/* メニュー全体 */}
       <div style={menuWrapperStyle} aria-hidden={!menuOpen}>
         <button onClick={() => signOut()} style={logoutButtonStyle}>
-          🔓 ログアウト
+          ログアウト
         </button>
 
         <div style={menuScrollStyle}>
           <Link href="/" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🏠 ホーム
+            ホーム
           </Link>
           <Link href="/plan" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📋 授業作成
+            授業作成
           </Link>
           <Link href="/plan/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📖 計画履歴
+            計画履歴
           </Link>
           <Link href="/practice/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📷 実践履歴
+            実践履歴
           </Link>
           <Link href="/practice/share" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🌐 共有版実践記録
+            共有版実践記録
           </Link>
           <Link href="/models/create" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            ✏️ 教育観作成
+            教育観作成
           </Link>
           <Link href="/models" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📚 教育観一覧
+            教育観一覧
           </Link>
           <Link href="/models/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🕒 教育観履歴
+            教育観履歴
           </Link>
         </div>
       </div>
 
       {/* メインコンテンツ */}
       <main style={mainContainerStyle}>
-        <h2 style={{ fontSize: "1.8rem", marginBottom: 16 }}>実践記録一覧</h2>
+        <h2 className="font-mincho" style={{ fontSize: "1.8rem", marginBottom: 16 }}>実践記録一覧</h2>
 
         {/* 共有ページへのリンク */}
         <div style={{ marginBottom: 20 }}>
@@ -555,8 +555,8 @@ export default function PracticeHistoryPage() {
             href="/practice/share"
             style={{
               display: "inline-block",
-              backgroundColor: "#2196F3",
-              color: "white",
+              backgroundColor: "var(--ai)",
+              color: "var(--kinari)",
               padding: "8px 16px",
               borderRadius: 6,
               textDecoration: "none",
@@ -755,7 +755,7 @@ export default function PracticeHistoryPage() {
                                 width: "100%",
                                 height: "auto",
                                 borderRadius: 8,
-                                border: "1px solid #ccc",
+                                border: "1px solid var(--keisen)",
                                 display: "block",
                                 maxWidth: "100%",
                               }}
@@ -786,7 +786,7 @@ export default function PracticeHistoryPage() {
                       }}
                       style={pdfBtn}
                     >
-                      📄 PDF保存
+                      PDF保存
                     </button>
 
                     {/* 授業案が見つからない時だけ 復元ボタン */}
@@ -797,7 +797,7 @@ export default function PracticeHistoryPage() {
                         disabled={restoringId === r.lessonId}
                         title="実践記録の基本情報から授業案を再作成します"
                       >
-                        {restoringId === r.lessonId ? "復元中..." : "🔁 授業案を復元"}
+                        {restoringId === r.lessonId ? "復元中..." : "授業案を復元"}
                       </button>
                     )}
 
@@ -809,16 +809,16 @@ export default function PracticeHistoryPage() {
                         disabled={sharingId === r.lessonId}
                         title="共有版実践記録に再掲載します"
                       >
-                        {sharingId === r.lessonId ? "共有中..." : "🌐 再共有"}
+                        {sharingId === r.lessonId ? "共有中..." : "再共有"}
                       </button>
                     )}
 
                     <Link href={editHref}>
-                      <button style={actionBtn}>✏️ 編集</button>
+                      <button style={actionBtn}>編集</button>
                     </Link>
 
                     <button onClick={() => handleDelete(r.lessonId)} style={deleteBtn} disabled={deletingId === r.lessonId}>
-                      {deletingId === r.lessonId ? "削除中..." : "🗑 削除"}
+                      {deletingId === r.lessonId ? "削除中..." : "削除"}
                     </button>
                   </div>
                 </article>

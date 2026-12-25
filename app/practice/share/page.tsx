@@ -683,17 +683,17 @@ export default function PracticeSharePage() {
       tempDiv.className = "h2pdf-root";
       tempDiv.style.padding = "12px";
       tempDiv.style.fontFamily = "'Yu Gothic','YuGothic','Meiryo',sans-serif";
-      tempDiv.style.backgroundColor = "#fff";
-      tempDiv.style.color = "#000";
+      tempDiv.style.backgroundColor = "var(--paper)";
+      tempDiv.style.color = "var(--sumi)";
       tempDiv.style.lineHeight = "1.35";
       tempDiv.style.fontSize = "12px";
 
       const style = document.createElement("style");
       style.textContent = `
         .h2pdf-avoid{ page-break-inside: avoid; break-inside: avoid; -webkit-page-break-inside: avoid; }
-        .h2pdf-img{ display:block; width:100%; max-width:600px; height:auto; border:1px solid #ccc; border-radius:8px; margin:0 auto; }
+        .h2pdf-img{ display:block; width:100%; max-width:600px; height:auto; border:1px solid #D8CFBC; border-radius:8px; margin:0 auto; }
         .h2pdf-section{ margin-bottom:12px; }
-        .h2pdf-title{ border-bottom:2px solid #4CAF50; padding-bottom:8px; margin:0 0 12px; font-size:20px; }
+        .h2pdf-title{ border-bottom:2px solid #3F5D45; padding-bottom:8px; margin:0 0 12px; font-size:20px; }
       `;
       tempDiv.appendChild(style);
 
@@ -711,7 +711,7 @@ export default function PracticeSharePage() {
         const ar = (v: any) =>
           Array.isArray(v) ? v : typeof v === "string" && v.trim() ? [v] : [];
         lessonPlanHtml += `
-          <h2 class="h2pdf-section h2pdf-avoid" style="color:#4CAF50; margin-top:8px; margin-bottom:8px;">授業案</h2>
+          <h2 class="h2pdf-section h2pdf-avoid" style="color:#3F5D45; margin-top:8px; margin-bottom:8px;">授業案</h2>
           <div class="h2pdf-section h2pdf-avoid">
             <p style="margin:4px 0;"><strong>教科書名：</strong> ${escapeHtml(
               plan.result["教科書名"] || "－"
@@ -837,7 +837,7 @@ export default function PracticeSharePage() {
       let boardImagesHtml = "";
       if (record.boardImages.length > 0) {
         const base64Images = await convertImagesToBase64(record.boardImages, imgOpts);
-        boardImagesHtml += `<h2 class="h2pdf-section h2pdf-avoid" style="color:#4CAF50; margin-top:16px; margin-bottom:12px;">板書画像</h2>`;
+        boardImagesHtml += `<h2 class="h2pdf-section h2pdf-avoid" style="color:#3F5D45; margin-top:16px; margin-bottom:12px;">板書画像</h2>`;
         base64Images.forEach((base64, idx) => {
           const original = record.boardImages[idx];
           const src = base64 || original.src;
@@ -852,13 +852,13 @@ export default function PracticeSharePage() {
 
       let commentsHtml = "";
       if (Array.isArray(record.comments) && record.comments.length > 0) {
-        commentsHtml += `<h2 class="h2pdf-section h2pdf-avoid" style="color:#4CAF50; margin-top:16px; margin-bottom:8px;">コメント</h2>`;
+        commentsHtml += `<h2 class="h2pdf-section h2pdf-avoid" style="color:#3F5D45; margin-top:16px; margin-bottom:8px;">コメント</h2>`;
         commentsHtml += `<ul class="h2pdf-avoid" style="margin:0; padding-left:16px;">`;
         record.comments.forEach((c) => {
           const dateStr = c.createdAt ? new Date(c.createdAt).toLocaleString("ja-JP") : "";
           commentsHtml += `<li style="margin-bottom:6px;"><strong>${escapeHtml(
             c.displayName || "匿名"
-          )}</strong> <small style="color:#666;">${escapeHtml(dateStr)}</small><br/>${escapeHtml(
+          )}</strong> <small style="color:#4A4A44;">${escapeHtml(dateStr)}</small><br/>${escapeHtml(
             c.comment || ""
           ).replace(/\n/g, "<br/>")}</li>`;
         });
@@ -878,7 +878,7 @@ export default function PracticeSharePage() {
           )}</p>
         </div>
         ${lessonPlanHtml}
-        <h2 class="h2pdf-section h2pdf-avoid" style="color:#4CAF50; margin-top:16px; margin-bottom:8px;">振り返り</h2>
+        <h2 class="h2pdf-section h2pdf-avoid" style="color:#3F5D45; margin-top:16px; margin-bottom:8px;">振り返り</h2>
         <p class="h2pdf-section h2pdf-avoid" style="white-space: pre-wrap; margin:4px 0 12px;">${escapeHtml(
           record.reflection || "－"
         )}</p>
@@ -949,9 +949,9 @@ export default function PracticeSharePage() {
             alignItems: "center",
             gap: 8,
             cursor: uploading || !confirmed ? "not-allowed" : "pointer",
-            color: confirmed ? "#1976d2" : "#9e9e9e",
+            color: confirmed ? "var(--ai)" : "var(--sumi-soft)",
             fontWeight: "bold",
-            border: `1px solid ${confirmed ? "#1976d2" : "#ccc"}`,
+            border: `1px solid ${confirmed ? "var(--ai)" : "var(--keisen)"}`,
             padding: "6px 12px",
             borderRadius: 6,
             userSelect: "none",
@@ -964,7 +964,7 @@ export default function PracticeSharePage() {
               : "匿名化に同意してください。"
           }
         >
-          📄 指導案・補足資料を選択（PDF）
+          指導案・補足資料を選択（PDF）
           <input
             id={`pdf-upload-${lessonId}`}
             type="file"
@@ -1002,7 +1002,7 @@ export default function PracticeSharePage() {
           <span style={barStyle}></span>
           <span style={barStyle}></span>
         </div>
-        <h1 style={{ color: "white", marginLeft: "1rem", fontSize: "1.25rem" }}>
+        <h1 className="font-mincho" style={{ color: "var(--kinari)", marginLeft: "1rem", fontSize: "1.25rem" }}>
           国語授業プランナー
         </h1>
       </nav>
@@ -1023,33 +1023,33 @@ export default function PracticeSharePage() {
           }}
           style={logoutButtonStyle}
         >
-          🔓 ログアウト
+          ログアウト
         </button>
 
         <div style={menuScrollStyle}>
           <Link href="/" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            🏠 ホーム
+            ホーム
           </Link>
           <Link href="/plan" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            📋 授業作成
+            授業作成
           </Link>
           <Link href="/plan/history" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            📖 計画履歴
+            計画履歴
           </Link>
           <Link href="/practice/history" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            📷 実践履歴
+            実践履歴
           </Link>
           <Link href="/practice/share" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            🌐 共有版実践記録
+            共有版実践記録
           </Link>
           <Link href="/models/create" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            ✏️ 教育観作成
+            教育観作成
           </Link>
           <Link href="/models" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            📚 教育観一覧
+            教育観一覧
           </Link>
           <Link href="/models/history" onClick={() => setMenuOpen(false)} style={navLinkStyle}>
-            🕒 教育観履歴
+            教育観履歴
           </Link>
         </div>
       </div>
@@ -1060,12 +1060,12 @@ export default function PracticeSharePage() {
           margin: "12px auto 16px",
           padding: "12px",
           maxWidth: 1200,
-          background: "#f3f7ff",
-          border: "1px solid #bcd3ff",
+          background: "var(--kinari)",
+          border: "1px solid var(--keisen)",
           borderRadius: 8,
         }}
       >
-        <h2 style={{ margin: 0, fontSize: "1.1rem" }}>このページについて</h2>
+        <h2 className="font-mincho" style={{ margin: 0, fontSize: "1.1rem" }}>このページについて</h2>
         <ul style={{ margin: "8px 0 0 1.2em" }}>
           <li>
             <strong>共有範囲はログインユーザーのみ。</strong>一般公開はされません。
@@ -1135,7 +1135,7 @@ export default function PracticeSharePage() {
             top: isMobile ? undefined : 72,
           }}
         >
-          <h2 style={{ fontSize: "1.3rem", marginBottom: 16 }}>絞り込み</h2>
+          <h2 className="font-mincho" style={{ fontSize: "1.3rem", marginBottom: 16 }}>絞り込み</h2>
 
           <div>
             <div style={filterSectionTitleStyle}>学年</div>
@@ -1234,19 +1234,19 @@ export default function PracticeSharePage() {
                   key={r.lessonId}
                   style={{
                     ...cardStyle,
-                    border: isNew ? "2px solid #ff7043" : "2px solid #ddd",
+                    border: isNew ? "2px solid var(--shu)" : "2px solid var(--keisen)",
                     boxShadow: isNew ? "0 0 0 3px rgba(255,112,67,0.15)" : undefined,
                   }}
                 >
-                  <h2 style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+                  <h2 className="font-mincho" style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
                     <span>{r.lessonTitle}</span>
-                    <small style={{ fontSize: "0.85rem", color: "#888" }}>
+                    <small style={{ fontSize: "0.85rem", color: "var(--sumi-soft)" }}>
                       [{r.modelType || "不明なモデル"}]
                     </small>
                     {isNew && <span style={newBadgeStyle}>NEW</span>}
                   </h2>
 
-                  <p style={{ fontSize: "0.95rem", color: "#555", margin: "4px 0 8px" }}>
+                  <p style={{ fontSize: "0.95rem", color: "var(--sumi-soft)", margin: "4px 0 8px" }}>
                     学年：{g || "－"}　ジャンル：{ge || "－"}
                   </p>
 
@@ -1267,7 +1267,7 @@ export default function PracticeSharePage() {
                     onClick={() => generatePdfFromRecord(r)}
                     style={{
                       ...actionBtnStyle,
-                      backgroundColor: "#FF9800",
+                      backgroundColor: "var(--shu)",
                       cursor: pdfGeneratingId === r.lessonId ? "not-allowed" : "pointer",
                       marginLeft: isAuthor ? 8 : 0,
                       opacity: pdfGeneratingId === r.lessonId ? 0.6 : 1,
@@ -1282,7 +1282,7 @@ export default function PracticeSharePage() {
                     onClick={() => setEnhanceBoards((v) => !v)}
                     style={{
                       ...actionBtnStyle,
-                      backgroundColor: enhanceBoards ? "#4caf50" : "#9e9e9e",
+                      backgroundColor: enhanceBoards ? "var(--wakatake-dark)" : "var(--sumi-soft)",
                       marginLeft: 8,
                     }}
                     title="板書の表示に軽いコントラスト補正をかけます"
@@ -1430,7 +1430,7 @@ export default function PracticeSharePage() {
                               height: "auto",
                               maxWidth: 900,
                               borderRadius: 8,
-                              border: "1px solid #ccc",
+                              border: "1px solid var(--keisen)",
                               objectFit: "contain",
                               imageRendering: "auto",
                               display: "block",
@@ -1460,16 +1460,16 @@ export default function PracticeSharePage() {
                           href={pdf.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{ color: "#1976d2", textDecoration: "underline" }}
+                          style={{ color: "var(--ai)", textDecoration: "underline" }}
                         >
-                          📄 {pdf.name}
+                          {pdf.name}
                         </a>
                         {isAuthor && (
                           <button
                             onClick={() => handleDeletePdf(r.lessonId, pdf.name)}
                             style={{
                               ...commentBtnStyle,
-                              backgroundColor: "#e53935",
+                              backgroundColor: "var(--shu)",
                               padding: "6px 10px",
                               fontSize: 13,
                             }}
@@ -1520,7 +1520,7 @@ export default function PracticeSharePage() {
                               alert("共有解除に失敗しました");
                             });
                         }}
-                        style={{ ...commentBtnStyle, backgroundColor: "#888" }}
+                        style={{ ...commentBtnStyle, backgroundColor: "var(--sumi-soft)" }}
                         disabled={uploadingPdfIds.includes(r.lessonId)}
                         title="共有ページからだけ非表示にします（個人の実践記録は残ります）"
                       >
@@ -1564,7 +1564,7 @@ export default function PracticeSharePage() {
                             alert(e?.message || "共有解除に失敗しました");
                           }
                         }}
-                        style={{ ...commentBtnStyle, backgroundColor: "#c62828" }}
+                        style={{ ...commentBtnStyle, backgroundColor: "var(--shu)" }}
                         title="管理者として共有ページから非表示にします（個人の実践記録は残ります）"
                       >
                         管理者：共有から外す
@@ -1579,7 +1579,7 @@ export default function PracticeSharePage() {
                       onClick={() => handleLike(r.lessonId)}
                       title={!session ? "ログインしてください" : undefined}
                     >
-                      👍 いいね {r.likes || 0}
+                      いいね {r.likes || 0}
                     </button>
                   </div>
 
@@ -1613,7 +1613,7 @@ export default function PracticeSharePage() {
                                 更新
                               </button>
                               <button
-                                style={{ ...commentBtnStyle, backgroundColor: "#e53935" }}
+                                style={{ ...commentBtnStyle, backgroundColor: "var(--shu)" }}
                                 onClick={cancelEditComment}
                               >
                                 キャンセル
@@ -1638,7 +1638,7 @@ export default function PracticeSharePage() {
                                   <button
                                     style={{
                                       ...commentBtnStyle,
-                                      backgroundColor: "#e53935",
+                                      backgroundColor: "var(--shu)",
                                       padding: "8px 12px",
                                       fontSize: 14,
                                     }}
@@ -1734,7 +1734,7 @@ const navBarStyle: CSSProperties = {
   left: 0,
   width: "100%",
   height: 56,
-  backgroundColor: "#1976d2",
+  backgroundColor: "var(--ai)",
   display: "flex",
   alignItems: "center",
   padding: "0 1rem",
@@ -1750,7 +1750,7 @@ const hamburgerStyle: CSSProperties = {
 };
 const barStyle: CSSProperties = {
   height: 4,
-  backgroundColor: "white",
+  backgroundColor: "var(--paper)",
   borderRadius: 2,
 };
 const menuScrollStyle: CSSProperties = {
@@ -1761,8 +1761,8 @@ const menuScrollStyle: CSSProperties = {
 };
 const logoutButtonStyle: CSSProperties = {
   padding: "0.75rem 1rem",
-  backgroundColor: "#e53935",
-  color: "white",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   border: "none",
@@ -1775,8 +1775,8 @@ const logoutButtonStyle: CSSProperties = {
 const navLinkStyle: CSSProperties = {
   display: "block",
   padding: "0.5rem 1rem",
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   textDecoration: "none",
@@ -1794,7 +1794,7 @@ const sidebarResponsiveStyle: CSSProperties = {
   width: 280,
   maxWidth: "100%",
   padding: 12,
-  backgroundColor: "#f9f9f9",
+  backgroundColor: "var(--kinari)",
   borderRadius: 8,
   boxShadow: "0 0 6px rgba(0,0,0,0.1)",
   height: "calc(100vh - 72px)",
@@ -1806,18 +1806,18 @@ const sidebarResponsiveStyle: CSSProperties = {
 };
 const mainContentResponsiveStyle: CSSProperties = {
   flex: 1,
-  fontFamily: "sans-serif",
+  fontFamily: "var(--font-gothic)",
   width: "auto",
   padding: "0",
   overflowWrap: "break-word",
   wordBreak: "break-word",
 };
 const cardStyle: CSSProperties = {
-  border: "2px solid #ddd",
+  border: "2px solid var(--keisen)",
   borderRadius: 12,
   padding: 16,
   marginBottom: 24,
-  backgroundColor: "#fdfdfd",
+  backgroundColor: "var(--kinari)",
   wordBreak: "break-word",
 };
 const boardImageContainerStyle: CSSProperties = {
@@ -1828,7 +1828,7 @@ const boardImageContainerStyle: CSSProperties = {
 const likeBtnStyle: CSSProperties = {
   marginRight: 12,
   cursor: "pointer",
-  color: "#1976d2",
+  color: "var(--ai)",
   fontSize: "1rem",
   opacity: 1,
 };
@@ -1839,23 +1839,23 @@ const likeBtnDisabledStyle: CSSProperties = {
 };
 const commentListStyle: CSSProperties = {
   marginTop: 8,
-  border: "1px solid #ddd",
+  border: "1px solid var(--keisen)",
   padding: 8,
   borderRadius: 6,
-  backgroundColor: "white",
+  backgroundColor: "var(--paper)",
 };
 const commentInputStyle: CSSProperties = {
   width: "100%",
   padding: 8,
   marginTop: 8,
   borderRadius: 4,
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
 };
 const commentBtnStyle: CSSProperties = {
   marginTop: 8,
   padding: "8px 12px",
-  backgroundColor: "#4caf50",
-  color: "white",
+  backgroundColor: "var(--wakatake-dark)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   cursor: "pointer",
@@ -1866,7 +1866,7 @@ const commentAuthorInputStyle: CSSProperties = {
   padding: 6,
   marginTop: 8,
   borderRadius: 4,
-  border: "1px solid #aaa",
+  border: "1px solid var(--sumi-soft)",
 };
 const filterSectionTitleStyle: CSSProperties = {
   fontWeight: "bold",
@@ -1875,7 +1875,7 @@ const filterSectionTitleStyle: CSSProperties = {
   fontSize: "1.1rem",
 };
 const lessonPlanSectionStyle: CSSProperties = {
-  backgroundColor: "#fafafa",
+  backgroundColor: "var(--kinari)",
   padding: 12,
   borderRadius: 6,
   marginBottom: 16,
@@ -1885,20 +1885,20 @@ const lessonPlanSectionStyle: CSSProperties = {
 };
 const practiceDateStyle: CSSProperties = {
   fontSize: "0.9rem",
-  color: "#666",
+  color: "var(--sumi-soft)",
   fontStyle: "italic",
   marginTop: 4,
   marginBottom: 8,
 };
 const authorNameStyle: CSSProperties = {
   fontSize: "0.95rem",
-  color: "#444",
+  color: "var(--sumi-soft)",
   fontWeight: "bold",
   marginBottom: 12,
 };
 const editBtnStyle: CSSProperties = {
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 8,
   padding: "10px 14px",
@@ -1907,7 +1907,7 @@ const editBtnStyle: CSSProperties = {
   fontSize: "0.95rem",
 };
 const actionBtnStyle: CSSProperties = {
-  color: "white",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 8,
   padding: "10px 14px",
@@ -1923,7 +1923,7 @@ const getMenuWrapperStyle = (open: boolean): CSSProperties => ({
   left: 0,
   width: 250,
   height: "100vh",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--kinari)",
   boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
   transform: open ? "translateX(0)" : "translateX(-100%)",
   transition: "transform 0.3s ease",
@@ -1946,8 +1946,8 @@ const getOverlayStyle = (open: boolean): CSSProperties => ({
 
 /* 新着バッジ/バナー */
 const newBadgeStyle: CSSProperties = {
-  backgroundColor: "#ff7043",
-  color: "#fff",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   fontWeight: 700,
   fontSize: "0.75rem",
   padding: "2px 8px",
@@ -1958,10 +1958,10 @@ const newBannerStyle: CSSProperties = {
   position: "sticky",
   top: 56,
   zIndex: 900,
-  background: "#fff3e0",
-  color: "#5d4037",
-  border: "1px solid #ffcc80",
-  borderLeft: "6px solid #ff7043",
+  background: "var(--shu-tint)",
+  color: "var(--sumi-soft)",
+  border: "1px solid var(--shu-tint)",
+  borderLeft: "6px solid var(--shu)",
   padding: "8px 12px",
   margin: "0 auto",
   maxWidth: 1200,
@@ -1971,8 +1971,8 @@ const newBannerStyle: CSSProperties = {
   gap: 8,
 };
 const bannerBtnStyle: CSSProperties = {
-  backgroundColor: "#ff7043",
-  color: "#fff",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   padding: "6px 10px",
@@ -1985,7 +1985,7 @@ const selectInputStyle: CSSProperties = {
   width: "100%",
   padding: "6px 8px",
   borderRadius: 4,
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   marginBottom: 12,
   boxSizing: "border-box",
 };
@@ -1993,7 +1993,7 @@ const textInputStyle: CSSProperties = {
   width: "100%",
   padding: "6px 8px",
   borderRadius: 4,
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   marginBottom: 12,
   boxSizing: "border-box",
 };
@@ -2001,8 +2001,8 @@ const applyBtnStyle: CSSProperties = {
   marginTop: 12,
   width: "100%",
   padding: "8px 0",
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   cursor: "pointer",

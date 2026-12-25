@@ -292,7 +292,7 @@ export default function EducationModelsPage() {
           <span style={barStyle} />
           <span style={barStyle} />
         </div>
-        <h1 style={{ color: "white", marginLeft: "1rem", fontSize: "1.25rem" }}>国語授業プランナー</h1>
+        <h1 className="font-mincho" style={{ color: "var(--kinari)", marginLeft: "1rem", fontSize: "1.25rem" }}>国語授業プランナー</h1>
       </nav>
 
       <div style={overlayStyle(menuOpen)} onClick={() => setMenuOpen(false)} aria-hidden={!menuOpen} />
@@ -305,40 +305,40 @@ export default function EducationModelsPage() {
           }}
           style={logoutButtonStyle}
         >
-          🔓 ログアウト
+          ログアウト
         </button>
 
         <div style={menuLinksWrapperStyle}>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/"))}>
-            🏠 ホーム
+            ホーム
           </button>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/plan"))}>
-            📋 授業作成
+            授業作成
           </button>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/plan/history"))}>
-            📖 計画履歴
+            計画履歴
           </button>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/practice/history"))}>
-            📷 実践履歴
+            実践履歴
           </button>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/practice/share"))}>
-            🌐 共有版実践記録
+            共有版実践記録
           </button>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/models/create"))}>
-            ✏️ 教育観作成
+            教育観作成
           </button>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/models"))}>
-            📚 教育観一覧
+            教育観一覧
           </button>
           <button style={navBtnStyle} onClick={() => (setMenuOpen(false), router.push("/models/history"))}>
-            🕒 教育観履歴
+            教育観履歴
           </button>
         </div>
       </div>
 
       {/* メイン */}
       <main style={containerStyle}>
-        <h2 style={{ marginTop: 0 }}>{editId ? "教育観モデルを編集" : "新しい教育観モデルを作成"}</h2>
+        <h2 className="font-mincho" style={{ marginTop: 0 }}>{editId ? "教育観モデルを編集" : "新しい教育観モデルを作成"}</h2>
 
         {/* 注意書き（実践記録ページと統一の枠） */}
         <div style={noticeBoxStyle}>
@@ -458,7 +458,7 @@ export default function EducationModelsPage() {
               }}
               style={{
                 ...primaryBtnStyle,
-                backgroundColor: "#4caf50",
+                backgroundColor: "var(--wakatake-dark)",
                 opacity: btnPressed ? 0.9 : 1,
                 cursor: btnPressed ? "not-allowed" : "pointer",
               }}
@@ -480,7 +480,7 @@ export default function EducationModelsPage() {
           <div style={boxStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <strong>あなたの教育観モデル</strong>
-              <span style={{ fontSize: 12, color: "#1976d2" }}>{models.length}件</span>
+              <span style={{ fontSize: 12, color: "var(--ai)" }}>{models.length}件</span>
             </div>
 
             <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -489,8 +489,8 @@ export default function EducationModelsPage() {
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 800, fontSize: 15, wordBreak: "break-word" }}>{m.name}</div>
-                      <div style={{ fontSize: 12, color: "#1976d2", marginTop: 4 }}>更新：{m.updatedAt}</div>
-                      <div style={{ fontSize: 12, color: "#555", marginTop: 2 }}>作成者：{m.creatorName}</div>
+                      <div style={{ fontSize: 12, color: "var(--ai)", marginTop: 4 }}>更新：{m.updatedAt}</div>
+                      <div style={{ fontSize: 12, color: "var(--sumi-soft)", marginTop: 2 }}>作成者：{m.creatorName}</div>
                     </div>
 
                     <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
@@ -498,14 +498,14 @@ export default function EducationModelsPage() {
                       <button
                         type="button"
                         onClick={() => startEdit(m)}
-                        style={{ ...smallActionBtnStyle, backgroundColor: "#1976d2" }}
+                        style={{ ...smallActionBtnStyle, backgroundColor: "var(--ai)" }}
                       >
                         編集
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(m.id)}
-                        style={{ ...smallActionBtnStyle, backgroundColor: "#e53935" }}
+                        style={{ ...smallActionBtnStyle, backgroundColor: "var(--shu)" }}
                       >
                         削除
                       </button>
@@ -533,7 +533,7 @@ const navBarStyle: React.CSSProperties = {
   left: 0,
   width: "100%",
   height: 56,
-  backgroundColor: "#1976d2",
+  backgroundColor: "var(--ai)",
   display: "flex",
   alignItems: "center",
   padding: "0 1rem",
@@ -551,7 +551,7 @@ const hamburgerStyle: React.CSSProperties = {
 
 const barStyle: React.CSSProperties = {
   height: 4,
-  backgroundColor: "white",
+  backgroundColor: "var(--paper)",
   borderRadius: 2,
 };
 
@@ -574,7 +574,7 @@ const menuWrapperStyle = (menuOpen: boolean): React.CSSProperties => ({
   left: 0,
   width: 250,
   height: "calc(100vh - 56px)",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--kinari)",
   boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
   transform: menuOpen ? "translateX(0)" : "translateX(-100%)",
   transition: "transform 0.3s ease",
@@ -585,8 +585,8 @@ const menuWrapperStyle = (menuOpen: boolean): React.CSSProperties => ({
 
 const logoutButtonStyle: React.CSSProperties = {
   padding: "0.75rem 1rem",
-  backgroundColor: "#e53935",
-  color: "white",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   border: "none",
@@ -604,8 +604,8 @@ const menuLinksWrapperStyle: React.CSSProperties = {
 const navBtnStyle: React.CSSProperties = {
   marginBottom: 8,
   padding: "0.5rem 1rem",
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   borderRadius: 6,
   border: "none",
   cursor: "pointer",
@@ -618,25 +618,25 @@ const containerStyle: React.CSSProperties = {
   padding: 24,
   maxWidth: 800,
   margin: "auto",
-  fontFamily: "sans-serif",
+  fontFamily: "var(--font-gothic)",
   paddingTop: 72,
 };
 
 const noticeBoxStyle: React.CSSProperties = {
-  border: "2px solid #ff7043",
-  backgroundColor: "#fff3e0",
-  color: "#5d4037",
+  border: "2px solid var(--shu)",
+  backgroundColor: "var(--shu-tint)",
+  color: "var(--sumi-soft)",
   borderRadius: 6,
   padding: 12,
   marginBottom: 16,
 };
 
 const boxStyle: React.CSSProperties = {
-  border: "2px solid #1976d2",
+  border: "2px solid var(--ai)",
   borderRadius: 6,
   padding: 12,
   marginBottom: 16,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--kinari)",
 };
 
 const fieldLabelStyle: React.CSSProperties = {
@@ -650,7 +650,7 @@ const inputStyle: React.CSSProperties = {
   marginTop: 6,
   padding: 10,
   borderRadius: 6,
-  border: "1px solid #cfd8dc",
+  border: "1px solid var(--keisen)",
   boxSizing: "border-box",
 };
 
@@ -661,7 +661,7 @@ const textareaStyle: React.CSSProperties = {
 
 const primaryBtnStyle: React.CSSProperties = {
   padding: 12,
-  color: "#fff",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   width: "100%",
@@ -670,8 +670,8 @@ const primaryBtnStyle: React.CSSProperties = {
 
 const ghostBtnStyle: React.CSSProperties = {
   padding: 12,
-  backgroundColor: "#90a4ae",
-  color: "#fff",
+  backgroundColor: "var(--keisen)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   width: "100%",
@@ -683,7 +683,7 @@ const smallActionBtnStyle: React.CSSProperties = {
   padding: "12px 12px", // ← 両方同一
   minWidth: 72,         // ← 横幅も揃う（好みで 64〜80 で調整OK）
   textAlign: "center",
-  color: "#fff",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   cursor: "pointer",
@@ -692,14 +692,14 @@ const smallActionBtnStyle: React.CSSProperties = {
 };
 
 const listItemStyle: React.CSSProperties = {
-  border: "1px solid #e0e0e0",
+  border: "1px solid var(--keisen)",
   borderRadius: 6,
   padding: 12,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--kinari)",
 };
 
 const errorStyle: React.CSSProperties = {
-  color: "#d32f2f",
+  color: "var(--shu)",
   fontWeight: 800,
   margin: "0 0 12px",
 };
@@ -709,8 +709,8 @@ const successToastStyle: React.CSSProperties = {
   left: "50%",
   transform: "translateX(-50%)",
   bottom: 24,
-  background: "#2e7d32",
-  color: "white",
+  background: "var(--wakatake-dark)",
+  color: "var(--kinari)",
   padding: "10px 16px",
   borderRadius: 999,
   boxShadow: "0 6px 18px rgba(0,0,0,0.15)",

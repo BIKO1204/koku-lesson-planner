@@ -61,7 +61,7 @@ function FieldWithDiff({
   return (
     <p
       style={{
-        backgroundColor: isChanged ? "#fff9c4" : undefined,
+        backgroundColor: isChanged ? "var(--shu-tint)" : undefined,
         position: "relative",
         cursor: isChanged ? "help" : undefined,
         whiteSpace: "pre-wrap",
@@ -91,11 +91,11 @@ function TimelineItem({ date, children }: { date: string; children: React.ReactN
       <time
         style={{
           width: 140,
-          color: "#555",
+          color: "var(--sumi-soft)",
           whiteSpace: "nowrap",
           flexShrink: 0,
           fontSize: 14,
-          fontFamily: "'Yu Gothic', '游ゴシック', 'Noto Sans JP', sans-serif",
+          fontFamily: "var(--font-gothic)",
         }}
       >
         {date}
@@ -103,16 +103,16 @@ function TimelineItem({ date, children }: { date: string; children: React.ReactN
       <div
         style={{
           marginLeft: 12,
-          borderLeft: "4px solid #1976d2",
+          borderLeft: "4px solid var(--ai)",
           paddingLeft: 12,
           flexGrow: 1,
-          backgroundColor: "#f9fbff",
+          backgroundColor: "var(--kinari)",
           borderRadius: 8,
           paddingTop: 12,
           paddingBottom: 12,
           boxShadow: "0 2px 8px rgba(25, 118, 210, 0.1)",
           fontSize: 15,
-          fontFamily: "'Yu Gothic', '游ゴシック', 'Noto Sans JP', sans-serif",
+          fontFamily: "var(--font-gothic)",
           minWidth: 0,
           wordBreak: "break-word",
         }}
@@ -190,7 +190,7 @@ async function exportPdf(rootId: string, filename: string) {
       scale: 2,
       useCORS: true,
       logging: false,
-      backgroundColor: "#ffffff",
+      backgroundColor: "var(--kinari)",
       scrollY: 0,
     },
     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
@@ -292,10 +292,10 @@ function PortfolioEditor({
       </div>
 
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <button disabled={saving} onClick={handleSave} style={{ ...buttonBaseStyle, backgroundColor: "#4caf50" }}>
+        <button disabled={saving} onClick={handleSave} style={{ ...buttonBaseStyle, backgroundColor: "var(--wakatake-dark)" }}>
           {saving ? "保存中..." : "保存"}
         </button>
-        <button disabled={saving} onClick={onCancel} style={{ ...buttonBaseStyle, backgroundColor: "#9e9e9e" }}>
+        <button disabled={saving} onClick={onCancel} style={{ ...buttonBaseStyle, backgroundColor: "var(--sumi-soft)" }}>
           キャンセル
         </button>
       </div>
@@ -461,7 +461,7 @@ export default function GroupedHistoryPage() {
           <span style={barStyle} />
           <span style={barStyle} />
         </div>
-        <h1 style={navTitleStyle}>国語授業プランナー</h1>
+        <h1 className="font-mincho" style={navTitleStyle}>国語授業プランナー</h1>
       </nav>
 
       {/* メニューオーバーレイ */}
@@ -490,39 +490,39 @@ export default function GroupedHistoryPage() {
           }}
           style={logoutButtonStyle}
         >
-          🔓 ログアウト
+          ログアウト
         </button>
         <div style={menuScrollStyle}>
           <Link href="/" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🏠 ホーム
+            ホーム
           </Link>
           <Link href="/plan" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📋 授業作成
+            授業作成
           </Link>
           <Link href="/plan/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📖 計画履歴
+            計画履歴
           </Link>
           <Link href="/practice/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📷 実践履歴
+            実践履歴
           </Link>
           <Link href="/practice/share" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🌐 共有版実践記録
+            共有版実践記録
           </Link>
           <Link href="/models/create" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            ✏️ 教育観作成
+            教育観作成
           </Link>
           <Link href="/models" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📚 教育観一覧
+            教育観一覧
           </Link>
           <Link href="/models/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🕒 教育観履歴
+            教育観履歴
           </Link>
         </div>
       </div>
 
       {/* メイン */}
       <main style={mainStyle} id="portfolio-root">
-        <h1 style={titleStyle}>🕒 教育観履歴（教育観ポートフォリオ）</h1>
+        <h1 className="font-mincho" style={titleStyle}>教育観履歴（教育観ポートフォリオ）</h1>
 
         {/* ページの価値（説明） */}
         <section style={valueNoteStyle}>
@@ -557,22 +557,22 @@ export default function GroupedHistoryPage() {
           </select>
 
           <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
-            <button onClick={expandAll} style={{ ...buttonBaseStyle, backgroundColor: "#607d8b" }} title="すべて展開">
+            <button onClick={expandAll} style={{ ...buttonBaseStyle, backgroundColor: "var(--sumi-soft)" }} title="すべて展開">
               すべて展開
             </button>
             <button
               onClick={collapseAll}
-              style={{ ...buttonBaseStyle, backgroundColor: "#90a4ae" }}
+              style={{ ...buttonBaseStyle, backgroundColor: "var(--keisen)" }}
               title="すべて折りたたみ"
             >
               すべて折りたたみ
             </button>
             <button
               onClick={() => exportPdf("portfolio-root", "教育観ポートフォリオ_全体")}
-              style={{ ...buttonBaseStyle, backgroundColor: "#FF9800" }}
+              style={{ ...buttonBaseStyle, backgroundColor: "var(--shu)" }}
               title="このページ全体をPDF保存"
             >
-              📄 全体PDF
+              全体PDF
             </button>
           </div>
         </section>
@@ -607,10 +607,10 @@ export default function GroupedHistoryPage() {
 
                   <button
                     onClick={() => exportPdf(sectionId, `教育観_${modelName}`)}
-                    style={{ ...buttonBaseStyle, backgroundColor: "#FF9800" }}
+                    style={{ ...buttonBaseStyle, backgroundColor: "var(--shu)" }}
                     title="このモデルだけPDF保存"
                   >
-                    📄 モデルPDF
+                    モデルPDF
                   </button>
                 </div>
 
@@ -625,7 +625,7 @@ export default function GroupedHistoryPage() {
 
                       return (
                         <TimelineItem key={h.id} date={formatDateTime(h.updatedAt)}>
-                          <h2 style={cardTitleStyle}>{h.name}</h2>
+                          <h2 className="font-mincho" style={cardTitleStyle}>{h.name}</h2>
 
                           {/* 変化点（差分ハイライト） */}
                           <FieldWithDiff current={h.philosophy} previous={prev?.philosophy} label="教育観" />
@@ -653,15 +653,15 @@ export default function GroupedHistoryPage() {
                               <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
                                 <button
                                   onClick={() => setEditingId(h.id)}
-                                  style={{ ...buttonBaseStyle, backgroundColor: "#1976d2" }}
+                                  style={{ ...buttonBaseStyle, backgroundColor: "var(--ai)" }}
                                 >
-                                  ✏️ 追記・編集
+                                  追記・編集
                                 </button>
                                 <button
                                   onClick={() => deleteHistory(h.id)}
-                                  style={{ ...buttonBaseStyle, backgroundColor: "#e53935" }}
+                                  style={{ ...buttonBaseStyle, backgroundColor: "var(--shu)" }}
                                 >
-                                  🗑 削除
+                                  削除
                                 </button>
                               </div>
                             </div>
@@ -708,7 +708,7 @@ const navBarStyle: CSSProperties = {
   left: 0,
   width: "100%",
   height: 56,
-  backgroundColor: "#1976d2",
+  backgroundColor: "var(--ai)",
   display: "flex",
   alignItems: "center",
   padding: "0 1rem",
@@ -726,12 +726,12 @@ const hamburgerStyle: CSSProperties = {
 
 const barStyle: CSSProperties = {
   height: 4,
-  backgroundColor: "white",
+  backgroundColor: "var(--paper)",
   borderRadius: 2,
 };
 
 const navTitleStyle: CSSProperties = {
-  color: "white",
+  color: "var(--kinari)",
   marginLeft: 16,
   fontSize: "1.25rem",
   userSelect: "none",
@@ -744,7 +744,7 @@ const menuWrapperStyle: CSSProperties = {
   width: "80vw",
   maxWidth: 280,
   height: "calc(100vh - 56px)",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--kinari)",
   boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
   transition: "transform 0.3s ease",
   zIndex: 999,
@@ -762,8 +762,8 @@ const menuScrollStyle: CSSProperties = {
 const logoutButtonStyle: CSSProperties = {
   margin: "1rem",
   padding: "0.75rem 1rem",
-  backgroundColor: "#e53935",
-  color: "white",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   border: "none",
@@ -785,8 +785,8 @@ const overlayStyle: CSSProperties = {
 const navLinkStyle: CSSProperties = {
   display: "block",
   padding: "0.75rem 1rem",
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   textDecoration: "none",
@@ -798,7 +798,7 @@ const mainStyle: CSSProperties = {
   padding: "1.5rem 1rem",
   maxWidth: 900,
   margin: "0 auto",
-  fontFamily: "'Yu Gothic', '游ゴシック', 'Noto Sans JP', sans-serif",
+  fontFamily: "var(--font-gothic)",
   paddingTop: 80,
   boxSizing: "border-box",
 };
@@ -811,11 +811,11 @@ const titleStyle: CSSProperties = {
 };
 
 const valueNoteStyle: CSSProperties = {
-  background: "#fffef7",
-  border: "1px solid #ffecb3",
+  background: "var(--shu-tint)",
+  border: "1px solid var(--shu-tint)",
   borderRadius: 8,
   padding: 10,
-  color: "#604a00",
+  color: "var(--sumi-soft)",
   marginBottom: 12,
   lineHeight: 1.6,
   fontSize: 14,
@@ -824,7 +824,7 @@ const valueNoteStyle: CSSProperties = {
 const emptyStyle: CSSProperties = {
   padding: "1.5rem",
   textAlign: "center",
-  color: "#666",
+  color: "var(--sumi-soft)",
   fontSize: "1.1rem",
 };
 
@@ -834,8 +834,8 @@ const filterBarStyle: CSSProperties = {
   gap: 8,
   alignItems: "center",
   margin: "0 0 16px",
-  background: "#f6f9ff",
-  border: "1px solid #d6e3ff",
+  background: "var(--kinari)",
+  border: "1px solid var(--keisen)",
   borderRadius: 8,
   padding: 8,
 };
@@ -845,7 +845,7 @@ const filterInputStyle: CSSProperties = {
   minWidth: 220,
   padding: "8px 10px",
   borderRadius: 6,
-  border: "1px solid #c5d2f0",
+  border: "1px solid var(--keisen)",
   outline: "none",
 };
 
@@ -854,9 +854,9 @@ const filterSelectStyle: CSSProperties = {
   minWidth: 160,
   padding: "8px 10px",
   borderRadius: 6,
-  border: "1px solid #c5d2f0",
+  border: "1px solid var(--keisen)",
   outline: "none",
-  background: "white",
+  background: "var(--paper)",
 };
 
 const groupSectionStyle: CSSProperties = {
@@ -869,7 +869,7 @@ const groupToggleBtnStyle: CSSProperties = {
   padding: "0.75rem 1rem",
   fontSize: "1.05rem",
   fontWeight: "bold",
-  backgroundColor: "#e3f2fd",
+  backgroundColor: "var(--ai-tint)",
   border: "none",
   borderRadius: 6,
   boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
@@ -887,8 +887,8 @@ const cardTitleStyle: CSSProperties = {
 };
 
 const portfolioViewStyle: CSSProperties = {
-  background: "#fff",
-  border: "1px solid #e0e7ff",
+  background: "var(--paper)",
+  border: "1px solid var(--keisen)",
   borderRadius: 8,
   padding: 10,
   marginTop: 6,
@@ -899,8 +899,8 @@ const rowP: CSSProperties = {
 };
 
 const editorWrapStyle: CSSProperties = {
-  background: "#ffffff",
-  border: "1px solid #bcd4ff",
+  background: "var(--paper)",
+  border: "1px solid var(--keisen)",
   borderRadius: 8,
   padding: 12,
   marginTop: 8,
@@ -915,20 +915,20 @@ const editorRowStyle: CSSProperties = {
 
 const labelStyle: CSSProperties = {
   fontSize: 13,
-  color: "#455a64",
+  color: "var(--sumi-soft)",
 };
 
 const inputStyle: CSSProperties = {
   padding: "8px 10px",
   borderRadius: 6,
-  border: "1px solid #c5d2f0",
+  border: "1px solid var(--keisen)",
   outline: "none",
 } as CSSProperties;
 
 const textareaStyle: CSSProperties = {
   padding: "8px 10px",
   borderRadius: 6,
-  border: "1px solid #c5d2f0",
+  border: "1px solid var(--keisen)",
   outline: "none",
   resize: "vertical",
 } as CSSProperties;
@@ -939,12 +939,12 @@ const buttonBaseStyle: CSSProperties = {
   borderRadius: 6,
   cursor: "pointer",
   border: "none",
-  color: "white",
+  color: "var(--kinari)",
 };
 
 const summaryCardStyle: CSSProperties = {
-  background: "#F5FAFF",
-  border: "1px solid #cfe3ff",
+  background: "var(--kinari)",
+  border: "1px solid var(--keisen)",
   borderRadius: 8,
   padding: 10,
   fontSize: 14,

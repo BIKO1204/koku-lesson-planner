@@ -958,21 +958,32 @@ export default function ClientPlan() {
   /* ===================== スタイル ===================== */
   const containerStyle: CSSProperties = { maxWidth: 800, margin: "auto", padding: "1rem" };
   const cardStyle: CSSProperties = {
-    border: "1px solid #ddd",
-    borderRadius: 8,
+    border: "1px solid var(--keisen)",
+    borderRadius: 6,
     padding: "1rem",
     marginBottom: "1rem",
-    backgroundColor: "#fff",
-    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+    backgroundColor: "var(--paper)",
+    boxShadow: "0 1px 3px rgba(43,43,40,0.06)",
   };
-  const titleStyle: CSSProperties = { fontSize: "1.25rem", fontWeight: "bold", marginBottom: "0.5rem", lineHeight: 1.5 };
+  const titleStyle: CSSProperties = {
+    fontFamily: "var(--font-mincho)",
+    fontSize: "1.3rem",
+    fontWeight: 700,
+    color: "var(--ai)",
+    borderLeft: "4px solid var(--shu)",
+    paddingLeft: 10,
+    marginBottom: "0.75rem",
+    lineHeight: 1.5,
+  };
   const listStyle: CSSProperties = { paddingLeft: "1.25rem", marginTop: "0.5rem", lineHeight: 1.85 };
   const inputStyle: CSSProperties = {
     width: "100%",
     padding: "0.8rem",
     fontSize: "1.1rem",
     borderRadius: 8,
-    border: "1px solid #ccc",
+    border: "1px solid var(--keisen)",
+    backgroundColor: "var(--paper)",
+    color: "var(--sumi)",
     marginBottom: "1rem",
   };
 
@@ -982,7 +993,7 @@ export default function ClientPlan() {
     left: 0,
     width: "100%",
     height: 56,
-    backgroundColor: "#1976d2",
+    backgroundColor: "var(--ai)",
     display: "flex",
     alignItems: "center",
     padding: "0 1rem",
@@ -998,7 +1009,7 @@ export default function ClientPlan() {
   };
   const barStyle: CSSProperties = {
     height: 4,
-    backgroundColor: "white",
+    backgroundColor: "var(--paper)",
     borderRadius: 2,
   };
   const menuWrapperStyle: CSSProperties = {
@@ -1007,7 +1018,7 @@ export default function ClientPlan() {
     left: 0,
     width: 250,
     height: "calc(100vh - 56px)",
-    backgroundColor: "#f0f0f0",
+    backgroundColor: "var(--kinari)",
     boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
     transform: menuOpen ? "translateX(0)" : "translateX(-100%)",
     transition: "transform 0.3s ease",
@@ -1023,8 +1034,8 @@ export default function ClientPlan() {
   };
   const logoutButtonStyle: CSSProperties = {
     padding: "0.75rem 1rem",
-    backgroundColor: "#e53935",
-    color: "white",
+    backgroundColor: "var(--paper)",
+    color: "var(--shu-dark)",
     fontWeight: "bold",
     borderRadius: 6,
     border: "none",
@@ -1050,8 +1061,8 @@ export default function ClientPlan() {
   const navLinkStyle: CSSProperties = {
     display: "block",
     padding: "0.5rem 1rem",
-    backgroundColor: "#1976d2",
-    color: "white",
+    backgroundColor: "var(--ai)",
+    color: "var(--kinari)",
     fontWeight: "bold",
     borderRadius: 6,
     textDecoration: "none",
@@ -1059,11 +1070,12 @@ export default function ClientPlan() {
   };
 
   const infoNoteStyle: CSSProperties = {
-    background: "#fffef7",
-    border: "1px solid #ffecb3",
-    borderRadius: 8,
+    background: "var(--paper)",
+    border: "1px solid var(--keisen)",
+    borderLeft: "4px solid var(--wakatake)",
+    borderRadius: 6,
     padding: "12px",
-    color: "#604a00",
+    color: "var(--sumi)",
     marginBottom: "12px",
     lineHeight: 1.6,
     fontSize: "0.95rem",
@@ -1453,7 +1465,7 @@ export default function ClientPlan() {
           <span style={barStyle}></span>
           <span style={barStyle}></span>
         </div>
-        <h1 style={{ color: "white", marginLeft: "1rem", fontSize: "1.25rem" }}>国語授業プランナー</h1>
+        <h1 className="font-mincho" style={{ color: "var(--kinari)", marginLeft: "1rem", fontSize: "1.25rem" }}>国語授業プランナー</h1>
       </nav>
 
       <div style={overlayStyle} onClick={() => setMenuOpen(false)} aria-hidden={!menuOpen} />
@@ -1465,33 +1477,33 @@ export default function ClientPlan() {
           }}
           style={logoutButtonStyle}
         >
-          🔓 ログアウト
+          ログアウト
         </button>
 
         <div style={menuScrollStyle}>
           <Link href="/" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🏠 ホーム
+            ホーム
           </Link>
           <Link href="/plan" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📋 授業作成
+            授業作成
           </Link>
           <Link href="/plan/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📖 計画履歴
+            計画履歴
           </Link>
           <Link href="/practice/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📷 実践履歴
+            実践履歴
           </Link>
           <Link href="/practice/share" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🌐 共有版実践記録
+            共有版実践記録
           </Link>
           <Link href="/models/create" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            ✏️ 教育観作成
+            教育観作成
           </Link>
           <Link href="/models" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            📚 教育観一覧
+            教育観一覧
           </Link>
           <Link href="/models/history" style={navLinkStyle} onClick={() => setMenuOpen(false)}>
-            🕒 教育観履歴
+            教育観履歴
           </Link>
         </div>
       </div>
@@ -1522,7 +1534,7 @@ export default function ClientPlan() {
             <strong>4つ</strong>の中から選択してください。
           </p>
           <p style={{ margin: "6px 0 0" }}>
-            <strong>下書きを保存する際は、必ず📝下書きを保存ボタンを押してください。</strong>
+            <strong>下書きを保存する際は、必ず下書きを保存ボタンを押してください。</strong>
           </p>
           <p style={{ margin: "6px 0 0" }}>
             ※必要に応じて<strong>教育観モデル（任意）</strong>も選ぶと、授業の方針（評価・言語活動・育てたい姿）をそろえたまま作成できます。
@@ -1571,8 +1583,8 @@ export default function ClientPlan() {
                     borderRadius: 6,
                     border: "none",
                     cursor: "pointer",
-                    backgroundColor: selectedAuthorId === author.id ? "#1976d2" : "#ccc",
-                    color: selectedAuthorId === author.id ? "white" : "black",
+                    backgroundColor: selectedAuthorId === author.id ? "var(--ai)" : "var(--keisen)",
+                    color: selectedAuthorId === author.id ? "var(--kinari)" : "var(--sumi)",
                     fontWeight: "bold",
                   }}
                 >
@@ -1615,7 +1627,7 @@ export default function ClientPlan() {
 
           {/* ★ ジャンル別素材入力 */}
           {genre === "物語文" && (
-            <div style={{ ...cardStyle, backgroundColor: "#f7fbff" }}>
+            <div style={{ ...cardStyle, backgroundColor: "var(--ai-tint)" }}>
               <div style={{ fontWeight: "bold", marginBottom: 8 }}>物語文の素材（具体化に使います）</div>
               <label>
                 中心人物：<br />
@@ -1637,7 +1649,7 @@ export default function ClientPlan() {
           )}
 
           {genre === "説明文" && (
-            <div style={{ ...cardStyle, backgroundColor: "#f7fff8" }}>
+            <div style={{ ...cardStyle, backgroundColor: "var(--wakatake-tint)" }}>
               <div style={{ fontWeight: "bold", marginBottom: 8 }}>説明文の素材（具体化に使います）</div>
               <label>
                 題材（何について）：<br />
@@ -1659,7 +1671,7 @@ export default function ClientPlan() {
           )}
 
           {genre === "詩" && (
-            <div style={{ ...cardStyle, backgroundColor: "#fff7fb" }}>
+            <div style={{ ...cardStyle, backgroundColor: "var(--shu-tint)" }}>
               <div style={{ fontWeight: "bold", marginBottom: 8 }}>詩の素材（具体化に使います）</div>
               <label>
                 語り手（だれの声）：<br />
@@ -1712,14 +1724,14 @@ export default function ClientPlan() {
                     style={{ ...inputStyle, flex: 1 }}
                   />
                   <button type="button" onClick={() => handleRemovePoint(f, i)}>
-                    🗑
+                    削除
                   </button>
                 </div>
               ))}
               <button
                 type="button"
                 onClick={() => handleAddPoint(f)}
-                style={{ ...inputStyle, backgroundColor: "#9C27B0", color: "white" }}
+                style={{ ...inputStyle, backgroundColor: "var(--ai)", color: "var(--kinari)" }}
               >
                 ＋ 追加
               </button>
@@ -1763,8 +1775,8 @@ export default function ClientPlan() {
               disabled={!selectedAuthorId}
               style={{
                 ...inputStyle,
-                backgroundColor: selectedAuthorId ? "#2196F3" : "#ccc",
-                color: "white",
+                backgroundColor: selectedAuthorId ? "var(--shu)" : "var(--keisen)",
+                color: "var(--kinari)",
                 cursor: selectedAuthorId ? "pointer" : "not-allowed",
                 marginBottom: 0,
               }}
@@ -1782,12 +1794,12 @@ export default function ClientPlan() {
               }}
               style={{
                 ...inputStyle,
-                backgroundColor: "#13b4f4ce",
-                color: "white",
+                backgroundColor: "var(--ai)",
+                color: "var(--kinari)",
                 marginBottom: 0,
               }}
             >
-              📝 下書きを保存
+              下書きを保存
             </button>
 
             <button
@@ -1813,12 +1825,12 @@ export default function ClientPlan() {
               }}
               style={{
                 ...inputStyle,
-                backgroundColor: "#bc181885",
-                color: "white",
+                backgroundColor: "var(--paper)",
+                color: "var(--kinari)",
                 marginBottom: 0,
               }}
             >
-              🧹 下書きと入力をクリア
+              下書きと入力をクリア
             </button>
           </div>
         </form>
@@ -1827,7 +1839,7 @@ export default function ClientPlan() {
 
         {parsedResult && (
           <>
-            <div style={{ ...cardStyle, backgroundColor: "#fafafa" }}>
+            <div style={{ ...cardStyle, backgroundColor: "var(--kinari)" }}>
               <div style={{ fontWeight: "bold", marginBottom: 8 }}>学習への提供（本人同意）</div>
 
               <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -1845,19 +1857,19 @@ export default function ClientPlan() {
                 onClick={handleSave}
                 style={{
                   padding: "12px",
-                  backgroundColor: "#4CAF50",
-                  color: "white",
+                  backgroundColor: "var(--shu)",
+                  color: "var(--kinari)",
                   fontSize: "1.1rem",
                   borderRadius: 8,
                   border: "none",
                   cursor: "pointer",
                 }}
               >
-                💾 授業案を保存する
+                授業案を保存する
               </button>
             </div>
 
-            <div id="result-content" style={{ ...cardStyle, backgroundColor: "white", minHeight: "500px", padding: "20px 16px", fontSize: "16px", lineHeight: 1.85, maxWidth: "800px", margin: "0 auto", overflowWrap: "break-word" }}>
+            <div id="result-content" style={{ ...cardStyle, backgroundColor: "var(--paper)", minHeight: "500px", padding: "20px 16px", fontSize: "16px", lineHeight: 1.85, maxWidth: "800px", margin: "0 auto", overflowWrap: "break-word" }}>
               <div style={titleStyle}>授業の概要</div>
               <div
                 style={{
@@ -1888,7 +1900,7 @@ export default function ClientPlan() {
                         <li key={`curriculum-${i}`}>{v}</li>
                       ))}
                     </ul>
-                    <p style={{ fontSize: "0.9rem", opacity: 0.8 }}>
+                    <p style={{ fontSize: "13.5px", color: "var(--sumi-soft)" }}>
                       ※AIによる対応付けの目安です。正式な確認は学習指導要領本文で行ってください。
                     </p>
                   </div>
@@ -1897,8 +1909,10 @@ export default function ClientPlan() {
               <div style={{ marginTop: 12 }}>
                 <div style={titleStyle}>評価の観点</div>
 
-                <strong>知識・技能</strong>
-                <ul style={listStyle}>
+                <div style={{ borderLeft: "4px solid var(--wakatake)", background: "var(--wakatake-tint)", borderRadius: 6, padding: "12px 16px", marginTop: 12 }}>
+                  <div style={{ fontWeight: 700, fontSize: 17, color: "var(--wakatake-dark)", marginBottom: 4 }}>知識・技能</div>
+                  <ul style={{ ...listStyle, margin: 0 }}
+                  >
                   {(
                     Array.isArray(parsedResult["評価の観点"]?.["知識・技能"]) ||
                     typeof parsedResult["評価の観点"]?.["知識・技能"] === "string"
@@ -1909,10 +1923,13 @@ export default function ClientPlan() {
                   ).map((v: string, i: number) => (
                     <li key={`knowledge-${i}`}>{v}</li>
                   ))}
-                </ul>
+                  </ul>
+                </div>
 
-                <strong>思考・判断・表現</strong>
-                <ul style={listStyle}>
+                <div style={{ borderLeft: "4px solid var(--ai)", background: "var(--ai-tint)", borderRadius: 6, padding: "12px 16px", marginTop: 12 }}>
+                  <div style={{ fontWeight: 700, fontSize: 17, color: "var(--ai)", marginBottom: 4 }}>思考・判断・表現</div>
+                  <ul style={{ ...listStyle, margin: 0 }}
+                  >
                   {(
                     Array.isArray(parsedResult["評価の観点"]?.["思考・判断・表現"]) ||
                     typeof parsedResult["評価の観点"]?.["思考・判断・表現"] === "string"
@@ -1923,10 +1940,13 @@ export default function ClientPlan() {
                   ).map((v: string, i: number) => (
                     <li key={`thinking-${i}`}>{v}</li>
                   ))}
-                </ul>
+                  </ul>
+                </div>
 
-                <strong>主体的に学習に取り組む態度</strong>
-                <ul style={listStyle}>
+                <div style={{ borderLeft: "4px solid var(--shu)", background: "var(--shu-tint)", borderRadius: 6, padding: "12px 16px", marginTop: 12 }}>
+                  <div style={{ fontWeight: 700, fontSize: 17, color: "var(--shu-dark)", marginBottom: 4 }}>主体的に学習に取り組む態度</div>
+                  <ul style={{ ...listStyle, margin: 0 }}
+                  >
                   {(
                     Array.isArray(parsedResult["評価の観点"]?.["主体的に学習に取り組む態度"]) ||
                     typeof parsedResult["評価の観点"]?.["主体的に学習に取り組む態度"] === "string"
@@ -1937,7 +1957,8 @@ export default function ClientPlan() {
                   ).map((v: string, i: number) => (
                     <li key={`attitude-${i}`}>{v}</li>
                   ))}
-                </ul>
+                  </ul>
+                </div>
               </div>
 
               <div style={{ marginTop: 12 }}>
@@ -1953,14 +1974,17 @@ export default function ClientPlan() {
                     <div
                       key={`flow-${i}`}
                       style={{
-                        borderLeft: "4px solid #4CAF50",
-                        backgroundColor: "#fafafa",
-                        borderRadius: 8,
-                        padding: "12px 16px",
+                        borderLeft: "4px solid var(--shu)",
+                        border: "1px solid var(--keisen)",
+                        borderLeftWidth: 4,
+                        borderLeftColor: "var(--shu)",
+                        backgroundColor: "var(--kinari)",
+                        borderRadius: 6,
+                        padding: "16px",
                         marginTop: 16,
                       }}
                     >
-                      <div style={{ fontWeight: "bold", fontSize: "1.1rem", marginBottom: 8 }}>
+                      <div className="font-mincho" style={{ fontWeight: 700, fontSize: "1.15rem", color: "var(--ai)", marginBottom: 12 }}>
                         {key}
                       </div>
                       {String(val)
@@ -1968,16 +1992,28 @@ export default function ClientPlan() {
                         .filter((line) => line.trim())
                         .map((line, j) => {
                           const m = line.match(/^【([^】]+)】(.*)$/);
-                          return (
-                            <p key={j} style={{ margin: "0 0 10px", lineHeight: 1.85 }}>
-                              {m ? (
-                                <>
-                                  <strong style={{ color: "#2e7d32" }}>【{m[1]}】</strong>
-                                  {m[2]}
-                                </>
-                              ) : (
-                                line
-                              )}
+                          const labelColors: Record<string, { c: string; tint: string; text: string }> = {
+                            "ねらい": { c: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
+                            "発問": { c: "var(--shu)", tint: "var(--shu-tint)", text: "var(--shu-dark)" },
+                            "活動": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
+                            "予想される反応": { c: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
+                            "支援": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
+                            "評価": { c: "var(--shu)", tint: "var(--shu-tint)", text: "var(--shu-dark)" },
+                          };
+                          const lc = m ? labelColors[m[1]] : undefined;
+                          return m ? (
+                            <p key={j} className="koku-label-row">
+                              <span
+                                className="koku-label"
+                                style={lc ? { borderLeftColor: lc.c, background: lc.tint, color: lc.text } : undefined}
+                              >
+                                {m[1]}
+                              </span>
+                              <span className="koku-label-body">{m[2]}</span>
+                            </p>
+                          ) : (
+                            <p key={j} style={{ margin: "0 0 12px", lineHeight: 1.85 }}>
+                              {line}
                             </p>
                           );
                         })}

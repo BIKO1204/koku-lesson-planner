@@ -15,8 +15,8 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname() ?? ""; // nullの場合は空文字列を代入
 
-  // 認証不要ページのパス
-  const noAuthPaths = ["/chatbot"]; // 必要に応じて追加してください
+  // 認証不要ページのパス（トップ・規約等は未ログインで閲覧可。本体機能は招待制のまま）
+  const noAuthPaths = ["/", "/welcome", "/login", "/terms", "/privacy", "/faq", "/contact", "/chatbot"];
 
   useEffect(() => {
     if (status === "unauthenticated" && !noAuthPaths.includes(pathname)) {
@@ -54,7 +54,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             right: 0,
             padding: "8px",
             zIndex: 1000,
-            background: "white",
+            background: "var(--paper)",
             borderBottomLeftRadius: 8,
             boxShadow: "0 0 8px rgba(0,0,0,0.1)",
           }}
@@ -80,7 +80,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
                     position: "absolute",
                     top: "40px",
                     right: 0,
-                    background: "white",
+                    background: "var(--paper)",
                     boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
                     borderRadius: 6,
                     padding: 8,
@@ -92,9 +92,8 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
                     style={{
                       width: "100%",
                       padding: "8px",
-                      border: "none",
-                      backgroundColor: "#f44336",
-                      color: "white",
+                      backgroundColor: "var(--paper)",
+                      color: "var(--shu-dark)",
                       borderRadius: 4,
                       cursor: "pointer",
                       fontSize: "1rem",
@@ -111,11 +110,11 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
               onClick={() => signOut({ callbackUrl: "/" })}
               style={{
                 padding: "6px 12px",
-                border: "1px solid #ccc",
+                border: "1px solid var(--keisen)",
                 borderRadius: 4,
                 cursor: "pointer",
                 fontSize: "0.9rem",
-                color: "#333",
+                color: "var(--sumi)",
                 background: "transparent",
               }}
             >
