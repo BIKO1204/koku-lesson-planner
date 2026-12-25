@@ -27,6 +27,23 @@ const restHours = [
 export default function Landing() {
   return (
     <main style={{ maxWidth: 860, margin: "0 auto", padding: "24px 16px 48px" }}>
+      {/* ヘッダー: アプリ名2行組み＋ログイン横一行 */}
+      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span aria-hidden className="font-mincho" style={{ background: "var(--shu)", color: "var(--paper)", borderRadius: 4, width: 36, height: 36, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>国</span>
+          <span className="font-mincho" style={{ lineHeight: 1.3, fontSize: 16, color: "var(--sumi)" }}>
+            国語授業
+            <br />
+            プランナー
+          </span>
+        </div>
+        <button
+          onClick={() => signIn("google", { callbackUrl: "/" })}
+          style={{ whiteSpace: "nowrap", padding: "8px 16px", border: "1px solid var(--ai)", borderRadius: 6, background: "transparent", color: "var(--ai)", fontSize: 15, cursor: "pointer", minHeight: 44 }}
+        >
+          ログイン
+        </button>
+      </header>
       {/* ヒーロー */}
       <section
         style={{
@@ -49,12 +66,12 @@ export default function Landing() {
           className="font-mincho"
           style={{ fontSize: "clamp(26px, 6vw, 38px)", lineHeight: 1.5, margin: "0 0 16px", color: "var(--sumi)" }}
         >
-          先生同士で授業案を
+          先生同士で授業実践記録を
           <br />
-          共有し、より良い授業を探究する場所。
+          共有し、面白い国語授業を探究する場所。
         </h1>
         <p style={{ fontSize: 16, lineHeight: 1.85, color: "var(--sumi-soft)", margin: "0 auto 8px", maxWidth: 560 }}>
-          先生同士で授業実践記録を見合い、より面白く、言葉の力が身に付く国語授業を創造していく、話し合いの場です。
+          先生同士で授業実践記録を見合い、より面白く、言葉の力が身に付く国語授業を創造していく、先生たちの話し合いの場です。
         </p>
         <p style={{ fontSize: 13.5, lineHeight: 1.8, color: "var(--sumi-soft)", margin: "0 auto 24px", maxWidth: 560 }}>
           ※授業案づくりのたたき台は、AIに下ごしらえしてもらっても、自分で入力しても、どちらでもできます。
