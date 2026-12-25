@@ -1598,7 +1598,7 @@ export default function ClientPlan() {
               <option>詩</option>
               <option>書くこと</option>
               <option>話すこと・聞くこと</option>
-              <option>言葉</option>
+              <option value="言葉">言葉（言語事項）</option>
               <option>その他</option>
             </select>
           </label>
