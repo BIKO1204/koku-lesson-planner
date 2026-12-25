@@ -122,7 +122,7 @@ const pickGenre = (r: PracticeRecord, plan?: LessonPlan) =>
 const pickUnitName = (r: PracticeRecord, plan?: LessonPlan) =>
   norm(r.unitName ?? plan?.result?.["教材名"] ?? plan?.result?.["単元名"]);
 
-const CORE_GENRES = ["物語文", "説明文", "詩"] as const;
+const CORE_GENRES = ["物語文", "説明文", "詩", "書くこと", "話すこと・聞くこと", "言葉"] as const;
 
 export default function PracticeSharePage() {
   const { data: session } = useSession();
@@ -1168,6 +1168,9 @@ export default function PracticeSharePage() {
               <option value="物語文">物語文</option>
               <option value="説明文">説明文</option>
               <option value="詩">詩</option>
+              <option value="書くこと">書くこと</option>
+              <option value="話すこと・聞くこと">話すこと・聞くこと</option>
+              <option value="言葉">言葉</option>
               <option value="その他">その他</option>
             </select>
           </div>
