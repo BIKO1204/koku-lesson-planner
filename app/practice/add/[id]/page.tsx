@@ -86,6 +86,7 @@ type ParsedResult = {
   "単元名"?: string; // 旧キー互換
   "授業時間数"?: number;
   "単元の目標"?: string;
+  "学習指導要領との対応"?: string[];
   "育てたい子どもの姿"?: string;
   "言語活動の工夫"?: string;
   "授業の流れ"?: Record<string, any> | string | any[];
@@ -1512,6 +1513,17 @@ export default function PracticeAddPage() {
                   <strong>単元の目標：</strong>
                   <p>{(lessonPlan.result as ParsedResult)["単元の目標"] || ""}</p>
                 </div>
+                {Array.isArray((lessonPlan.result as ParsedResult)["学習指導要領との対応"]) &&
+                  ((lessonPlan.result as ParsedResult)["学習指導要領との対応"]?.length ?? 0) > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <strong>学習指導要領との対応：</strong>
+                      <ul style={{ margin: "4px 0", paddingLeft: "1.2em", lineHeight: 1.8 }}>
+                        {(lessonPlan.result as ParsedResult)["学習指導要領との対応"]!.map((v, i) => (
+                          <li key={`curriculum-${i}`}>{v}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                 <div style={{ marginTop: 8 }}>
                   <strong>授業の流れ：</strong>

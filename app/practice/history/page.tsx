@@ -622,6 +622,16 @@ export default function PracticeHistoryPage() {
                             <strong>単元の目標：</strong>
                             {planForDisplay.result["単元の目標"] || "－"}
                           </p>
+                          {asArray(planForDisplay.result["学習指導要領との対応"]).length > 0 && (
+                            <div style={{ marginTop: 8 }}>
+                              <strong>学習指導要領との対応：</strong>
+                              <ul style={{ margin: "4px 0", paddingLeft: "1.2em", lineHeight: 1.8 }}>
+                                {asArray(planForDisplay.result["学習指導要領との対応"]).map((v, i) => (
+                                  <li key={`curriculum-${i}`}>{v}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
 
                           {planForDisplay.result["評価の観点"] && (
                             <div style={{ marginTop: 8 }}>
