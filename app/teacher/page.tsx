@@ -54,6 +54,12 @@ function TeacherInner() {
         </div>
       </div>
 
+      {!data.isMe && (
+        <p style={{ marginTop: 20 }}>
+          アイコンやニックネームは、自分の紹介ページで選べます。
+          <a href="/teacher/me" style={{ marginLeft: 8 }}>自分の紹介ページへ</a>
+        </p>
+      )}
       {data.isMe && (
         <section style={{ marginTop: 28, border: "1px solid var(--keisen)", borderRadius: 12, padding: 16 }}>
           <h2 style={{ marginTop: 0, fontSize: 18 }}>自分の紹介を編集</h2>
