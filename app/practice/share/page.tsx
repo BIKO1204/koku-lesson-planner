@@ -126,6 +126,9 @@ const CORE_GENRES = ["物語文", "説明文", "詩"] as const;
 export default function PracticeSharePage() {
   const { data: session } = useSession();
   const userId = session?.user?.email || "";
+  const isAdminUser =
+    (session?.user as any)?.admin === true ||
+    (session?.user as any)?.role === "admin";
   const router = useRouter();
 
   const [inputGrade, setInputGrade] = useState<string>("");
@@ -1499,6 +1502,49 @@ export default function PracticeSharePage() {
                         title="共有ページからだけ非表示にします（個人の実践記録は残ります）"
                       >
                         共有から外す
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 管理者による共有解除（他人の記録も対象） */}
+                  {isAdminUser && !isAuthor && (
+                    <div style={{ marginTop: 12 }}>
+                      <button
+                        onClick={async () => {
+                          if (!r.modelType)
+                            return alert("対象の実践案が見つかりません");
+                          if (
+                            !confirm(
+                              "管理者として、この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？"
+                            )
+                          )
+                            return;
+                          try {
+                            const res = await fetch(
+                              "/api/admin/practice-records/unshare",
+                              {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  collection: `practiceRecords_${r.modelType}`,
+                                  id: r.lessonId,
+                                }),
+                              }
+                            );
+                            if (!res.ok) {
+                              const data = await res.json().catch(() => null);
+                              throw new Error(data?.error || "共有解除に失敗しました");
+                            }
+                            alert("共有を解除しました（個人の実践記録は残っています）");
+                          } catch (e: any) {
+                            console.error("管理者共有解除失敗", e);
+                            alert(e?.message || "共有解除に失敗しました");
+                          }
+                        }}
+                        style={{ ...commentBtnStyle, backgroundColor: "#c62828" }}
+                        title="管理者として共有ページから非表示にします（個人の実践記録は残ります）"
+                      >
+                        管理者：共有から外す
                       </button>
                     </div>
                   )}
