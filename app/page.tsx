@@ -153,7 +153,7 @@ function Dashboard() {
 function hintText(href: string): string {
   switch (true) {
     case href.startsWith("/plan?") || href === "/plan":
-      return "教育観から素早く授業案を組み立てます。";
+      return "授業づくりをAIが手伝うこともできます。";
     case href === "/plan/history":
       return "保存済みの授業案を再編集・PDF化できます。";
     case href === "/practice/history":
