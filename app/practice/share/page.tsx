@@ -143,6 +143,13 @@ export default function PracticeSharePage() {
   const [authorFilter, setAuthorFilter] = useState<string | null>(null);
   const [likes, setLikes] = useState<Record<string, { count: number; liked: boolean }>>({});
   const [teacherIds, setTeacherIds] = useState<Record<string, string>>({});
+  const [sortOrder, setSortOrder] = useState<"new" | "likes">("new");
+  const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    fetch("/api/favorites").then((r) => r.json()).then((d) => {
+      if (d.items) setSavedKeys(new Set(d.items.map((f: any) => `${f.collection}:${f.recordId}`)));
+    }).catch(() => {});
+  }, []);
 
   const [records, setRecords] = useState<PracticeRecord[]>([]);
   useEffect(() => {
@@ -303,7 +310,7 @@ export default function PracticeSharePage() {
     setAuthorFilter(inputAuthor.trim() || null);
   };
 
-  const filteredRecords = records.filter((r) => {
+  const filteredRecords = [...records].sort((a, b) => sortOrder === "likes" ? (b.likes || 0) - (a.likes || 0) : 0).filter((r) => {
     if (r.isShared === false) return false;
     const plan = lessonPlans.find((p) => p.id === r.lessonId && p.modelType === r.modelType);
     const g = pickGrade(r, plan);
@@ -1157,6 +1164,20 @@ export default function PracticeSharePage() {
             top: isMobile ? undefined : 72,
           }}
         >
+          <h2 className="font-mincho" style={{ fontSize: "1.3rem", marginBottom: 8 }}>いいねランキング</h2>
+          <ol style={{ margin: "0 0 20px", paddingLeft: 22, lineHeight: 1.9 }}>
+            {[...records].filter((r) => r.isShared !== false).sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 5).map((r) => (
+              <li key={r.lessonId}>{r.lessonTitle}（{r.authorName || "匿名"}）いいね {r.likes || 0}</li>
+            ))}
+          </ol>
+          <label style={{ display: "block", marginBottom: 16 }}>
+            並び替え：
+            <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value as "new" | "likes")}
+              style={{ minHeight: 44, marginLeft: 8, padding: "0 10px" }}>
+              <option value="new">新着順</option>
+              <option value="likes">いいね順</option>
+            </select>
+          </label>
           <h2 className="font-mincho" style={{ fontSize: "1.3rem", marginBottom: 16 }}>絞り込み</h2>
 
           <div>
@@ -1607,6 +1628,26 @@ export default function PracticeSharePage() {
                       title={!session ? "ログインしてください" : undefined}
                     >
                       いいね {r.likes || 0}
+                    </button>
+                    <button
+                      style={{ ...likeBtnStyle, marginLeft: 8 }}
+                      aria-pressed={savedKeys.has(`practiceRecords_${r.modelType}:${r.lessonId}`)}
+                      onClick={async () => {
+                        const res = await fetch("/api/favorites", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ collection: `practiceRecords_${r.modelType}`, recordId: r.lessonId, title: r.lessonTitle }),
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok) setSavedKeys((prev) => {
+                          const next = new Set(prev);
+                          const k = `practiceRecords_${r.modelType}:${r.lessonId}`;
+                          if (data.saved) next.add(k); else next.delete(k);
+                          return next;
+                        });
+                      }}
+                    >
+                      {savedKeys.has(`practiceRecords_${r.modelType}:${r.lessonId}`) ? "保存済み" : "保存"}
                     </button>
                   </div>
 

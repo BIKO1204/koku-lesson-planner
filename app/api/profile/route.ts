@@ -23,9 +23,11 @@ export async function POST(req: NextRequest) {
   if (denied) return denied;
   const body = await req.json().catch(() => ({}));
   const nickname = String(body?.nickname ?? "").slice(0, 30).trim();
+  const intro = String(body?.intro ?? "").slice(0, 300).trim();
+  const grades = String(body?.grades ?? "").slice(0, 60).trim();
   const icon = ICONS.includes(body?.icon) ? body.icon : "sakura";
   const id = teacherIdOf(session!.user!.email!);
   await getAdminDb().collection("teacherProfiles").doc(id)
-    .set({ nickname, icon, updatedAt: new Date().toISOString() }, { merge: true });
-  return NextResponse.json({ id, profile: { nickname, icon } });
+    .set({ nickname, icon, intro, grades, updatedAt: new Date().toISOString() }, { merge: true });
+  return NextResponse.json({ id, profile: { nickname, icon, intro, grades } });
 }
