@@ -1155,6 +1155,40 @@ export default function ClientPlan() {
       });
 
       setLoading(false);
+
+      // 手動モードでも学習指導要領との対応を表示する（失敗しても表示は止めない）
+      if (unitGoal.trim()) {
+        fetch("/api/curriculum-alignment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ grade, genre, unitGoal }),
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            const items = data?.["学習指導要領との対応"];
+            setParsedResult((prev: any) =>
+              prev
+                ? {
+                    ...prev,
+                    "学習指導要領との対応":
+                      Array.isArray(items) && items.length > 0
+                        ? items
+                        : ["該当は要確認（自動対応付けに失敗しました）"],
+                  }
+                : prev
+            );
+          })
+          .catch(() => {
+            setParsedResult((prev: any) =>
+              prev
+                ? {
+                    ...prev,
+                    "学習指導要領との対応": ["該当は要確認（自動対応付けに失敗しました）"],
+                  }
+                : prev
+            );
+          });
+      }
       return;
     }
 
