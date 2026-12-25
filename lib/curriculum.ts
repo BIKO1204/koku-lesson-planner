@@ -137,15 +137,16 @@ export function bandFromGrade(grade: string): Band | null {
 }
 
 export function formatCurriculumItems(ids: string[], band: Band): string[] {
-  const table = new Map(BANDS[band].map((i) => [i.id, i]));
-  const out: string[] = [];
+  const table = BANDS[band];
+  const byId = new Map(table.map((i) => [i.id, i]));
+  const picked: CurriculumItem[] = [];
   for (const id of ids) {
-    const found = table.get(String(id).trim());
-    if (found && !out.includes(`${found.code}：${found.summary}`)) {
-      out.push(`${found.code}：${found.summary}`);
-    }
+    const found = byId.get(String(id).trim());
+    if (found && !picked.includes(found)) picked.push(found);
   }
-  return out.slice(0, 4);
+  // 知識及び技能を先に、次に思考力・判断力・表現力等（A/B/C）。各群内はデータ表の順
+  picked.sort((a, b) => table.indexOf(a) - table.indexOf(b));
+  return picked.slice(0, 4).map((i) => `${i.code}：${i.summary}`);
 }
 
 /**
