@@ -1065,7 +1065,8 @@ export default function PracticeSharePage() {
           borderRadius: 8,
         }}
       >
-        <h2 className="font-mincho" style={{ margin: 0, fontSize: "1.1rem" }}>このページについて</h2>
+        <details>
+          <summary className="font-mincho" style={{ fontSize: "1.1rem", fontWeight: 700, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>このページについて（タップで開閉）</summary>
         <ul style={{ margin: "8px 0 0 1.2em" }}>
           <li>
             <strong>共有範囲はログインユーザーのみ。</strong>一般公開はされません。
@@ -1097,6 +1098,7 @@ export default function PracticeSharePage() {
           詳細：<a href="/terms">利用規約</a> ／ <a href="/privacy">プライバシーポリシー</a> ／{" "}
           <a href="/faq">FAQ</a>
         </p>
+        </details>
       </section>
 
       {/* ▼ 新着バナー */}
