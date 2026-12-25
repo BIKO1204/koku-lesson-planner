@@ -211,22 +211,22 @@ export async function POST(request: NextRequest) {
   const isAdminUser =
     (session!.user as any).admin === true || (session!.user as any).role === "admin";
   if (!isAdminUser) {
-    const dailyLimit = Number(process.env.GENERATE_DAILY_LIMIT ?? 20);
-    if (Number.isFinite(dailyLimit) && dailyLimit > 0) {
+    const monthlyLimit = Number(process.env.GENERATE_MONTHLY_LIMIT ?? 5);
+    if (Number.isFinite(monthlyLimit) && monthlyLimit > 0) {
       try {
-        const todayJst = new Date(Date.now() + 9 * 60 * 60 * 1000)
+        const monthJst = new Date(Date.now() + 9 * 60 * 60 * 1000)
           .toISOString()
-          .slice(0, 10);
+          .slice(0, 7);
         const usageRef = getAdminDb()
           .collection("usage")
-          .doc(`${createHash("sha256").update(session!.user!.email!.toLowerCase()).digest("hex")}_${todayJst}`);
+          .doc(`${createHash("sha256").update(session!.user!.email!.toLowerCase()).digest("hex")}_${monthJst}`);
         const allowed = await getAdminDb().runTransaction(async (tx) => {
           const snap = await tx.get(usageRef);
           const count = snap.exists ? Number(snap.data()?.generateCount ?? 0) : 0;
-          if (count >= dailyLimit) return false;
+          if (count >= monthlyLimit) return false;
           tx.set(
             usageRef,
-            { generateCount: count + 1, date: todayJst },
+            { generateCount: count + 1, month: monthJst },
             { merge: true }
           );
           return true;
@@ -234,7 +234,7 @@ export async function POST(request: NextRequest) {
         if (!allowed) {
           return NextResponse.json(
             {
-              error: `本日の生成回数の上限（${dailyLimit}回）に達しました。明日またお試しください。`,
+              error: `今月の生成回数の上限（${monthlyLimit}回）に達しました。来月またお試しください。`,
             },
             { status: 429 }
           );
