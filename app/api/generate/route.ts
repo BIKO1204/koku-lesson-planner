@@ -8,6 +8,9 @@ import { getAdminDb } from "@/lib/firebaseAdmin";
 import { selectCurriculumAlignment } from "@/lib/curriculum";
 import { createHash } from "crypto";
 
+// プロンプトの版数。システム／ユーザープロンプトの指示を変えたら更新する（評価比較の取り違え防止）
+const PROMPT_VERSION = "2026-12-25.1";
+
 export const runtime = "nodejs";
 // 生成は数十秒かかることがあるため、関数の上限を延ばす
 export const maxDuration = 60;
@@ -411,6 +414,7 @@ ${miss.join("、")}
 
     const res = NextResponse.json(obj);
     res.headers.set("X-OpenAI-Model-Used", model);
+    res.headers.set("X-Prompt-Version", PROMPT_VERSION);
     return res;
   } catch (e) {
     // フォールバック：json_object（スキーマが厳しすぎる/モデルが非対応の時用）
@@ -437,6 +441,7 @@ ${miss.join("、")}
 
       const res = NextResponse.json(obj);
       res.headers.set("X-OpenAI-Model-Used", model);
+      res.headers.set("X-Prompt-Version", PROMPT_VERSION);
       return res;
     } catch (e2: any) {
       // 原因切り分け用に、キーや入力本文を含めずエラー種別だけログに残す
