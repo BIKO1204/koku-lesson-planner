@@ -1497,7 +1497,18 @@ export default function ClientPlan() {
       </div>
 
       <main style={{ ...containerStyle, paddingTop: 56 }}>
-        <section style={infoNoteStyle} role="note">
+        <details style={infoNoteStyle}>
+          <summary
+            style={{
+              cursor: "pointer",
+              fontWeight: 700,
+              minHeight: 44,
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            使い方の説明（タップで開閉）
+          </summary>
           <p style={{ margin: 0 }}>
             授業案を作成するには、<strong>AIモード</strong>と<strong>手動モード</strong>があります。現在はAIモードで作成しても{" "}
             <strong>理想となる授業案は作成されません</strong>。
@@ -1516,7 +1527,7 @@ export default function ClientPlan() {
           <p style={{ margin: "6px 0 0" }}>
             ※必要に応じて<strong>教育観モデル（任意）</strong>も選ぶと、授業の方針（評価・言語活動・育てたい姿）をそろえたまま作成できます。
           </p>
-        </section>
+        </details>
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: "1rem" }}>
