@@ -2,8 +2,10 @@
 import { NextResponse, NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
+import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 import { getAdminDb } from "@/lib/firebaseAdmin";
+import { createHash } from "crypto";
 
 export const runtime = "nodejs";
 // 生成は数十秒かかることがあるため、関数の上限を延ばす
@@ -175,9 +177,8 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.email) {
-    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
-  }
+  const denied = requireAllowedUser(session);
+  if (denied) return denied;
 
   const body = await request.json().catch(() => null);
   const prompt = typeof body?.prompt === "string" ? body.prompt : "";
@@ -199,7 +200,7 @@ export async function POST(request: NextRequest) {
 
   // ベータ安全装置: 1ユーザー1日あたりの生成回数上限（管理者は対象外）
   const isAdminUser =
-    (session.user as any).admin === true || (session.user as any).role === "admin";
+    (session!.user as any).admin === true || (session!.user as any).role === "admin";
   if (!isAdminUser) {
     const dailyLimit = Number(process.env.GENERATE_DAILY_LIMIT ?? 20);
     if (Number.isFinite(dailyLimit) && dailyLimit > 0) {
@@ -209,14 +210,14 @@ export async function POST(request: NextRequest) {
           .slice(0, 10);
         const usageRef = getAdminDb()
           .collection("usage")
-          .doc(`${session.user.email}_${todayJst}`);
+          .doc(`${createHash("sha256").update(session!.user!.email!.toLowerCase()).digest("hex")}_${todayJst}`);
         const allowed = await getAdminDb().runTransaction(async (tx) => {
           const snap = await tx.get(usageRef);
           const count = snap.exists ? Number(snap.data()?.generateCount ?? 0) : 0;
           if (count >= dailyLimit) return false;
           tx.set(
             usageRef,
-            { generateCount: count + 1, email: session.user!.email, date: todayJst },
+            { generateCount: count + 1, date: todayJst },
             { merge: true }
           );
           return true;

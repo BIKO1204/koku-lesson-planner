@@ -4,6 +4,7 @@ import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import admin from "firebase-admin";
 import { getAdminAuth, getAdminDb } from "@/lib/firebaseAdmin";
+import { isAllowedEmail } from "@/lib/allowedUsers";
 
 /**
  * 管理者判定（3段階）
@@ -124,6 +125,14 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account, profile }) {
       const uid = pickUid({ token: {}, account, user, profile });
       if (!uid) return false;
+
+      // 招待制ベータ: 許可リスト（ALLOWED_EMAILS）か管理者だけログイン可
+      const email = user.email ?? (profile as any)?.email ?? null;
+      const allowed =
+        isAllowedEmail(email) ||
+        isAdminUid(uid) ||
+        (await isAdminByFirebaseClaims(email));
+      if (!allowed) return false;
 
       try {
         await getAdminDb()

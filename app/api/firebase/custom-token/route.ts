@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/authOptions";
+import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getAdminAuth, getAdminProjectId } from "@/lib/firebaseAdmin";
 
 export const runtime = "nodejs";
@@ -20,6 +21,8 @@ export async function GET() {
     if (!email) {
       return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
     }
+    const denied = requireAllowedUser(session);
+    if (denied) return denied;
 
     const adminAuth = getAdminAuth();
 

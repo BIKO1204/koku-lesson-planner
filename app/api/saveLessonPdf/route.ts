@@ -3,6 +3,7 @@
 import { NextResponse, NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
+import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getAdminStorage } from "@/lib/firebaseAdmin";
 import { google } from "googleapis";
 import type { JWTInput } from "google-auth-library";
@@ -35,9 +36,8 @@ function getPdfServices() {
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.email) {
-    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
-  }
+  const denied = requireAllowedUser(session);
+  if (denied) return denied;
 
   try {
     const formData = await req.formData();
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       ? fileBlob.name
       : `lessonPdf-${Date.now()}.pdf`;
 
-    await bucket.file(`lessons/${encodeURIComponent(session.user.email)}/${crypto.randomUUID()}.pdf`).save(buffer, {
+    await bucket.file(`lessons/${encodeURIComponent(session!.user!.email!)}/${crypto.randomUUID()}.pdf`).save(buffer, {
       contentType: "application/pdf",
     });
 
