@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import Icon from "@/components/Icons";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await getServerSession(authOptions);
@@ -22,11 +23,11 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <div style={{ padding: 20 }}>
       <nav style={{ marginBottom: 20 }}>
         <Link href="/admin/users" style={{ marginRight: 20, textDecoration: "underline" }}>
-          ユーザー管理
+          <Icon name="users" size={18} /> ユーザー管理
         </Link>
 
         <Link href="/admin/notifications" style={{ textDecoration: "underline" }}>
-          通知管理
+          <Icon name="bell" size={18} /> 通知管理
         </Link>
       </nav>
 

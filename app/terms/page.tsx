@@ -1,11 +1,12 @@
 // pages/terms.tsx
+import Icon from "@/components/Icons";
 export default function TermsPage() {
   const VERSION = "2026-01-12.1";
   const EFFECTIVE_DATE = "2026年1月12日";
   return (
     <main style={{ maxWidth: 800, margin: "auto", padding: "2rem" }}>
       <h1 className="font-mincho">
-        利用規約（研究参加者向け）{" "}
+        <Icon name="doc" size={26} />         利用規約（研究参加者向け）{" "}
         <small style={{ fontSize: 14, color: "var(--sumi-soft)" }}>
           v{VERSION}（施行日：{EFFECTIVE_DATE}）
         </small>

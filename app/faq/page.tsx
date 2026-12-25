@@ -1,11 +1,12 @@
 // pages/faq.tsx
+import Icon from "@/components/Icons";
 export default function FAQPage() {
   const VERSION = "2025-09-04.2";
   const UPDATED = "2025年9月4日";
   return (
     <main style={{ maxWidth: 800, margin: "auto", padding: "2rem" }}>
       <h1 className="font-mincho">
-        よくある質問（研究利用）{" "}
+        <Icon name="question" size={26} />         よくある質問（研究利用）{" "}
         <small style={{ fontSize: 14, color: "var(--sumi-soft)" }}>
           v{VERSION}（最終更新：{UPDATED}）
         </small>

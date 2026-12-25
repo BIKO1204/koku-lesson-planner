@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icons";
 import { getFirebaseAuth } from "@/lib/firebase";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -96,7 +97,7 @@ export default function ContactClient() {
 
   return (
     <main style={container}>
-      <h1 className="font-mincho" style={title}>お問い合わせ</h1>
+      <h1 className="font-mincho" style={title}><Icon name="mail" size={26} /> お問い合わせ</h1>
 
       <p style={lead}>
         ご質問・不具合・機能要望など、お気軽にお知らせください。<br />

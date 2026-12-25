@@ -6,6 +6,7 @@ import Link from "next/link";
 import AdminLink from "../components/AdminLink";
 import NotificationBanner from "../components/NotificationBanner";
 import FirebaseAuthGate from "../components/FirebaseAuthGate"; // ★ 追加
+import Icon from "../components/Icons";
 
 export const metadata = {
   title: "国語授業案アプリ",
@@ -41,10 +42,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   }}
                 >
                   <li>
-                    <Link href="/" className="font-mincho" style={{ color: "var(--ai)", fontWeight: 700, fontSize: 17, textDecoration: "none" }}>国語授業プランナー</Link>
+                    <Link href="/" className="font-mincho" style={{ color: "var(--ai)", fontWeight: 700, fontSize: 17, textDecoration: "none" }}><Icon name="home" size={19} /> 国語授業プランナー</Link>
                   </li>
                   <li>
-                    <Link href="/contact" style={{ color: "var(--ai)", fontSize: 15 }}>お問い合わせ</Link>
+                    <Link href="/contact" style={{ color: "var(--ai)", fontSize: 15 }}><Icon name="mail" size={18} /> お問い合わせ</Link>
                   </li>
                   <AdminLink />
                 </ul>
@@ -66,16 +67,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     href="/terms"
                     style={{ marginRight: "1rem", textDecoration: "underline" }}
                   >
-                    利用規約
+                    <Icon name="doc" size={17} /> 利用規約
                   </Link>
                   <Link
                     href="/privacy"
                     style={{ marginRight: "1rem", textDecoration: "underline" }}
                   >
-                    プライバシーポリシー
+                    <Icon name="shield" size={17} /> プライバシーポリシー
                   </Link>
                   <Link href="/faq" style={{ textDecoration: "underline" }}>
-                    よくある質問（FAQ）
+                    <Icon name="question" size={17} /> よくある質問（FAQ）
                   </Link>
                 </div>
                 © 2025 国語授業案作成アプリ

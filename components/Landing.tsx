@@ -4,6 +4,7 @@
 // 構成: TOP_PAGE.md v2。見本は SAMPLE_PLAN.md 最新版（全8時間、架空の授業案、教材本文の引用なし）。
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import Icon, { IconChip, type IconName } from "@/components/Icons";
 
 const sampleLabels: { label: string; body: string; color: string; tint: string; text: string }[] = [
   { label: "ねらい", body: "物語全体を読み、ごんと兵十の関係と、ごんのいたずらの場面を捉える", color: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
@@ -41,7 +42,7 @@ export default function Landing() {
           onClick={() => signIn("google", { callbackUrl: "/" })}
           style={{ whiteSpace: "nowrap", padding: "8px 16px", border: "1px solid var(--ai)", borderRadius: 6, background: "transparent", color: "var(--ai)", fontSize: 15, cursor: "pointer", minHeight: 44 }}
         >
-          ログイン
+          <Icon name="login" size={18} /> ログイン
         </button>
       </header>
       {/* ヒーロー */}
@@ -77,7 +78,7 @@ export default function Landing() {
           ※授業案づくりのたたき台は、AIに下ごしらえしてもらっても、自分で入力しても、どちらでもできます。
         </p>
         <button className="koku-cta" onClick={() => signIn("google", { callbackUrl: "/" })}>
-          招待された方はログイン
+          <Icon name="login" size={20} /> 招待された方はログイン
         </button>
         <p style={{ fontSize: 13.5, color: "var(--sumi-soft)", marginTop: 12 }}>
           現在は招待制ベータです。招待された先生のGoogleアカウントでログインできます。
@@ -88,30 +89,13 @@ export default function Landing() {
       <section style={{ marginTop: 40 }}>
         <h2 className="koku-section-title">できること</h2>
         <div style={{ display: "grid", gap: 12, gridAutoRows: "1fr" }}>
-          {[
-            ["1", "授業案を共有する", "自分の授業案を残し、他の先生の授業案から学べます"],
-            ["2", "実践を記録する", "板書や振り返りを残して、次の授業へつなげます"],
-            ["3", "教育観を見直す", "自分の授業観を言葉にして、授業づくりの土台にします"],
-          ].map(([num, title, desc]) => (
-            <div key={num} className="koku-card" style={{ display: "flex", gap: 14, padding: 16, alignItems: "center", height: "100%", boxSizing: "border-box" }}>
-              <div
-                className="font-mincho"
-                aria-hidden
-                style={{
-                  flexShrink: 0,
-                  width: 36,
-                  height: 36,
-                  display: "grid",
-                  placeItems: "center",
-                  border: "1.5px solid var(--shu)",
-                  color: "var(--shu-dark)",
-                  borderRadius: 6,
-                  fontSize: 18,
-                  fontWeight: 700,
-                }}
-              >
-                {num}
-              </div>
+          {([
+            ["share", "var(--wakatake)", "授業案を共有する", "自分の授業案を残し、他の先生の授業案から学べます"],
+            ["practice", "var(--ai)", "実践を記録する", "板書や振り返りを残して、次の授業へつなげます"],
+            ["modelCreate", "var(--shu)", "教育観を見直す", "自分の授業観を言葉にして、授業づくりの土台にします"],
+          ] as [IconName, string, string, string][]).map(([icon, color, title, desc]) => (
+            <div key={title} className="koku-card" style={{ display: "flex", gap: 14, padding: 16, alignItems: "center", height: "100%", boxSizing: "border-box" }}>
+              <IconChip name={icon} color={color} />
               <div>
                 <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 4 }}>{title}</div>
                 <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.8, color: "var(--sumi-soft)" }}>{desc}</p>
