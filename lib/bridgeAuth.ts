@@ -33,7 +33,7 @@ export async function ensureFirebaseAuth(): Promise<void> {
     throw new Error(`Failed to get custom token (${res.status})`);
   }
   const data = await res.json();
-  const customToken = data?.token as string;
+  const customToken = (data?.customToken ?? data?.token) as string;
   if (!customToken) throw new Error("No custom token returned");
 
   // 永続化（IndexedDB）

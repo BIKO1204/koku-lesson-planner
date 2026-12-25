@@ -27,8 +27,17 @@ export default function FirebaseAuthGate() {
         const email = emailRaw.trim().toLowerCase();
         if (!email) return;
 
-        // すでに Firebase ログイン済みなら基本何もしない
-        if (getFirebaseAuth().currentUser) return;
+        // すでに Firebase ログイン済みでも、allowed クレームが無い旧トークンは
+        // ルールで弾かれるため、リフレッシュ→再サインインでクレームを入れ直す
+        const current = getFirebaseAuth().currentUser;
+        if (current) {
+          const result = await current.getIdTokenResult().catch(() => null);
+          if (result?.claims?.allowed === true) return;
+          await current.getIdToken(true).catch(() => null);
+          const refreshed = await current.getIdTokenResult().catch(() => null);
+          if (refreshed?.claims?.allowed === true) return;
+          // クレームが入らない場合は下のカスタムトークン再発行に進む
+        }
 
         // custom token 取得 → Firebaseサインイン
         const res = await fetch("/api/firebase/custom-token", { method: "GET" });
