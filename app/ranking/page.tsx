@@ -32,9 +32,9 @@ export default function RankingPage() {
               <span style={{ flex: 1 }}>
                 {tab === "posts" ? (
                   <><a href="/practice/share" style={{ fontWeight: "bold", fontSize: 17 }}>{r.title}</a><br />
-                  <a href={`/teacher?id=${r.teacherId}`}>{r.authorName}</a></>
+                  <a href={`/teacher?id=${r.teacherId}`} style={{ fontWeight: "bold" }}>🐱 {r.authorName}の紹介 ›</a></>
                 ) : (
-                  <a href={`/teacher?id=${r.id}`} style={{ fontWeight: "bold", fontSize: 17 }}>{r.name}</a>
+                  <a href={`/teacher?id=${r.id}`} style={{ fontWeight: "bold", fontSize: 17 }}>{r.name}の紹介 ›</a>
                 )}
               </span>
               <span style={{ fontWeight: "bold", whiteSpace: "nowrap" }}>
