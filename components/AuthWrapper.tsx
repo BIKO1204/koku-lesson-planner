@@ -212,7 +212,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
         </nav>
       )}
 
-      <main style={{ paddingTop: 48 }}>{children}</main>
+      <main style={{ paddingTop: 72 }}>{children}</main>
     </>
   );
 }
