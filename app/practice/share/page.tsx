@@ -141,8 +141,27 @@ export default function PracticeSharePage() {
   const [genreFilter, setGenreFilter] = useState<string | null>(null);
   const [unitNameFilter, setUnitNameFilter] = useState<string | null>(null);
   const [authorFilter, setAuthorFilter] = useState<string | null>(null);
+  const [likes, setLikes] = useState<Record<string, { count: number; liked: boolean }>>({});
+  const [teacherIds, setTeacherIds] = useState<Record<string, string>>({});
 
   const [records, setRecords] = useState<PracticeRecord[]>([]);
+  useEffect(() => {
+    if (records.length === 0) return;
+    const keys = records.map((r) => `practiceRecords_${r.modelType}:${r.lessonId}`).join(",");
+    fetch(`/api/likes?keys=${encodeURIComponent(keys)}`)
+      .then((res) => res.json())
+      .then((data) => { if (data.likes) setLikes(data.likes); })
+      .catch(() => {});
+    (async () => {
+      const map: Record<string, string> = {};
+      for (const r of records) {
+        if (!r.author || map[r.author]) continue;
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(r.author.trim().toLowerCase()));
+        map[r.author] = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+      }
+      setTeacherIds(map);
+    })();
+  }, [records]);
   const [lessonPlans, setLessonPlans] = useState<LessonPlan[]>([]);
 
   const [newComments, setNewComments] = useState<Record<string, string>>({});
@@ -1260,8 +1279,38 @@ export default function PracticeSharePage() {
                     実践開始日: {r.practiceDate ? r.practiceDate.substring(0, 10) : "－"}
                   </p>
                   <p style={authorNameStyle}>
-                    作成者: {r.authorName?.trim() ? r.authorName : "匿名"}
+                    作成者: {r.author && teacherIds[r.author] ? (
+                      <a href={`/teacher?id=${teacherIds[r.author]}`}>{r.authorName?.trim() ? r.authorName : "匿名"}</a>
+                    ) : (r.authorName?.trim() ? r.authorName : "匿名")}
                   </p>
+                  {(() => {
+                    const likeKey = `practiceRecords_${r.modelType}:${r.lessonId}`;
+                    const like = likes[likeKey] || { count: 0, liked: false };
+                    return (
+                      <button
+                        type="button"
+                        aria-pressed={like.liked}
+                        onClick={async () => {
+                          const res = await fetch("/api/likes", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ collection: `practiceRecords_${r.modelType}`, recordId: r.lessonId }),
+                          });
+                          const data = await res.json().catch(() => ({}));
+                          if (res.ok) setLikes((prev) => ({ ...prev, [likeKey]: { count: data.count, liked: data.liked } }));
+                        }}
+                        style={{
+                          minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: "pointer",
+                          border: "1px solid var(--keisen)",
+                          background: like.liked ? "var(--shu)" : "var(--surface, #fff)",
+                          color: like.liked ? "#FAF6EE" : "inherit",
+                          fontWeight: "bold", marginBottom: 8,
+                        }}
+                      >
+                        いいね {like.count}
+                      </button>
+                    );
+                  })()}
 
                   {isAuthor && (
                     <button onClick={() => handleEdit(r.lessonId)} style={editBtnStyle} title="投稿者のみ編集できます">
