@@ -25,6 +25,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           ユーザー管理
         </Link>
 
+        <Link href="/admin/evaluation" style={{ marginRight: 20, textDecoration: "underline" }}>
+          生成品質の基準値測定
+        </Link>
+
         <Link href="/admin/notifications" style={{ textDecoration: "underline" }}>
           通知管理
         </Link>
