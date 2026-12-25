@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 export type IconName =
   | "plan" | "saved" | "practice" | "share" | "modelCreate" | "modelList"
   | "history" | "admin" | "home" | "mail" | "doc" | "shield" | "question"
-  | "chat" | "login" | "bell" | "users";
+  | "chat" | "login" | "logout" | "menu" | "close" | "bell" | "users";
 
 const paths: Record<IconName, React.ReactNode> = {
   // 鉛筆とノート
@@ -31,6 +31,9 @@ const paths: Record<IconName, React.ReactNode> = {
   question: (<><circle cx="12" cy="12" r="8.5" /><path d="M9.5 9.5A2.6 2.6 0 1 1 12 13v1.5" /><path d="M12 17.5h.01" /></>),
   chat: (<><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z" /></>),
   login: (<><path d="M14 4h5v16h-5" /><path d="m10 8-4 4 4 4" /><path d="M6 12h11" /></>),
+  logout: (<><path d="M10 4H5v16h5" /><path d="m14 8 4 4-4 4" /><path d="M18 12H7" /></>),
+  menu: (<><path d="M4 7h16M4 12h16M4 17h16" /></>),
+  close: (<><path d="m6 6 12 12M18 6 6 18" /></>),
   bell: (<><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z" /><path d="M10 21a2.2 2.2 0 0 0 4 0" /></>),
   users: (<><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19" /><circle cx="17" cy="9" r="2.6" /><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4" /></>),
 };
