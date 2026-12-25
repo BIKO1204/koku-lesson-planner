@@ -13,7 +13,7 @@ export const metadata = {
 };
 
 export function generateViewport() {
-  return { themeColor: "#ffffff" };
+  return { themeColor: "#FAF6EE" };
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
               <NotificationBanner />
 
-              <nav style={{ padding: "1rem", borderBottom: "1px solid #ccc" }}>
+              <nav style={{ padding: "1rem", borderBottom: "1px solid var(--keisen)", background: "var(--paper)" }}>
                 <ul
                   style={{
                     display: "flex",
@@ -41,10 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   }}
                 >
                   <li>
-                    <Link href="/">ホーム</Link>
+                    <Link href="/" className="font-mincho" style={{ color: "var(--ai)", fontWeight: 700, fontSize: 17, textDecoration: "none" }}>国語授業プランナー</Link>
                   </li>
                   <li>
-                    <Link href="/contact">お問い合わせ</Link>
+                    <Link href="/contact" style={{ color: "var(--ai)", fontSize: 15 }}>お問い合わせ</Link>
                   </li>
                   <AdminLink />
                 </ul>
@@ -55,10 +55,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <footer
                 style={{
                   padding: "1rem",
-                  borderTop: "1px solid #ccc",
+                  borderTop: "1px solid var(--keisen)",
                   textAlign: "center",
-                  color: "#666",
-                  fontSize: "0.9rem",
+                  color: "var(--sumi-soft)",
+                  fontSize: "0.9rem", background: "var(--paper)",
                 }}
               >
                 <div style={{ marginBottom: "0.5rem" }}>
