@@ -259,7 +259,7 @@ function getAuthorGuidelines(authorId: AuthorId, grade: string): string {
   const common = [
     "・学習指導要領に照らして、3観点（知識・技能／思考・判断・表現／主体的に学習に取り組む態度）の整合をとる。",
     "・各時間の『授業の流れ』は、次の4要素を必ず含める：①教師の手立て（発問・提示・板書・ICT）②子どもの活動（個→ペア→全体等）③教材の根拠（本文の叙述・資料・例文等）④見取る評価（どの観点をどこで）。",
-    "・1時間目あたり120〜200字程度を目安に具体化する（短すぎる一般論は禁止）。",
+    "・各時間は具体的に書き、短すぎる一般論は禁止。",
     "・時間配分は、導入→探究→統合→振り返りの積み上がりが分かるようにする。",
     "・教師の言葉（問い）と、子どものアウトプット（発言・ノート・ワークシート等）が見える形で書く。",
     isLower
@@ -343,37 +343,37 @@ function buildGenreMaterialBlock(args: {
   if (g === "物語文") {
     const lines = [
       "【物語文の素材（本文に具体化して反映）】",
-      args.storyMain ? `・中心人物：${args.storyMain}` : "・中心人物：",
-      args.storyCounter ? `・対人物（中心人物と対になる人物）：${args.storyCounter}` : "・対人物：",
-      args.storySetting ? `・舞台（いつ／どこ）：${args.storySetting}` : "・舞台：",
-      args.storyClimax ? `・山場（大事な場面）：${args.storyClimax}` : "・山場：",
+      args.storyMain ? `・中心人物：${args.storyMain}` : "",
+      args.storyCounter ? `・対人物（中心人物と対になる人物）：${args.storyCounter}` : "",
+      args.storySetting ? `・舞台（いつ／どこ）：${args.storySetting}` : "",
+      args.storyClimax ? `・山場（大事な場面）：${args.storyClimax}` : "",
       "※授業の流れには、上の人物名・場面語を自然に必ず含め、本文の叙述（言葉・文）に戻って話し合えるようにする。",
     ];
-    return lines.join("\n").trim();
+    return lines.filter(Boolean).length > 2 ? lines.filter(Boolean).join("\n").trim() : "";
   }
 
   if (g === "説明文") {
     const lines = [
       "【説明文の素材（本文に具体化して反映）】",
-      args.exTopic ? `・題材（何について）：${args.exTopic}` : "・題材：",
-      args.exPurpose ? `・筆者の目的（何を伝えたい）：${args.exPurpose}` : "・筆者の目的：",
-      args.exStructure ? `・文章構造（例：はじめ→中→おわり／問い→答え／理由→例）：${args.exStructure}` : "・文章構造：",
-      args.exKeywords ? `・キーワード（大事な言葉）：${args.exKeywords}` : "・キーワード：",
+      args.exTopic ? `・題材（何について）：${args.exTopic}` : "",
+      args.exPurpose ? `・筆者の目的（何を伝えたい）：${args.exPurpose}` : "",
+      args.exStructure ? `・文章構造（例：はじめ→中→おわり／問い→答え／理由→例）：${args.exStructure}` : "",
+      args.exKeywords ? `・キーワード（大事な言葉）：${args.exKeywords}` : "",
       "※授業の流れには、上の用語を自然に必ず含め、段落や構造に着目して読み取れるようにする。",
     ];
-    return lines.join("\n").trim();
+    return lines.filter(Boolean).length > 2 ? lines.filter(Boolean).join("\n").trim() : "";
   }
 
   if (g === "詩") {
     const lines = [
       "【詩の素材（本文に具体化して反映）】",
-      args.poemSpeaker ? `・語り手（だれの声）：${args.poemSpeaker}` : "・語り手：",
-      args.poemFeelings ? `・気持ち（どんな感じ）：${args.poemFeelings}` : "・気持ち：",
-      args.poemImagery ? `・情景イメージ（見えるもの／聞こえるもの）：${args.poemImagery}` : "・情景イメージ：",
-      args.poemRepetition ? `・くり返し／リズム（気づかせたい言い方）：${args.poemRepetition}` : "・くり返し／リズム：",
+      args.poemSpeaker ? `・語り手（だれの声）：${args.poemSpeaker}` : "",
+      args.poemFeelings ? `・気持ち（どんな感じ）：${args.poemFeelings}` : "",
+      args.poemImagery ? `・情景イメージ（見えるもの／聞こえるもの）：${args.poemImagery}` : "",
+      args.poemRepetition ? `・くり返し／リズム（気づかせたい言い方）：${args.poemRepetition}` : "",
       "※授業の流れには、音・リズム・くり返し・情景を扱う活動を自然に必ず含め、感じたことを言葉で確かめられるようにする。",
     ];
-    return lines.join("\n").trim();
+    return lines.filter(Boolean).length > 2 ? lines.filter(Boolean).join("\n").trim() : "";
   }
 
   return "";
@@ -495,38 +495,8 @@ ${flowLines}
 ■ 言語活動の工夫（ゴールの活動の具体）:
 ${languageActivities}
 
-—返却フォーマット（必ずJSONのみ。前後に文章を付けない）—
-{
-  "教科書名": string,
-  "学年": string,
-  "ジャンル": string,
-  "教材名": string,
-  "授業時間数": number,
-  "単元の目標": string,
-  "学習指導要領との対応": string[],
-  "評価の観点": {
-    "知識・技能": string[],
-    "思考・判断・表現": string[],
-    "主体的に学習に取り組む態度": string[]
-  },
-  "育てたい子どもの姿": string,
-  "授業の流れ": {
-    "1時間目": string,
-    "...": string,
-    "${hours}時間目": string
-  },
-  "言語活動の工夫": string,
-  "結果": string
-}
-
-制約（重要）：
-- 掋牌のキーは必ず「1時間目」〜「${hours}時間目」まで全て出す（欠けは禁止）。
-- 各時間目の値は、【ねらい】【発問】【活動】【予想される反応】【支援】【評価】の順序で、ラベル付き改行形式で書く（各ラベルは行頭、ラベルごとに改行。この順序を全時間で必ず揃える。冒頭に「〇時間目は…」の型文は不要）。
-- 各時間に、教師の問い（発問）を最低1つ、文章中に自然に含める。
-- 各時間に、活動形態（個人/ペア/全体/グループ）を文章中に明記する。
-- 各時間に、本文根拠（叙述・言葉）や、説明文なら段落・構造、詩なら言葉の響き等の根拠が入ること。
-- 「学習指導要領との対応」は空配列 [] にする（サーバー側で付ける）。
-  `.trim();
+制約：授業の流れのキーは必ず「1時間目」〜「${hours}時間目」まで全て出す（欠けは禁止）。学習指導要領との対応は空配列 [] にする（サーバー側で付ける）。
+`.trim();
 }
 
 /* ===================== メイン ===================== */
@@ -1625,6 +1595,9 @@ export default function ClientPlan() {
               <option>物語文</option>
               <option>説明文</option>
               <option>詩</option>
+              <option>書くこと</option>
+              <option>話すこと・聞くこと</option>
+              <option>言葉</option>
               <option>その他</option>
             </select>
           </label>
