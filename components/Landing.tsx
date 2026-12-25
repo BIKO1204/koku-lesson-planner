@@ -91,8 +91,8 @@ export default function Landing() {
         <h2 className="koku-section-title">できること</h2>
         <div style={{ display: "grid", gap: 12, gridAutoRows: "1fr" }}>
           {([
+            ["plan", "var(--ai)", "授業案や実践記録を作成する", "授業づくりをAIが手伝うこともできます。自分で入力しても作成できます"],
             ["share", "var(--wakatake)", "授業実践記録を共有する", "自分の授業実践記録を残し、他の先生の実践記録から学べます"],
-            ["practice", "var(--ai)", "実践を記録する", "板書や振り返りを残して、次の授業へつなげます"],
             ["modelCreate", "var(--shu)", "教育観を見直す", "自分の授業観を言葉にして、授業づくりの土台にします"],
           ] as [IconName, string, string, string][]).map(([icon, color, title, desc]) => (
             <div key={title} className="koku-card" style={{ display: "flex", gap: 14, padding: 16, alignItems: "center", height: "100%", boxSizing: "border-box" }}>
