@@ -341,7 +341,8 @@ export default function EducationModelsPage() {
         <h2 className="font-mincho" style={{ marginTop: 0 }}>{editId ? "教育観モデルを編集" : "新しい教育観モデルを作成"}</h2>
 
         {/* 注意書き（実践記録ページと統一の枠） */}
-        <div style={noticeBoxStyle}>
+        <details style={noticeBoxStyle}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>このページの説明（タップで開閉）</summary>
           <strong>このページの使い方：</strong>
           <ul style={{ margin: "8px 0 0 18px" }}>
             <li>授業の考え方を「モデル」として残し、比較・共有・振り返りに活かせます。</li>
@@ -352,7 +353,7 @@ export default function EducationModelsPage() {
               将来の検索・生成の質向上のために活用する場合があります。個人情報や<strong>特定の児童名</strong>は書かないでください。
             </li>
           </ul>
-        </div>
+        </details>
 
         {/* ソート＋編集解除 */}
         <div style={boxStyle}>

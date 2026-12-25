@@ -591,7 +591,8 @@ export default function EducationModelsPage() {
         <h1 className="font-mincho" style={titleStyle}>教育観一覧（参照ページ）</h1>
 
         {/* ページの意義（注釈） */}
-        <section style={valueNoteStyle}>
+        <details style={valueNoteStyle}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>このページの説明（タップで開閉）</summary>
           <p style={{ margin: 0 }}>
             ここは<strong>教育観モデルを参照</strong>するページです。授業案作成では、ここで選んだ
             <strong>ベースとなる教育観</strong>からスタートできます。
@@ -609,7 +610,7 @@ export default function EducationModelsPage() {
               後で「共有にする」を押せば再公開できます。
             </li>
           </ul>
-        </section>
+        </details>
 
         {/* 並び替え */}
         <div style={controlRowStyle}>

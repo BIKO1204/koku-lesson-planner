@@ -1065,8 +1065,8 @@ export default function PracticeAddPage() {
         {/* 学習への提供チェックは同意文面確定まで非表示（既存値は学習根拠にしない） */}
 
         {/* 注意書き */}
-        <div style={noticeBoxStyle}>
-          <strong>アップロード前に必ずご確認ください：</strong>
+        <details style={noticeBoxStyle}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>アップロード前に必ずご確認ください（タップで開閉）</summary>
           <ul style={{ margin: "8px 0 0 18px" }}>
             <li>
               <strong>
@@ -1089,7 +1089,7 @@ export default function PracticeAddPage() {
             <strong>別端末でも画像付きで下書きを復元したい場合は「下書きを保存」</strong>
             を押してください（画像はStorage、FirestoreにはURLのみ保存）。
           </p>
-        </div>
+        </details>
 
         {/* 見やすさ設定 */}
         <div style={boxStyle}>
