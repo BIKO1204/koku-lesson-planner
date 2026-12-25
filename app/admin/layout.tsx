@@ -25,11 +25,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           ユーザー管理
         </Link>
 
-        {/* ★追加 */}
-        <Link href="/admin/fine-tune" style={{ marginRight: 20, textDecoration: "underline" }}>
-          ファインチューニング
-        </Link>
-
         <Link href="/admin/notifications" style={{ textDecoration: "underline" }}>
           通知管理
         </Link>

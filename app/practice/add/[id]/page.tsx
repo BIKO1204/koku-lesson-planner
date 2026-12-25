@@ -1061,23 +1061,7 @@ export default function PracticeAddPage() {
       <main style={containerStyle}>
         <h2>実践記録作成・編集</h2>
 
-        {/* ✅ 学習への提供OK（チェックのみ残す） */}
-        <section style={{ ...boxStyle, borderColor: "#00838f", backgroundColor: "#e0f7fa" }}>
-          <strong style={{ color: "#006064" }}>🧠 学習への提供（任意）</strong>
-          <div style={{ marginTop: 10 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <input
-                type="checkbox"
-                checked={fineTuneOptIn}
-                onChange={(e) => setFineTuneOptIn(e.target.checked)}
-              />
-              この実践記録を学習対象として利用してよい
-            </label>
-            <small style={{ color: "#006064", display: "block", marginTop: 6 }}>
-              ※チェックの変更は<strong>保存時</strong>に反映されます。
-            </small>
-          </div>
-        </section>
+        {/* 学習への提供チェックは同意文面確定まで非表示（既存値は学習根拠にしない） */}
 
         {/* 注意書き */}
         <div style={noticeBoxStyle}>
