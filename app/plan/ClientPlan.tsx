@@ -502,6 +502,7 @@ ${languageActivities}
   "教材名": string,
   "授業時間数": number,
   "単元の目標": string,
+  "学習指導要領との対応": string[],
   "評価の観点": {
     "知識・技能": string[],
     "思考・判断・表現": string[],
@@ -523,6 +524,7 @@ ${languageActivities}
 - 各時間に、教師の問い（発問）を最低1つ、文章中に自然に含める。
 - 各時間に、活動形態（個人/ペア/全体/グループ）を文章中に明記する。
 - 各時間に、本文根拠（叙述・言葉）や、説明文なら段落・構造、詩なら言葉の響き等の根拠が入ること。
+- 「学習指導要領との対応」は空配列 [] にする（サーバー側で付ける）。
   `.trim();
 }
 
@@ -1153,6 +1155,40 @@ export default function ClientPlan() {
       });
 
       setLoading(false);
+
+      // 手動モードでも学習指導要領との対応を表示する（失敗しても表示は止めない）
+      if (unitGoal.trim()) {
+        fetch("/api/curriculum-alignment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ grade, genre, unitGoal }),
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            const items = data?.["学習指導要領との対応"];
+            setParsedResult((prev: any) =>
+              prev
+                ? {
+                    ...prev,
+                    "学習指導要領との対応":
+                      Array.isArray(items) && items.length > 0
+                        ? items
+                        : ["該当は要確認（自動対応付けに失敗しました）"],
+                  }
+                : prev
+            );
+          })
+          .catch(() => {
+            setParsedResult((prev: any) =>
+              prev
+                ? {
+                    ...prev,
+                    "学習指導要領との対応": ["該当は要確認（自動対応付けに失敗しました）"],
+                  }
+                : prev
+            );
+          });
+      }
       return;
     }
 
@@ -1831,6 +1867,21 @@ export default function ClientPlan() {
                 <div style={titleStyle}>単元の目標</div>
                 <p>{parsedResult["単元の目標"]}</p>
               </div>
+
+              {Array.isArray(parsedResult["学習指導要領との対応"]) &&
+                parsedResult["学習指導要領との対応"].length > 0 && (
+                  <div style={{ marginTop: 12 }}>
+                    <div style={titleStyle}>学習指導要領との対応</div>
+                    <ul style={listStyle}>
+                      {parsedResult["学習指導要領との対応"].map((v: string, i: number) => (
+                        <li key={`curriculum-${i}`}>{v}</li>
+                      ))}
+                    </ul>
+                    <p style={{ fontSize: "0.9rem", opacity: 0.8 }}>
+                      ※AIによる対応付けの目安です。正式な確認は学習指導要領本文で行ってください。
+                    </p>
+                  </div>
+                )}
 
               <div style={{ marginTop: 12 }}>
                 <div style={titleStyle}>評価の観点</div>
