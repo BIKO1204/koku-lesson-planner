@@ -13,7 +13,7 @@ const PROMPT_VERSION = "2026-12-25.2";
 
 export const runtime = "nodejs";
 // 生成は数十秒かかることがあるため、関数の上限を延ばす
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const JSON_SCHEMA: Record<string, any> = {
   type: "object",
@@ -330,7 +330,7 @@ export async function POST(request: NextRequest) {
     const resp = await openai.chat.completions.create({
       model,
       ...(isReasoningModel
-        ? { reasoning_effort: "medium" as const, max_completion_tokens: maxTokens }
+        ? { reasoning_effort: expectedHours >= 6 ? ("low" as const) : ("medium" as const), max_completion_tokens: maxTokens }
         : { temperature, max_tokens: maxTokens }),
       response_format: strictSchema
         ? {
