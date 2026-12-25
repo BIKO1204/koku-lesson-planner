@@ -1,7 +1,7 @@
 "use client";
 
 // 未ログイン時のトップページ（ランディング）。
-// 構成: DESIGN_P0.md 追補3。見本は SAMPLE_PLAN.md（架空の授業案、教材本文の引用なし）。
+// 構成: TOP_PAGE.md v2。見本は SAMPLE_PLAN.md 最新版（全8時間、架空の授業案、教材本文の引用なし）。
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 
@@ -19,7 +19,9 @@ const restHours = [
   "3時間目：栗や松茸を届ける場面から、ごんの気持ちの変化を追う",
   "4時間目：兵十の誤解と、すれ違う二人の気持ちを比べる",
   "5時間目：最後の場面を読み、ごんの行動の意味を考える",
-  "6時間目：心情曲線を描き、変化の理由を説明し合って単元を振り返る",
+  "6時間目：場面ごとにごんの心情を整理し、変化の理由を叙述と結び付ける",
+  "7時間目（言語活動）：「ごんの心情曲線」を描き、変化の理由を叙述と結び付けて説明し合う",
+  "8時間目：単元を振り返り、自分の読みの変化を言葉にする",
 ];
 
 export default function Landing() {
@@ -31,7 +33,7 @@ export default function Landing() {
           textAlign: "center",
           padding: "40px 16px 32px",
           backgroundImage:
-            "linear-gradient(var(--keisen) 1px, transparent 1px), linear-gradient(90deg, var(--keisen) 1px, transparent 1px)",
+            "linear-gradient(var(--keisen-faint) 1px, transparent 1px), linear-gradient(90deg, var(--keisen-faint) 1px, transparent 1px)",
           backgroundSize: "28px 28px",
           backgroundPosition: "center",
           borderRadius: 6,
@@ -47,31 +49,31 @@ export default function Landing() {
           className="font-mincho"
           style={{ fontSize: "clamp(26px, 6vw, 38px)", lineHeight: 1.5, margin: "0 0 16px", color: "var(--sumi)" }}
         >
-          先生同士で授業を見合い、
+          先生同士で授業案を共有し、
           <br />
-          より良い授業を求める場所。
+          より良い授業を探究する場所。
         </h1>
         <p style={{ fontSize: 16, lineHeight: 1.85, color: "var(--sumi-soft)", margin: "0 auto 24px", maxWidth: 560 }}>
-          授業案づくりのたたき台をAIが下ごしらえし、先生同士で見合って磨いていく、国語の先生のための道具です。
+          授業案と実践記録を先生同士で見合い、自分の授業を見直すためのアプリです。授業案は自分の手で書いても、たたき台づくりの補助を使っても作れます。
         </p>
         <button className="koku-cta" onClick={() => signIn("google", { callbackUrl: "/" })}>
           招待された方はログイン
         </button>
         <p style={{ fontSize: 13.5, color: "var(--sumi-soft)", marginTop: 12 }}>
-          現在は招待制ベータです。招待を受けたGoogleアカウントでログインしてください。
+          現在は招待制ベータです。招待された先生のGoogleアカウントでログインできます。
         </p>
       </section>
 
       {/* できること3点 */}
       <section style={{ marginTop: 40 }}>
         <h2 className="koku-section-title">できること</h2>
-        <div style={{ display: "grid", gap: 12 }}>
+        <div style={{ display: "grid", gap: 12, gridAutoRows: "1fr" }}>
           {[
-            ["1", "授業案のたたき台づくり", "学年・教材・単元を選ぶと、目標・発問・流れ・予想される反応・支援・評価の観点まで含んだ案が出ます。学習指導要領との対応も併記します。"],
-            ["2", "先生同士で見合う", "実践記録を共有して、他の先生の板書や振り返りからヒントを得られます。"],
-            ["3", "自分の教育観を土台に", "「育てたい子どもの姿」を登録しておくと、それに沿った案になります。生成物は出発点で、学級に合わせて書き換えるのは先生です。"],
+            ["1", "授業案を共有する", "自分の授業案を残し、他の先生の授業案から学べます"],
+            ["2", "実践を記録する", "板書や振り返りを残して、次の授業へつなげます"],
+            ["3", "教育観を見直す", "自分の授業観を言葉にして、授業づくりの土台にします"],
           ].map(([num, title, desc]) => (
-            <div key={num} className="koku-card" style={{ display: "flex", gap: 14, padding: 16, alignItems: "flex-start" }}>
+            <div key={num} className="koku-card" style={{ display: "flex", gap: 14, padding: 16, alignItems: "center", height: "100%", boxSizing: "border-box" }}>
               <div
                 className="font-mincho"
                 aria-hidden
@@ -107,7 +109,7 @@ export default function Landing() {
         </p>
         <div className="koku-card" style={{ padding: "20px 16px", fontSize: 16, lineHeight: 1.85 }}>
           <div className="font-mincho" style={{ fontSize: 20, fontWeight: 700, color: "var(--ai)", marginBottom: 8 }}>
-            ごんぎつね（4年・物語文・6時間）
+            ごんぎつね（光村図書・4年・物語文・全8時間）
           </div>
           <p style={{ margin: "0 0 4px" }}>
             <strong>単元の目標：</strong>
@@ -123,6 +125,18 @@ export default function Landing() {
               ※AIによる目安です。最終確認は先生ご自身でお願いします。
             </p>
           </div>
+          <div style={{ marginTop: 12 }}>
+            <strong>評価の観点</strong>
+            <ul style={{ margin: "4px 0", paddingLeft: "1.2em", lineHeight: 1.85 }}>
+              <li>知識・技能：心情を表す言葉や行動の叙述に着目して読んでいる</li>
+              <li>思考・判断・表現：ごんの心情の変化を、叙述を根拠に説明している</li>
+              <li>主体的に学習に取り組む態度：自分の読みを友達と比べ、考えを深めようとしている</li>
+            </ul>
+          </div>
+          <p style={{ margin: "12px 0 0" }}>
+            <strong>言語活動の工夫：</strong>
+            単元の最後に「ごんの心情曲線」を描き、変化の理由を叙述と結び付けて説明し合う活動を置く。
+          </p>
           <div style={{ marginTop: 16, borderLeft: "4px solid var(--shu)", background: "var(--kinari)", borderRadius: 6, padding: "14px 16px" }}>
             <div className="font-mincho" style={{ fontWeight: 700, fontSize: 18, color: "var(--ai)", marginBottom: 10 }}>
               1時間目
@@ -141,7 +155,7 @@ export default function Landing() {
           </div>
           <details style={{ marginTop: 14 }}>
             <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 15, color: "var(--ai)", minHeight: 44, display: "flex", alignItems: "center" }}>
-              2時間目から6時間目のねらいを見る
+              2時間目から8時間目のねらいを見る
             </summary>
             <ul style={{ margin: "4px 0", paddingLeft: "1.2em", lineHeight: 1.85 }}>
               {restHours.map((h) => (
@@ -156,9 +170,9 @@ export default function Landing() {
       <section style={{ marginTop: 40 }}>
         <h2 className="koku-section-title">安心してお使いいただくために</h2>
         <ul style={{ margin: 0, paddingLeft: "1.2em", fontSize: 15, lineHeight: 1.9 }}>
-          <li>現在は招待制で、招待を受けた先生だけが利用できます。</li>
-          <li>児童や学校を特定できる情報は入力しないでください。</li>
-          <li>生成された案はたたき台です。内容の最終確認は先生ご自身でお願いします。</li>
+          <li>共有はログインした先生同士の間だけです。</li>
+          <li>児童の名前など、個人が特定できる情報は入力しないでください。</li>
+          <li>表示名はニックネームです。</li>
         </ul>
         <div style={{ marginTop: 20, display: "flex", gap: 12, flexWrap: "wrap" }}>
           <Link href="/terms" className="koku-btn-sub">利用規約</Link>

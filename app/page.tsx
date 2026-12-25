@@ -120,7 +120,7 @@ function Dashboard() {
       </Link>
 
       {/* メニュー一覧 */}
-      <nav style={{ display: "grid", gap: 12 }} aria-label="メニュー">
+      <nav style={{ display: "grid", gap: 12, gridAutoRows: "1fr" }} aria-label="メニュー">
         {rest.map((it) => (
           <Link key={it.href} href={it.href} className="koku-menu-item">
             <span

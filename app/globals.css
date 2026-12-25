@@ -19,6 +19,7 @@
   --wakatake-dark: #3f5d45; /* 若竹の文字用 */
   --wakatake-tint: #eaf0ea;
   --keisen: #d8cfbc; /* 罫線 */
+  --keisen-faint: rgba(216, 207, 188, 0.32); /* 背景の罫線・マス目（ごく薄く） */
 
   --background: var(--kinari);
   --foreground: var(--sumi);
@@ -95,7 +96,9 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 72px;
+  min-height: 80px;
+  height: 100%;
+  box-sizing: border-box;
   padding: 16px;
   background: var(--paper);
   border: 1px solid var(--keisen);
