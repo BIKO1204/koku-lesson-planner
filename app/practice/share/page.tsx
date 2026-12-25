@@ -1170,7 +1170,7 @@ export default function PracticeSharePage() {
               <option value="詩">詩</option>
               <option value="書くこと">書くこと</option>
               <option value="話すこと・聞くこと">話すこと・聞くこと</option>
-              <option value="言葉">言葉</option>
+              <option value="言葉">言葉（言語事項）</option>
               <option value="その他">その他</option>
             </select>
           </div>
