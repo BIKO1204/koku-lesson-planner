@@ -83,9 +83,11 @@ function Dashboard() {
       <header style={{ margin: "8px 0 24px" }}>
         <h1
           className="font-mincho"
-          style={{ fontSize: "clamp(24px, 5.5vw, 32px)", lineHeight: 1.45, margin: 0, color: "var(--sumi)" }}
+          style={{ fontSize: "clamp(28px, 7vw, 40px)", lineHeight: 1.4, margin: 0, color: "var(--sumi)", fontWeight: 700 }}
         >
-          国語授業プランナーへ ようこそ
+          国語授業プランナーへ
+          <br />
+          <span style={{ color: "var(--shu)" }}>ようこそ</span>
         </h1>
         <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.8, color: "var(--sumi-soft)" }}>
           授業案の作成・実践記録の共有・教育観の蓄積をこの1画面から。
