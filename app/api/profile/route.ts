@@ -6,7 +6,7 @@ import { getAdminDb } from "@/lib/firebaseAdmin";
 import { teacherIdOf } from "@/lib/teacherId";
 
 export const runtime = "nodejs";
-export const ICONS = ["sakura", "leaf", "star", "circle", "triangle", "square", "wave", "book"];
+export const ICONS = ["cat","dog","rabbit","fox","owl","squirrel","panda","penguin","frog","bear","bird","turtle","sakura","leaf","star","circle","triangle","square","wave","book"];
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   const nickname = String(body?.nickname ?? "").slice(0, 30).trim();
   const intro = String(body?.intro ?? "").slice(0, 300).trim();
   const grades = String(body?.grades ?? "").slice(0, 60).trim();
-  const icon = ICONS.includes(body?.icon) ? body.icon : "sakura";
+  const icon = ICONS.includes(body?.icon) ? body.icon : "cat";
   const id = teacherIdOf(session!.user!.email!);
   await getAdminDb().collection("teacherProfiles").doc(id)
     .set({ nickname, icon, intro, grades, updatedAt: new Date().toISOString() }, { merge: true });
