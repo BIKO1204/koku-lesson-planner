@@ -53,10 +53,25 @@ export async function GET() {
       }
     }
 
-    // 必要ならここで claims を付ける（例：admin）
-    // await adminAuth.setCustomUserClaims(uidToUse, { admin: true });
+    // 招待制の根本対策: 許可リストを通ったセッションにだけ allowed クレームを付ける。
+    // Firestore/Storageルールは isLoggedIn ではなく allowed クレームで判定する想定。
+    // （このAPI自体が requireAllowedUser で許可リスト外を403にしている）
+    const isAdmin =
+      (session as any)?.user?.admin === true ||
+      (session as any)?.user?.role === "admin";
+    try {
+      const existing = await adminAuth.getUser(uidToUse);
+      const claims = { ...(existing.customClaims ?? {}), allowed: true };
+      if (isAdmin) (claims as any).admin = true;
+      await adminAuth.setCustomUserClaims(uidToUse, claims);
+    } catch (e) {
+      console.error("[custom-token] setCustomUserClaims failed", e);
+    }
 
-    const customToken = await adminAuth.createCustomToken(uidToUse);
+    const customToken = await adminAuth.createCustomToken(uidToUse, {
+      allowed: true,
+      ...(isAdmin ? { admin: true } : {}),
+    });
 
     return NextResponse.json({
       ok: true,
@@ -68,7 +83,7 @@ export async function GET() {
   } catch (e: any) {
     console.error("[custom-token] error:", e?.stack || e);
     return NextResponse.json(
-      { ok: false, error: String(e?.message || e) },
+      { ok: false, error: "認証トークンの発行に失敗しました" },
       { status: 500 }
     );
   }
