@@ -185,7 +185,9 @@ export async function POST(request: NextRequest) {
 
   const model = pickModel();
   const temperature = Number(process.env.GENERATE_TEMPERATURE ?? 0.4);
-  const maxTokens = Number(process.env.GENERATE_MAX_TOKENS ?? 2600);
+  const maxTokens = process.env.GENERATE_MAX_TOKENS
+    ? Number(process.env.GENERATE_MAX_TOKENS)
+    : Math.min(8000, Math.max(3200, Math.floor(Number(body?.hours ?? 0) || extractHoursFromPrompt(prompt) || 1) * 1200));
 
   const hoursFromBody = Number(body?.hours ?? 0); // いまClientは送ってないが、将来のために対応
   const hoursFromPrompt = extractHoursFromPrompt(prompt);
@@ -228,8 +230,13 @@ export async function POST(request: NextRequest) {
 - いずれも全項目を機械的に盛り込まず、学年・教材・単元目標に照らして選択する。
 
 【授業の流れ（表示要件）】
-- 各「n時間目」の値は、箇条書きや見出しに分けず、連続した文章（1〜2段落）として書く。
-- 文章の中に自然に「教師の手立て」「子どもの活動（個/ペア/全体/グループ）」「評価の見取り」が読み取れるように含める。
+- 各「n時間目」の値は、箇条書きや見出しに分けず、連続した文章（2〜3段落、目安600〜900字）として書く。短く要約しない。
+- 各時間目に必ず次の4要素を具体的に含める。どれか欠けたら不合格とみなす。
+  1) 教師の発問文を「」で引用する形で1〜2つ（例：「この言葉から、どんな様子が思い浮かぶ？」）。「発問する」とだけ書かない。
+  2) その発問に対する子どもの予想される反応を2〜3通り、子どもの言葉の例として書く。
+  3) 反応の違いに応じた教師の支援・切り返し（つまずく子への手立てと、進んでいる子への発展の問いかけ）。
+  4) 評価の見取りを、観察する子どもの姿や成果物の具体例で書く（「評価する」だけは不可）。
+- 活動形態（個/ペア/全体/グループ）と、おおよその時間配分（例：導入5分）も文章の中に示す。
 - 各時間目の文章の冒頭に「〇時間目は」「第〇時は」などのラベルを付けない（文章から開始）。
   `.trim();
 
