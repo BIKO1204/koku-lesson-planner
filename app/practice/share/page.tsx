@@ -1295,9 +1295,12 @@ export default function PracticeSharePage() {
                     実践開始日: {r.practiceDate ? r.practiceDate.substring(0, 10) : "－"}
                   </p>
                   <p style={authorNameStyle}>
-                    作成者: {r.author && teacherIds[r.author] ? (
-                      <a href={`/teacher?id=${teacherIds[r.author]}`}>{r.authorName?.trim() ? r.authorName : "匿名"}</a>
-                    ) : (r.authorName?.trim() ? r.authorName : "匿名")}
+                    {r.author && teacherIds[r.author] ? (
+                      <a href={`/teacher?id=${teacherIds[r.author]}`} style={authorChipStyle}
+                        aria-label={`${r.authorName?.trim() ? r.authorName : "匿名"}の紹介ページへ`}>
+                        🐱 {r.authorName?.trim() ? r.authorName : "匿名"}の紹介 ›
+                      </a>
+                    ) : <>作成者: {r.authorName?.trim() ? r.authorName : "匿名"}</>}
                   </p>
 
                   {isAuthor && (
@@ -1952,6 +1955,12 @@ const practiceDateStyle: CSSProperties = {
   fontStyle: "italic",
   marginTop: 4,
   marginBottom: 8,
+};
+const authorChipStyle: CSSProperties = {
+  display: "inline-flex", alignItems: "center", minHeight: 44,
+  padding: "0 16px", borderRadius: 999, border: "1px solid var(--keisen)",
+  background: "var(--kinari, #FAF6EE)", color: "var(--ai, #274156)",
+  fontWeight: "bold", fontSize: "1rem", textDecoration: "none",
 };
 const authorNameStyle: CSSProperties = {
   fontSize: "0.95rem",
