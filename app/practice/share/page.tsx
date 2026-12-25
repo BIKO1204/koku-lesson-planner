@@ -17,6 +17,7 @@ import {
 } from "firebase/firestore";
 import { getDb, getFirebaseStorage } from "@/lib/firebase";
 import { useSession, signOut } from "next-auth/react";
+import { reorderFlowText } from "@/lib/flowOrder";
 
 import {
   ref as storageRef,
@@ -783,14 +784,14 @@ export default function PracticeSharePage() {
           lessonPlanHtml += `<p style="margin:4px 0;"><strong>授業の流れ：</strong></p>`;
           if (typeof flow === "string") {
             lessonPlanHtml += `<p class="h2pdf-avoid" style="white-space:pre-wrap;">${escapeHtml(
-              flow
+              reorderFlowText(flow)
             )}</p>`;
           } else if (Array.isArray(flow)) {
             lessonPlanHtml += `<ul class="h2pdf-avoid" style="margin:0 0 4px; padding-left:16px;">
               ${flow
                 .map((it: any) =>
                   `<li style="margin-bottom:2px;">${
-                    typeof it === "string" ? escapeHtml(it) : escapeHtml(JSON.stringify(it))
+                    typeof it === "string" ? escapeHtml(reorderFlowText(it)) : escapeHtml(JSON.stringify(it))
                   }</li>`
                 )
                 .join("")}
@@ -806,7 +807,7 @@ export default function PracticeSharePage() {
                 .map(
                   ([k, v]) =>
                     `<li style="margin-bottom:2px;"><strong>${escapeHtml(k)}:</strong> ${
-                      typeof v === "string" ? escapeHtml(v) : escapeHtml(JSON.stringify(v))
+                      typeof v === "string" ? escapeHtml(reorderFlowText(v)) : escapeHtml(JSON.stringify(v))
                     }</li>`
                 )
                 .join("")}
@@ -1365,7 +1366,7 @@ export default function PracticeSharePage() {
                           <strong>授業の流れ：</strong>
                           {typeof plan.result["授業の流れ"] === "string" && (
                             <p style={{ whiteSpace: "pre-wrap" }}>
-                              {plan.result["授業の流れ"]}
+                              {reorderFlowText(plan.result["授業の流れ"])}
                             </p>
                           )}
 
@@ -1373,7 +1374,7 @@ export default function PracticeSharePage() {
                             <ul>
                               {plan.result["授業の流れ"].map((item: any, i: number) => (
                                 <li key={`flow-${r.lessonId}-${i}`}>
-                                  {typeof item === "string" ? item : JSON.stringify(item)}
+                                  {typeof item === "string" ? reorderFlowText(item) : JSON.stringify(item)}
                                 </li>
                               ))}
                             </ul>
@@ -1390,7 +1391,7 @@ export default function PracticeSharePage() {
                                   })
                                   .map(([key, val]) => {
                                     const content =
-                                      typeof val === "string" ? val : JSON.stringify(val);
+                                      typeof val === "string" ? reorderFlowText(val) : JSON.stringify(val);
                                     return (
                                       <li key={key}>
                                         <strong>{key}:</strong> {content}

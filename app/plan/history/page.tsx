@@ -4,6 +4,7 @@ import React, { useEffect, useState, CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import { flowLinesInOrder } from "@/lib/flowOrder";
 import { getDb } from "@/lib/firebase";
 import {
   collection,
@@ -812,11 +813,9 @@ export default function HistoryPage() {
                                       }}
                                     >
                                       <div style={{ fontWeight: "bold", marginBottom: 8 }}>{key}</div>
-                                      {String(val)
-                                        .split(/\n+/)
-                                        .filter((line) => line.trim())
+                                      {flowLinesInOrder(val)
                                         .map((line, j) => {
-                                          const m = line.match(/^【([^】]+)】(.*)$/);
+                                          const m = line.match(/^【([^】]+)】(.*)$/) || line.match(/^(ねらい|発問|学習活動|活動|予想される反応|支援|評価)[：:]\s*(.*)$/);
                                           return (
                                             <p key={j} style={{ margin: "0 0 10px", lineHeight: 1.85 }}>
                                               {m ? (

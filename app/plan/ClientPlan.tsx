@@ -15,6 +15,7 @@ import {
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { useSession } from "next-auth/react";
+import { flowLinesInOrder } from "@/lib/flowOrder";
 
 /** 下書きをローカル保存するキー */
 const EDIT_KEY = "editLessonPlan";
@@ -520,7 +521,7 @@ ${languageActivities}
 
 制約（重要）：
 - 掋牌のキーは必ず「1時間目」〜「${hours}時間目」まで全て出す（欠けは禁止）。
-- 各時間目の値は、【ねらい】【発問】【活動】【予想される反応】【支援】【評価】のラベル付き改行形式で書く（各ラベルは行頭、ラベルごとに改行。冒頭に「〇時間目は…」の型文は不要）。
+- 各時間目の値は、【ねらい】【発問】【活動】【予想される反応】【支援】【評価】の順序で、ラベル付き改行形式で書く（各ラベルは行頭、ラベルごとに改行。この順序を全時間で必ず揃える。冒頭に「〇時間目は…」の型文は不要）。
 - 各時間に、教師の問い（発問）を最低1つ、文章中に自然に含める。
 - 各時間に、活動形態（個人/ペア/全体/グループ）を文章中に明記する。
 - 各時間に、本文根拠（叙述・言葉）や、説明文なら段落・構造、詩なら言葉の響き等の根拠が入ること。
@@ -1990,15 +1991,14 @@ export default function ClientPlan() {
                       <div className="font-mincho" style={{ fontWeight: 700, fontSize: "1.15rem", color: "var(--ai)", marginBottom: 12 }}>
                         {key}
                       </div>
-                      {String(val)
-                        .split(/\n+/)
-                        .filter((line) => line.trim())
+                      {flowLinesInOrder(val)
                         .map((line, j) => {
                           const m = line.match(/^【([^】]+)】(.*)$/) || line.match(/^(ねらい|発問|活動|予想される反応|支援|評価)[：:]\s*(.*)$/);
                           const labelColors: Record<string, { c: string; tint: string; text: string }> = {
                             "ねらい": { c: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
                             "発問": { c: "var(--shu)", tint: "var(--shu-tint)", text: "var(--shu-dark)" },
                             "活動": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
+                            "学習活動": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
                             "予想される反応": { c: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
                             "支援": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
                             "評価": { c: "var(--shu)", tint: "var(--shu-tint)", text: "var(--shu-dark)" },
