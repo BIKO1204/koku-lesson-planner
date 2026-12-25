@@ -1838,8 +1838,17 @@ export default function ClientPlan() {
               <div style={{ marginTop: 12 }}>
                 <div style={titleStyle}>評価の観点</div>
 
-                <strong>知識・技能</strong>
-                <ul style={listStyle}>
+                <div
+                  style={
+                    borderLeft: "4px solid #166534",
+                    background: "#f0fdf4",
+                    borderRadius: 8,
+                    padding: "10px 14px",
+                    marginTop: 10,
+                  }
+                >
+                  <div style={{ fontWeight: 700, color: "#166534", marginBottom: 4 }}>知識・技能</div>
+                  <ul style={{ ...listStyle, margin: 0, paddingLeft: "1.2em" }}>
                   {(
                     Array.isArray(parsedResult["評価の観点"]?.["知識・技能"]) ||
                     typeof parsedResult["評価の観点"]?.["知識・技能"] === "string"
@@ -1850,10 +1859,22 @@ export default function ClientPlan() {
                   ).map((v: string, i: number) => (
                     <li key={`knowledge-${i}`}>{v}</li>
                   ))}
-                </ul>
+                      </ul>
+                </div>
+                </div>
+                </div>
 
-                <strong>思考・判断・表現</strong>
-                <ul style={listStyle}>
+                <div
+                  style={
+                    borderLeft: "4px solid #1d4ed8",
+                    background: "#eff6ff",
+                    borderRadius: 8,
+                    padding: "10px 14px",
+                    marginTop: 10,
+                  }
+                >
+                  <div style={{ fontWeight: 700, color: "#1d4ed8", marginBottom: 4 }}>思考・判断・表現</div>
+                  <ul style={{ ...listStyle, margin: 0, paddingLeft: "1.2em" }}>
                   {(
                     Array.isArray(parsedResult["評価の観点"]?.["思考・判断・表現"]) ||
                     typeof parsedResult["評価の観点"]?.["思考・判断・表現"] === "string"
@@ -1866,8 +1887,17 @@ export default function ClientPlan() {
                   ))}
                 </ul>
 
-                <strong>主体的に学習に取り組む態度</strong>
-                <ul style={listStyle}>
+                <div
+                  style={
+                    borderLeft: "4px solid #b45309",
+                    background: "#fffbeb",
+                    borderRadius: 8,
+                    padding: "10px 14px",
+                    marginTop: 10,
+                  }
+                >
+                  <div style={{ fontWeight: 700, color: "#b45309", marginBottom: 4 }}>主体的に学習に取り組む態度</div>
+                  <ul style={{ ...listStyle, margin: 0, paddingLeft: "1.2em" }}>
                   {(
                     Array.isArray(parsedResult["評価の観点"]?.["主体的に学習に取り組む態度"]) ||
                     typeof parsedResult["評価の観点"]?.["主体的に学習に取り組む態度"] === "string"
