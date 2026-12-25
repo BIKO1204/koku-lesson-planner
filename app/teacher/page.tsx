@@ -1,0 +1,112 @@
+"use client";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+
+const ICON_LABELS: Record<string, string> = {
+  sakura: "桜", leaf: "若葉", star: "星", circle: "丸",
+  triangle: "三角", square: "四角", wave: "波", book: "本",
+};
+const ICON_COLORS: Record<string, string> = {
+  sakura: "#C73E2E", leaf: "#6A8F71", star: "#B8860B", circle: "#274156",
+  triangle: "#7A4E2D", square: "#4E5D6C", wave: "#2E6E8E", book: "#5B3A6E",
+};
+
+function TeacherInner() {
+  const params = useSearchParams();
+  const id = params?.get("id") || "";
+  const [data, setData] = useState<any>(null);
+  const [error, setError] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [icon, setIcon] = useState("sakura");
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    const res = await fetch(`/api/teacher?id=${encodeURIComponent(id)}`);
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) { setError(json.error || "読み込めませんでした"); return; }
+    setData(json);
+    setNickname(json.profile?.nickname || "");
+    setIcon(json.profile?.icon || "sakura");
+  };
+  useEffect(() => { if (id) load(); }, [id]);
+
+  if (!id) return <main style={{ padding: 24 }}>先生が指定されていません。</main>;
+  if (error) return <main style={{ padding: 24 }}>{error}</main>;
+  if (!data) return <main style={{ padding: 24 }}>読み込み中…</main>;
+
+  const displayName = data.profile?.nickname || data.posts?.[0]?.authorName || "匿名の先生";
+  const currentIcon = data.profile?.icon || "sakura";
+
+  return (
+    <main style={{ maxWidth: 800, margin: "0 auto", padding: "88px 16px 40px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <div aria-hidden style={{
+          width: 72, height: 72, borderRadius: "50%", flexShrink: 0,
+          background: ICON_COLORS[currentIcon] || "#274156", color: "#FAF6EE",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: 20, fontWeight: "bold",
+        }}>{ICON_LABELS[currentIcon] || "桜"}</div>
+        <div>
+          <h1 className="font-mincho" style={{ margin: 0, fontSize: 26 }}>{displayName}</h1>
+          <p style={{ margin: "6px 0 0", color: "var(--sumi-soft)" }}>
+            共有した授業案 {data.postCount}件　いいね合計 {data.likeTotal}
+          </p>
+        </div>
+      </div>
+
+      {data.isMe && (
+        <section style={{ marginTop: 28, border: "1px solid var(--keisen)", borderRadius: 12, padding: 16 }}>
+          <h2 style={{ marginTop: 0, fontSize: 18 }}>自分の紹介を編集</h2>
+          <label style={{ display: "block", marginBottom: 12 }}>
+            ニックネーム<br />
+            <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={30}
+              style={{ width: "100%", minHeight: 44, padding: "0 10px", marginTop: 4 }} />
+          </label>
+          <div style={{ marginBottom: 12 }}>
+            アイコン<br />
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
+              {Object.keys(ICON_LABELS).map((k) => (
+                <button key={k} type="button" onClick={() => setIcon(k)} aria-pressed={icon === k}
+                  style={{
+                    width: 52, height: 52, borderRadius: "50%", cursor: "pointer",
+                    background: ICON_COLORS[k], color: "#FAF6EE", fontWeight: "bold",
+                    border: icon === k ? "3px solid var(--sumi)" : "3px solid transparent",
+                  }}>{ICON_LABELS[k]}</button>
+              ))}
+            </div>
+          </div>
+          <button type="button" disabled={saving} onClick={async () => {
+            setSaving(true);
+            await fetch("/api/profile", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ nickname, icon }),
+            });
+            setSaving(false);
+            load();
+          }} style={{ minHeight: 44, padding: "0 20px", borderRadius: 8, cursor: "pointer" }}>
+            {saving ? "保存中…" : "保存する"}
+          </button>
+        </section>
+      )}
+
+      <h2 className="font-mincho" style={{ marginTop: 32 }}>共有している授業案</h2>
+      {data.posts.length === 0 ? <p>まだ共有された授業案はありません。</p> : (
+        <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
+          {data.posts.map((p: any) => (
+            <li key={`${p.collection}:${p.id}`} style={{ border: "1px solid var(--keisen)", borderRadius: 12, padding: 14 }}>
+              <div style={{ fontWeight: "bold", fontSize: 17 }}>{p.title}</div>
+              <div style={{ color: "var(--sumi-soft)", marginTop: 4 }}>
+                {p.practiceDate ? `実践開始日 ${String(p.practiceDate).substring(0, 10)}　` : ""}いいね {p.likes}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p style={{ marginTop: 24 }}><a href="/practice/share">共有実践記録へ戻る</a></p>
+    </main>
+  );
+}
+
+export default function TeacherPage() {
+  return <Suspense fallback={<main style={{ padding: 24 }}>読み込み中…</main>}><TeacherInner /></Suspense>;
+}
