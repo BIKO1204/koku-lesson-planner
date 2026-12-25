@@ -28,19 +28,11 @@ export async function GET(req: NextRequest) {
         title: v.lessonTitle || "無題",
         authorName: v.authorName || "",
         practiceDate: v.practiceDate || "",
+        likes: Number(v.likes || 0),
       });
     });
   }
-  const likeSnap = await db.collection("likes").get();
-  const postKeys = new Set(posts.map((p) => `${p.collection}:${p.id}`));
-  let likeTotal = 0;
-  const likeByPost: Record<string, number> = {};
-  likeSnap.forEach((d) => {
-    const v = d.data();
-    const k = `${v.collection}:${v.recordId}`;
-    if (postKeys.has(k)) { likeTotal += 1; likeByPost[k] = (likeByPost[k] || 0) + 1; }
-  });
-  for (const p of posts) p.likes = likeByPost[`${p.collection}:${p.id}`] || 0;
+  const likeTotal = posts.reduce((sum, p) => sum + (p.likes || 0), 0);
   return NextResponse.json({
     id,
     profile: profileDoc.exists ? profileDoc.data() : null,
