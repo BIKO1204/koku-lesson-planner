@@ -65,15 +65,12 @@ export default function Landing() {
         </div>
         <h1
           className="font-mincho"
-          style={{ fontSize: "clamp(26px, 6vw, 38px)", lineHeight: 1.5, margin: "0 0 16px", color: "var(--sumi)" }}
+          style={{ fontSize: "clamp(22px, 6.2vw, 38px)", lineHeight: 1.5, margin: "0 0 16px", color: "var(--sumi)" }}
         >
-          先生同士で
-          <br />
-          授業実践記録を共有し、
-          <br />
-          面白い国語授業を
-          <br />
-          探究する場所
+          <span style={{ display: "block", whiteSpace: "nowrap" }}>先生同士で</span>
+          <span style={{ display: "block", whiteSpace: "nowrap" }}>授業実践記録を共有し、</span>
+          <span style={{ display: "block", whiteSpace: "nowrap" }}>面白い国語授業を</span>
+          <span style={{ display: "block", whiteSpace: "nowrap" }}>探究する場所</span>
         </h1>
         <p style={{ fontSize: 16, lineHeight: 1.85, color: "var(--sumi-soft)", margin: "0 auto 8px", maxWidth: 560 }}>
           先生同士で授業実践記録を見合い、より面白く、言葉の力が身に付く国語授業を創造していく、先生たちの話し合いの場です。
