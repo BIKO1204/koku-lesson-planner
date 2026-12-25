@@ -68,7 +68,7 @@ export default function Landing() {
         >
           先生同士で授業実践記録を
           <br />
-          共有し、面白い国語授業を探究する場所。
+          共有し、面白い国語授業を探究する場所
         </h1>
         <p style={{ fontSize: 16, lineHeight: 1.85, color: "var(--sumi-soft)", margin: "0 auto 8px", maxWidth: 560 }}>
           先生同士で授業実践記録を見合い、より面白く、言葉の力が身に付く国語授業を創造していく、先生たちの話し合いの場です。
