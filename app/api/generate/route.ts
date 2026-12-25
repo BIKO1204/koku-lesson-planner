@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/authOptions";
 import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 
 export const runtime = "nodejs";
+// 生成は数十秒かかることがあるため、関数の上限を延ばす
+export const maxDuration = 60;
 
 const JSON_SCHEMA: Record<string, any> = {
   type: "object",
@@ -340,9 +342,29 @@ ${miss.join("、")}
       res.headers.set("X-OpenAI-Model-Used", model);
       return res;
     } catch (e2: any) {
+      // 原因切り分け用に、キーや入力本文を含めずエラー種別だけログに残す
+      const describe = (err: any) => ({
+        name: err?.name,
+        status: err?.status,
+        code: err?.code,
+        type: err?.type,
+        message: typeof err?.message === "string" ? err.message.slice(0, 300) : undefined,
+      });
+      console.error("generate failed", { model, first: describe(e), fallback: describe(e2) });
+
+      const status = typeof e2?.status === "number" ? e2.status : 500;
+      const code = typeof e2?.code === "string" ? e2.code : undefined;
+      const isBilling =
+        code === "insufficient_quota" || code === "billing_hard_limit_reached" || status === 402;
       return NextResponse.json(
-        { error: "授業案の生成に失敗しました" },
-        { status: 500 }
+        {
+          error: isBilling
+            ? "AIの利用枠または請求の問題で生成できませんでした。管理者に連絡してください。"
+            : "授業案の生成に失敗しました",
+          code,
+          upstreamStatus: status,
+        },
+        { status: isBilling ? 503 : 500 }
       );
     }
   }
