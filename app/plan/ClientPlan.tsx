@@ -1567,6 +1567,9 @@ export default function ClientPlan() {
               ))}
             </select>
           </label>
+          <p style={{ fontSize: 13.5, lineHeight: 1.8, color: "var(--sumi-soft)", margin: "4px 0 12px" }}>
+            ※教育観モデルは、先生が大事にしたい授業の考え方を言葉にしたものです。選ぶと、その考え方に沿って授業案のたたき台を作ります。選ばなくても作成できます。まだ作っていない場合は「教育観作成」から作れます。
+          </p>
 
           {/* 作成モデル（4分類）必須 */}
           <div style={{ marginTop: "0.5rem", marginBottom: "1rem" }}>
@@ -1991,7 +1994,7 @@ export default function ClientPlan() {
                         .split(/\n+/)
                         .filter((line) => line.trim())
                         .map((line, j) => {
-                          const m = line.match(/^【([^】]+)】(.*)$/);
+                          const m = line.match(/^【([^】]+)】(.*)$/) || line.match(/^(ねらい|発問|活動|予想される反応|支援|評価)[：:]\s*(.*)$/);
                           const labelColors: Record<string, { c: string; tint: string; text: string }> = {
                             "ねらい": { c: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
                             "発問": { c: "var(--shu)", tint: "var(--shu-tint)", text: "var(--shu-dark)" },
@@ -2007,7 +2010,7 @@ export default function ClientPlan() {
                                 className="koku-label"
                                 style={lc ? { borderLeftColor: lc.c, background: lc.tint, color: lc.text } : undefined}
                               >
-                                {m[1]}
+                                【{m[1]}】
                               </span>
                               <span className="koku-label-body">{m[2]}</span>
                             </p>
