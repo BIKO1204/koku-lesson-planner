@@ -2,6 +2,8 @@
 // ※あなたのファイルパスに合わせて置き換えてOK
 
 import { NextResponse, NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
 import { google } from "googleapis";
 import { PDFDocument } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
@@ -23,7 +25,15 @@ function getServiceAccountFromEnv() {
   return creds;
 }
 
+export const runtime = "nodejs";
+
 export async function POST(req: NextRequest) {
+  // 認証チェックは環境変数依存の処理より前に行い、未ログインは401を返す
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) {
+    return NextResponse.json({ error: "ログインが必要です" }, { status: 401 });
+  }
+
   try {
     // ✅ envチェックは「ここ」でやる（ビルド時には実行されない）
     const bucketName =
