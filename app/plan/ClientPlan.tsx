@@ -337,6 +337,7 @@ function buildGenreMaterialBlock(args: {
   poemFeelings: string;
   poemImagery: string;
   poemRepetition: string;
+  materialMemo?: string;
 }): string {
   const g = (args.genre || "").trim();
 
@@ -411,6 +412,7 @@ function buildPrompt(args: {
   poemFeelings: string;
   poemImagery: string;
   poemRepetition: string;
+  materialMemo?: string;
 }): string {
   const {
     authorId,
@@ -475,6 +477,7 @@ ${genreMaterial ? `${genreMaterial}\n` : ""}
 【教材名】${unit}
 【授業時間数】${hours}
 【教材本文】なし（専用の本文入力欄はありません。以下の入力に本文の引用が含まれる場合を除き、具体的な叙述・詩句・場面・台詞を創作せず、教材固有の確認が必要な箇所は【要確認：本文で◯◯を確認】と残してください）
+${args.materialMemo?.trim() ? `\n■ 教材メモ（先生が確認済みの下調べ。登場人物名・場面構成などの具体化に使ってよい。本文の引用ではないので、台詞や叙述の創作はしない）:\n${args.materialMemo.trim()}\n` : ""}
 
 ■ 単元の目標:
 ${unitGoal}
@@ -546,6 +549,8 @@ export default function ClientPlan() {
   const [unit, setUnit] = useState("");
   const [hours, setHours] = useState("");
   const [unitGoal, setUnitGoal] = useState("");
+  const [materialMemo, setMaterialMemo] = useState("");
+  const [memoLoading, setMemoLoading] = useState(false);
 
   /** ★ ジャンル別素材（UI入力） */
   const [storyMain, setStoryMain] = useState("");
@@ -1121,6 +1126,7 @@ export default function ClientPlan() {
         poemFeelings,
         poemImagery,
         poemRepetition,
+        materialMemo,
       });
       setLastPrompt(pseudoPrompt);
 
@@ -1205,6 +1211,7 @@ export default function ClientPlan() {
         poemFeelings,
         poemImagery,
         poemRepetition,
+        materialMemo,
       });
 
       setLastPrompt(prompt);
@@ -1674,6 +1681,44 @@ export default function ClientPlan() {
             教材名：<br />
             <input type="text" value={unit} onChange={(e) => setUnit(e.target.value)} style={inputStyle} />
           </label>
+
+          <div style={{ ...cardStyle, backgroundColor: "var(--ai-tint)" }}>
+            <div style={{ fontWeight: "bold", marginBottom: 8 }}>教材メモ（下調べ）</div>
+            <p style={{ margin: "0 0 8px", fontSize: 13.5, lineHeight: 1.7 }}>
+              教材名から、あらすじ・登場人物・場面構成を自動で下調べします。本文の引用はしません。内容を確認・修正してから生成に使ってください。
+            </p>
+            <button
+              type="button"
+              disabled={memoLoading || !unit.trim()}
+              onClick={async () => {
+                setMemoLoading(true);
+                try {
+                  const res = await fetch("/api/material-memo", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ subject, grade, genre, unit }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok || !data.memo) throw new Error(data.error || "下調べに失敗しました");
+                  setMaterialMemo(String(data.memo));
+                } catch (e: any) {
+                  alert(e?.message || "下調べに失敗しました。しばらく待ってからもう一度お試しください。");
+                } finally {
+                  setMemoLoading(false);
+                }
+              }}
+              style={{ minHeight: 44, padding: "0 16px", borderRadius: 8, cursor: "pointer" }}
+            >
+              {memoLoading ? "下調べ中…" : "教材メモを自動で下調べする"}
+            </button>
+            <textarea
+              value={materialMemo}
+              onChange={(e) => setMaterialMemo(e.target.value)}
+              rows={8}
+              placeholder="下調べの結果がここに入ります。自分で書いてもかまいません。"
+              style={{ ...inputStyle, marginTop: 8 }}
+            />
+          </div>
 
           <label>
             授業時間数：<br />
