@@ -1,11 +1,12 @@
 // pages/privacy.tsx
+import Icon from "@/components/Icons";
 export default function PrivacyPage() {
   const VERSION = "2025-09-04.2";
   const EFFECTIVE_DATE = "2025年9月4日";
   return (
     <main style={{ maxWidth: 800, margin: "auto", padding: "2rem" }}>
       <h1 className="font-mincho">
-        プライバシーポリシー（研究参加者向け）{" "}
+        <Icon name="shield" size={26} />         プライバシーポリシー（研究参加者向け）{" "}
         <small style={{ fontSize: 14, color: "var(--sumi-soft)" }}>
           v{VERSION}（施行日：{EFFECTIVE_DATE}）
         </small>

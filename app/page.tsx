@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "./contexts/AuthContext";
 import { onAuthStateChanged, signInWithCustomToken } from "firebase/auth";
 import Landing from "@/components/Landing";
+import Icon, { IconChip, type IconName } from "@/components/Icons";
 
 /* =========================================================
  * トップ: 未ログイン時はランディング、ログイン後はホーム
@@ -24,20 +25,20 @@ export default function HomePage() {
  * Dashboard（ホーム）
  * ======================================================= */
 
-type MenuItem = { href: string; label: string; mark: string };
+type MenuItem = { href: string; label: string; mark: string; icon: IconName };
 
 function buildMenu(isAdmin: boolean): MenuItem[] {
   const base: MenuItem[] = [
-    { href: "/plan", label: "授業案を作成する", mark: "var(--shu)" },
-    { href: "/plan/history", label: "保存された授業案を見る", mark: "var(--ai)" },
-    { href: "/practice/history", label: "授業実践の記録を見る", mark: "var(--ai)" },
-    { href: "/practice/share", label: "共有版実践記録を見る", mark: "var(--wakatake)" },
-    { href: "/models/create", label: "新しい教育観モデルを作成する", mark: "var(--wakatake)" },
-    { href: "/models", label: "教育観モデルを一覧で見る", mark: "var(--wakatake)" },
-    { href: "/models/history", label: "教育観モデル履歴を見る", mark: "var(--ai)" },
+    { href: "/plan", label: "授業案を作成する", mark: "var(--shu)", icon: "plan" },
+    { href: "/plan/history", label: "保存された授業案を見る", mark: "var(--ai)", icon: "saved" },
+    { href: "/practice/history", label: "授業実践の記録を見る", mark: "var(--ai)", icon: "practice" },
+    { href: "/practice/share", label: "共有版実践記録を見る", mark: "var(--wakatake)", icon: "share" },
+    { href: "/models/create", label: "新しい教育観モデルを作成する", mark: "var(--wakatake)", icon: "modelCreate" },
+    { href: "/models", label: "教育観モデルを一覧で見る", mark: "var(--wakatake)", icon: "modelList" },
+    { href: "/models/history", label: "教育観モデル履歴を見る", mark: "var(--ai)", icon: "history" },
   ];
   return isAdmin
-    ? [...base, { href: "/admin/users", label: "管理者ページ", mark: "var(--ai)" }]
+    ? [...base, { href: "/admin/users", label: "管理者ページ", mark: "var(--ai)", icon: "admin" }]
     : base;
 }
 
@@ -110,6 +111,7 @@ function Dashboard() {
           marginBottom: 20,
         }}
       >
+        <Icon name={primary.icon} size={30} />
         <span style={{ minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 19, fontWeight: 700, lineHeight: 1.45 }}>
             {primary.label}
@@ -125,10 +127,7 @@ function Dashboard() {
       <nav style={{ display: "grid", gap: 12, gridAutoRows: "1fr" }} aria-label="メニュー">
         {rest.map((it) => (
           <Link key={it.href} href={it.href} className="koku-menu-item">
-            <span
-              aria-hidden
-              style={{ flexShrink: 0, width: 5, alignSelf: "stretch", background: it.mark, borderRadius: 3 }}
-            />
+            <IconChip name={it.icon} color={it.mark} />
             <span style={{ minWidth: 0 }}>
               <span className="koku-menu-label" style={{ display: "block" }}>{it.label}</span>
               <span className="koku-menu-desc" style={{ display: "block" }}>{hintText(it.href)}</span>

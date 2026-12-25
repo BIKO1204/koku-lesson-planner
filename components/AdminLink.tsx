@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { onIdTokenChanged } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
+import Icon from "@/components/Icons";
 
 export default function AdminLink() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -31,7 +32,7 @@ export default function AdminLink() {
 
   return (
     <li>
-      <Link href="/admin">管理者ページ</Link>
+      <Link href="/admin"><Icon name="admin" size={18} /> 管理者ページ</Link>
     </li>
   );
 }
