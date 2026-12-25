@@ -2,7 +2,7 @@ export const runtime = "nodejs";
 
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/authOptions";
+import { authOptions } from "@/lib/authOptions";
 import { getAdminAuth, getAdminDb } from "@/lib/firebaseAdmin";
 
 function fmtJST(d?: Date | null) {

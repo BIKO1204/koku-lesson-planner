@@ -3,7 +3,7 @@ export const revalidate = 0;
 
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/authOptions";
+import { authOptions } from "@/lib/authOptions";
 import { getAdminAuth } from "@/lib/firebaseAdmin";
 import NotificationAdmin from "./Client"; // ← クライアントUI（下の Client.tsx）
 
