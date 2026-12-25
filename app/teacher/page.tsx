@@ -18,6 +18,9 @@ function TeacherInner() {
   const [error, setError] = useState("");
   const [nickname, setNickname] = useState("");
   const [icon, setIcon] = useState("sakura");
+  const [intro, setIntro] = useState("");
+  const [grades, setGrades] = useState("");
+  const [favorites, setFavorites] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
@@ -27,6 +30,11 @@ function TeacherInner() {
     setData(json);
     setNickname(json.profile?.nickname || "");
     setIcon(json.profile?.icon || "sakura");
+    setIntro(json.profile?.intro || "");
+    setGrades(json.profile?.grades || "");
+    if (json.isMe) {
+      fetch("/api/favorites").then((r) => r.json()).then((d) => setFavorites(d.items || [])).catch(() => {});
+    }
   };
   useEffect(() => { if (id) load(); }, [id]);
 
@@ -51,6 +59,16 @@ function TeacherInner() {
           <p style={{ margin: "6px 0 0", color: "var(--sumi-soft)" }}>
             共有した授業案 {data.postCount}件　いいね合計 {data.likeTotal}
           </p>
+          {data.profile?.grades && <p style={{ margin: "4px 0 0" }}>担当・得意な学年：{data.profile.grades}</p>}
+          {data.profile?.intro && <p style={{ margin: "4px 0 0", lineHeight: 1.8 }}>{data.profile.intro}</p>}
+          <p style={{ margin: "8px 0 0", display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {data.postCount >= 1 && <span style={badgeStyle}>初投稿</span>}
+            {data.postCount >= 5 && <span style={badgeStyle}>投稿5件</span>}
+            {data.postCount >= 10 && <span style={badgeStyle}>投稿10件</span>}
+            {data.likeTotal >= 10 && <span style={badgeStyle}>いいね10</span>}
+            {data.likeTotal >= 50 && <span style={badgeStyle}>いいね50</span>}
+            {data.likeTotal >= 100 && <span style={badgeStyle}>いいね100</span>}
+          </p>
         </div>
       </div>
 
@@ -67,6 +85,18 @@ function TeacherInner() {
             ニックネーム<br />
             <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={30}
               style={{ width: "100%", minHeight: 44, padding: "0 10px", marginTop: 4 }} />
+          </label>
+          <label style={{ display: "block", marginBottom: 12 }}>
+            担当・得意な学年<br />
+            <input value={grades} onChange={(e) => setGrades(e.target.value)} maxLength={60}
+              placeholder="例：4年・物語文が得意です"
+              style={{ width: "100%", minHeight: 44, padding: "0 10px", marginTop: 4 }} />
+          </label>
+          <label style={{ display: "block", marginBottom: 12 }}>
+            自己紹介・教育観<br />
+            <textarea value={intro} onChange={(e) => setIntro(e.target.value)} maxLength={300} rows={3}
+              placeholder="大事にしている授業の考え方など"
+              style={{ width: "100%", padding: "8px 10px", marginTop: 4 }} />
           </label>
           <div style={{ marginBottom: 12 }}>
             アイコン<br />
@@ -85,7 +115,7 @@ function TeacherInner() {
             setSaving(true);
             await fetch("/api/profile", {
               method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ nickname, icon }),
+              body: JSON.stringify({ nickname, icon, intro, grades }),
             });
             setSaving(false);
             load();
@@ -108,6 +138,20 @@ function TeacherInner() {
           ))}
         </ul>
       )}
+      {data.isMe && (
+        <>
+          <h2 className="font-mincho" style={{ marginTop: 32 }}>保存した授業案</h2>
+          {favorites.length === 0 ? <p>まだ保存した授業案はありません。共有ページの「保存」から追加できます。</p> : (
+            <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
+              {favorites.map((f: any) => (
+                <li key={`${f.collection}:${f.recordId}`} style={{ border: "1px solid var(--keisen)", borderRadius: 12, padding: 14 }}>
+                  <a href="/practice/share" style={{ fontWeight: "bold", fontSize: 17 }}>{f.title || "無題"}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
       <p style={{ marginTop: 24 }}><a href="/practice/share">共有実践記録へ戻る</a></p>
     </main>
   );
@@ -116,3 +160,8 @@ function TeacherInner() {
 export default function TeacherPage() {
   return <Suspense fallback={<main style={{ padding: 24 }}>読み込み中…</main>}><TeacherInner /></Suspense>;
 }
+
+const badgeStyle: React.CSSProperties = {
+  border: "1px solid var(--keisen)", borderRadius: 999, padding: "2px 10px",
+  fontSize: 13, background: "var(--kinari, #FAF6EE)", fontWeight: "bold",
+};
