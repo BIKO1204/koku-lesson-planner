@@ -53,7 +53,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
   const pathname = usePathname() ?? ""; // nullの場合は空文字列を代入
 
   // 認証不要ページのパス（トップ・規約等は未ログインで閲覧可。本体機能は招待制のまま）
-  const noAuthPaths = ["/", "/welcome", "/login", "/terms", "/privacy", "/faq", "/contact", "/chatbot"];
+  const noAuthPaths = ["/", "/welcome", "/login", "/terms", "/privacy", "/faq", "/contact", "/chatbot", "/math"];
 
   useEffect(() => {
     if (status === "unauthenticated" && !noAuthPaths.includes(pathname)) {
