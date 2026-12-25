@@ -340,8 +340,8 @@ export default function EducationModelsPage() {
     element.style.width = "210mm";
     element.style.maxWidth = "100%";
     element.style.padding = "20mm 15mm";
-    element.style.backgroundColor = "white";
-    element.style.color = "#222";
+    element.style.backgroundColor = "#FFFDF7";
+    element.style.color = "var(--sumi)";
     element.style.fontFamily = "'Yu Gothic','游ゴシック','Noto Sans JP',sans-serif";
     element.style.fontSize = "14px";
     element.style.lineHeight = "1.7";
@@ -378,7 +378,7 @@ export default function EducationModelsPage() {
     padding: isMobile ? "72px 12px 12px" : "72px 24px 24px",
     maxWidth: 900,
     margin: "0 auto",
-    fontFamily: "'Yu Gothic','游ゴシック','Noto Sans JP',sans-serif",
+    fontFamily: "var(--font-gothic)",
     boxSizing: "border-box",
   };
 
@@ -390,11 +390,11 @@ export default function EducationModelsPage() {
   };
 
   const valueNoteStyle: React.CSSProperties = {
-    background: "#fffef7",
-    border: "1px solid #ffecb3",
+    background: "var(--shu-tint)",
+    border: "1px solid var(--shu-tint)",
     borderRadius: 8,
     padding: 10,
-    color: "#604a00",
+    color: "var(--sumi-soft)",
     marginBottom: 12,
     lineHeight: 1.6,
     fontSize: 14,
@@ -411,24 +411,24 @@ export default function EducationModelsPage() {
   const selectStyle: React.CSSProperties = {
     padding: "8px 10px",
     borderRadius: 6,
-    border: "1px solid #c5d2f0",
+    border: "1px solid var(--keisen)",
     outline: "none",
-    background: "white",
+    background: "var(--paper)",
   };
 
   const cardStyle: React.CSSProperties = {
-    border: "1px solid #e0e7ff",
+    border: "1px solid var(--keisen)",
     borderRadius: 12,
     padding: 16,
     marginBottom: 20,
-    backgroundColor: "white",
+    backgroundColor: "var(--paper)",
     boxShadow: "0 2px 6px rgba(25,118,210,0.08)",
     position: "relative",
   };
 
   const buttonBase: React.CSSProperties = {
-    backgroundColor: "#1976d2",
-    color: "white",
+    backgroundColor: "var(--ai)",
+    color: "var(--kinari)",
     padding: isMobile ? "10px 16px" : "8px 14px",
     border: "none",
     borderRadius: 6,
@@ -443,9 +443,9 @@ export default function EducationModelsPage() {
     gap: 6,
     padding: "2px 8px",
     borderRadius: 999,
-    border: "1px solid #b6ccff",
-    background: "#e8f0ff",
-    color: "#2a4aa0",
+    border: "1px solid var(--keisen)",
+    background: "var(--kinari)",
+    color: "var(--ai)",
     fontSize: 12,
     marginLeft: 8,
   };
@@ -456,7 +456,7 @@ export default function EducationModelsPage() {
     marginBottom: 12,
     fontSize: isMobile ? "1.05rem" : "1rem",
     borderRadius: 6,
-    border: "1px solid #c5d2f0",
+    border: "1px solid var(--keisen)",
     boxSizing: "border-box",
   };
 
@@ -467,14 +467,14 @@ export default function EducationModelsPage() {
     gap: 10,
     padding: "6px 10px",
     borderRadius: 999,
-    background: "#E8F5E9",
-    border: "1px solid #A5D6A7",
+    background: "var(--wakatake-tint)",
+    border: "1px solid var(--wakatake-tint)",
     color: "#1B5E20",
     fontWeight: 700,
   };
   const bannerBtnStyle: React.CSSProperties = {
-    background: "#43A047",
-    color: "#fff",
+    background: "var(--wakatake-dark)",
+    color: "var(--kinari)",
     border: "none",
     borderRadius: 6,
     padding: "6px 10px",
@@ -487,9 +487,9 @@ export default function EducationModelsPage() {
     gap: 6,
     padding: "4px 8px",
     borderRadius: 999,
-    border: "1px solid #c5d2f0",
-    background: "#f5f8ff",
-    color: "#2a4aa0",
+    border: "1px solid var(--keisen)",
+    background: "var(--kinari)",
+    color: "var(--ai)",
     fontSize: 12,
   };
   const newChip: React.CSSProperties = {
@@ -498,9 +498,9 @@ export default function EducationModelsPage() {
     marginLeft: 8,
     padding: "2px 8px",
     borderRadius: 999,
-    background: "#ffebee",
-    border: "1px solid #ffcdd2",
-    color: "#c62828",
+    background: "var(--shu-tint)",
+    border: "1px solid var(--shu-tint)",
+    color: "var(--shu)",
     fontSize: 11,
     fontWeight: 800,
   };
@@ -526,7 +526,7 @@ export default function EducationModelsPage() {
           <span style={barStyle} />
           <span style={barStyle} />
         </div>
-        <h1 style={navTitleStyle}>国語授業プランナー</h1>
+        <h1 className="font-mincho" style={navTitleStyle}>国語授業プランナー</h1>
       </nav>
 
       {/* メニューオーバーレイ（教育観履歴と完全一致） */}
@@ -555,40 +555,40 @@ export default function EducationModelsPage() {
           }}
           style={logoutButtonStyle}
         >
-          🔓 ログアウト
+          ログアウト
         </button>
 
         <div style={menuScrollStyle}>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/"); }}>
-            🏠 ホーム
+            ホーム
           </button>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/plan"); }}>
-            📋 授業作成
+            授業作成
           </button>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/plan/history"); }}>
-            📖 計画履歴
+            計画履歴
           </button>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/practice/history"); }}>
-            📷 実践履歴
+            実践履歴
           </button>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/practice/share"); }}>
-            🌐 共有版実践記録
+            共有版実践記録
           </button>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/models/create"); }}>
-            ✏️ 教育観作成
+            教育観作成
           </button>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/models"); }}>
-            📚 教育観一覧
+            教育観一覧
           </button>
           <button style={navLinkStyle} onClick={() => { setMenuOpen(false); router.push("/models/history"); }}>
-            🕒 教育観履歴
+            教育観履歴
           </button>
         </div>
       </div>
 
       {/* メイン */}
       <main style={mainStyle}>
-        <h1 style={titleStyle}>📚 教育観一覧（参照ページ）</h1>
+        <h1 className="font-mincho" style={titleStyle}>教育観一覧（参照ページ）</h1>
 
         {/* ページの意義（注釈） */}
         <section style={valueNoteStyle}>
@@ -630,7 +630,7 @@ export default function EducationModelsPage() {
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
           {showNewBanner && (
             <div style={newBannerStyle}>
-              <span>🆕 新着 {newCount} 件</span>
+              <span>新着 {newCount} 件</span>
               <button onClick={markAllRead} style={bannerBtnStyle}>
                 すべて既読にする
               </button>
@@ -650,12 +650,12 @@ export default function EducationModelsPage() {
 
         {/* エラー */}
         {error && (
-          <p style={{ color: "#d32f2f", marginBottom: 12, fontWeight: 700 }}>{error}</p>
+          <p style={{ color: "var(--shu)", marginBottom: 12, fontWeight: 700 }}>{error}</p>
         )}
 
         {/* 一覧 */}
         {visibleModels.length === 0 ? (
-          <p style={{ color: "#666" }}>{onlyNew ? "新着はありません。" : "表示できるモデルがありません。"}</p>
+          <p style={{ color: "var(--sumi-soft)" }}>{onlyNew ? "新着はありません。" : "表示できるモデルがありません。"}</p>
         ) : (
           visibleModels.map((m) => {
             const shared = m.isShared !== false; // 未設定は共有中
@@ -674,7 +674,7 @@ export default function EducationModelsPage() {
                 <p><strong>評価観点：</strong> {m.evaluationFocus}</p>
                 <p><strong>言語活動：</strong> {m.languageFocus}</p>
                 <p><strong>育てたい子どもの姿：</strong> {m.childFocus}</p>
-                <p style={{ fontSize: 12, color: "#666" }}>
+                <p style={{ fontSize: 12, color: "var(--sumi-soft)" }}>
                   更新日時：{new Date(m.updatedAt).toLocaleString()}
                 </p>
 
@@ -690,9 +690,9 @@ export default function EducationModelsPage() {
                     width: "210mm",
                     maxWidth: "100%",
                     padding: "20mm 15mm",
-                    backgroundColor: "white",
-                    color: "#222",
-                    fontFamily: "'Yu Gothic','游ゴシック','Noto Sans JP',sans-serif",
+                    backgroundColor: "var(--paper)",
+                    color: "var(--sumi)",
+                    fontFamily: "var(--font-gothic)",
                     fontSize: 14,
                     lineHeight: 1.7,
                     boxSizing: "border-box",
@@ -705,30 +705,30 @@ export default function EducationModelsPage() {
                       fontSize: 28,
                       fontWeight: "bold",
                       marginBottom: 24,
-                      borderBottom: "2px solid #1976d2",
+                      borderBottom: "2px solid var(--ai)",
                       paddingBottom: 8,
-                      color: "#1976d2",
+                      color: "var(--ai)",
                     }}
                   >
                     {m.name}
                   </h1>
-                  <p style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: "#555" }}>
+                  <p style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: "var(--sumi-soft)" }}>
                     作成者：{m.creatorName}
                   </p>
                   <section style={{ marginBottom: 24 }}>
-                    <h2 style={pdfH2}>教育観</h2>
+                    <h2 className="font-mincho" style={pdfH2}>教育観</h2>
                     <p style={{ whiteSpace: "pre-wrap" }}>{m.philosophy}</p>
                   </section>
                   <section style={{ marginBottom: 24 }}>
-                    <h2 style={pdfH2}>評価観点の重視点</h2>
+                    <h2 className="font-mincho" style={pdfH2}>評価観点の重視点</h2>
                     <p style={{ whiteSpace: "pre-wrap" }}>{m.evaluationFocus}</p>
                   </section>
                   <section style={{ marginBottom: 24 }}>
-                    <h2 style={pdfH2}>言語活動の重視点</h2>
+                    <h2 className="font-mincho" style={pdfH2}>言語活動の重視点</h2>
                     <p style={{ whiteSpace: "pre-wrap" }}>{m.languageFocus}</p>
                   </section>
                   <section style={{ marginBottom: 24 }}>
-                    <h2 style={pdfH2}>育てたい子どもの姿</h2>
+                    <h2 className="font-mincho" style={pdfH2}>育てたい子どもの姿</h2>
                     <p style={{ whiteSpace: "pre-wrap" }}>{m.childFocus}</p>
                   </section>
                 </div>
@@ -738,13 +738,13 @@ export default function EducationModelsPage() {
                   {m.creatorId === userId && (
                     <>
                       <button onClick={() => startEdit(m)} style={buttonBase}>
-                        ✏️ 編集
+                        編集
                       </button>
                       <button
                         onClick={() => toggleShare(m)}
                         style={{
                           ...buttonBase,
-                          backgroundColor: shared ? "#757575" : "#43a047",
+                          backgroundColor: shared ? "var(--sumi-soft)" : "var(--wakatake-dark)",
                         }}
                         title={shared ? "共有をオフにします" : "共有をオンにします"}
                       >
@@ -754,15 +754,15 @@ export default function EducationModelsPage() {
                   )}
                   <button
                     onClick={() => handlePdfSave(m.id)}
-                    style={{ ...buttonBase, backgroundColor: "#ff9800" }}
+                    style={{ ...buttonBase, backgroundColor: "var(--shu)" }}
                   >
-                    📄 PDF保存
+                    PDF保存
                   </button>
                   <button
                     onClick={() => router.push(`/plan?styleId=${m.id}`)}
-                    style={{ ...buttonBase, backgroundColor: "#2196f3" }}
+                    style={{ ...buttonBase, backgroundColor: "var(--ai)" }}
                   >
-                    🧩 このモデルで授業案を作成
+                    このモデルで授業案を作成
                   </button>
                 </div>
 
@@ -770,11 +770,11 @@ export default function EducationModelsPage() {
                 {editId === m.id && (
                   <section
                     style={{
-                      border: "1px solid #bcd4ff",
+                      border: "1px solid var(--keisen)",
                       borderRadius: 10,
                       padding: 12,
                       marginTop: 12,
-                      background: "#f9fbff",
+                      background: "var(--kinari)",
                     }}
                   >
                     <h4 style={{ marginTop: 0 }}>編集モード</h4>
@@ -837,13 +837,13 @@ export default function EducationModelsPage() {
                           const ok = await saveModel();
                           if (ok) setError("");
                         }}
-                        style={{ ...buttonBase, backgroundColor: "#4caf50" }}
+                        style={{ ...buttonBase, backgroundColor: "var(--wakatake-dark)" }}
                       >
                         保存
                       </button>
                       <button
                         onClick={cancelEdit}
-                        style={{ ...buttonBase, backgroundColor: "#757575" }}
+                        style={{ ...buttonBase, backgroundColor: "var(--sumi-soft)" }}
                       >
                         キャンセル
                       </button>
@@ -864,16 +864,16 @@ const pdfH2: React.CSSProperties = {
   fontSize: 20,
   fontWeight: "bold",
   marginBottom: 12,
-  borderBottom: "1px solid #ccc",
+  borderBottom: "1px solid var(--keisen)",
   paddingBottom: 6,
-  color: "#1565c0",
+  color: "var(--ai)",
 };
 
 const labelEdit: React.CSSProperties = {
   display: "block",
   margin: "8px 0 4px",
   fontWeight: 600,
-  color: "#455a64",
+  color: "var(--sumi-soft)",
 };
 
 /* =========================
@@ -886,7 +886,7 @@ const navBarStyle: CSSProperties = {
   left: 0,
   width: "100%",
   height: 56,
-  backgroundColor: "#1976d2",
+  backgroundColor: "var(--ai)",
   display: "flex",
   alignItems: "center",
   padding: "0 1rem",
@@ -904,12 +904,12 @@ const hamburgerStyle: CSSProperties = {
 
 const barStyle: CSSProperties = {
   height: 4,
-  backgroundColor: "white",
+  backgroundColor: "var(--paper)",
   borderRadius: 2,
 };
 
 const navTitleStyle: CSSProperties = {
-  color: "white",
+  color: "var(--kinari)",
   marginLeft: 16,
   fontSize: "1.25rem",
   userSelect: "none",
@@ -922,7 +922,7 @@ const menuWrapperStyle: CSSProperties = {
   width: "80vw",
   maxWidth: 280,
   height: "calc(100vh - 56px)",
-  backgroundColor: "#f0f0f0",
+  backgroundColor: "var(--kinari)",
   boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
   transition: "transform 0.3s ease",
   zIndex: 999,
@@ -940,8 +940,8 @@ const menuScrollStyle: CSSProperties = {
 const logoutButtonStyle: CSSProperties = {
   margin: "1rem",
   padding: "0.75rem 1rem",
-  backgroundColor: "#e53935",
-  color: "white",
+  backgroundColor: "var(--shu)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   border: "none",
@@ -963,8 +963,8 @@ const overlayStyle: CSSProperties = {
 const navLinkStyle: CSSProperties = {
   display: "block",
   padding: "0.75rem 1rem",
-  backgroundColor: "#1976d2",
-  color: "white",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   fontWeight: "bold",
   borderRadius: 6,
   textDecoration: "none",

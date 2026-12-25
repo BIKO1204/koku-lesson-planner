@@ -38,7 +38,7 @@ export default function StyleDetailPage() {
         padding: 24,
         maxWidth: 800,
         margin: "0 auto",
-        fontFamily: "sans-serif",
+        fontFamily: "var(--font-gothic)",
       }}
     >
       {/* ログアウトボタン（上に余白を入れる） */}
@@ -48,26 +48,26 @@ export default function StyleDetailPage() {
           style={{
             width: "100%",
             padding: "0.75rem 1rem",
-            backgroundColor: "#e53935",
-            color: "white",
+            backgroundColor: "var(--shu)",
+            color: "var(--kinari)",
             fontWeight: "bold",
             borderRadius: 6,
             border: "none",
             cursor: "pointer",
           }}
         >
-          🔓 ログアウト
+          ログアウト
         </button>
       </div>
 
       {/* 完全横並びナビ */}
       <nav style={navStyle}>
         {[
-          ["/", "🏠 ホーム"],
-          ["/plan", "📋 授業作成"],
-          ["/plan/history", "📖 計画履歴"],
-          ["/practice/history", "📷 実践履歴"],
-          ["/models", "📚 教育観一覧"],
+          ["/", "ホーム"],
+          ["/plan", "授業作成"],
+          ["/plan/history", "計画履歴"],
+          ["/practice/history", "実践履歴"],
+          ["/models", "教育観一覧"],
         ].map(([href, label]) => (
           <button key={href} onClick={() => router.push(href)} style={navButtonStyle}>
             {label}
@@ -75,7 +75,7 @@ export default function StyleDetailPage() {
         ))}
       </nav>
 
-      <h1 style={{ fontSize: "1.6rem", margin: "1.5rem 0 1rem" }}>{style.name}</h1>
+      <h1 className="font-mincho" style={{ fontSize: "1.6rem", margin: "1.5rem 0 1rem" }}>{style.name}</h1>
 
       <section style={detailBoxStyle}>
         <p>
@@ -104,7 +104,7 @@ export default function StyleDetailPage() {
         ▶︎ このスタイルで授業作成
       </button>
 
-      <h2 style={{ margin: "2rem 0 1rem", fontSize: "1.3rem" }}>このスタイルで作成した授業案</h2>
+      <h2 className="font-mincho" style={{ margin: "2rem 0 1rem", fontSize: "1.3rem" }}>このスタイルで作成した授業案</h2>
       {relatedPlans.length === 0 ? (
         <p>まだありません。</p>
       ) : (
@@ -115,7 +115,7 @@ export default function StyleDetailPage() {
                 <strong>{p.unit}</strong> ({p.grade}・{p.genre})
               </p>
               <button onClick={() => router.push("/plan/history")} style={secondaryButtonStyle}>
-                📖 履歴で確認
+                履歴で確認
               </button>
             </li>
           ))}
@@ -137,8 +137,8 @@ const navStyle: React.CSSProperties = {
 
 const navButtonStyle: React.CSSProperties = {
   flex: "0 0 auto",
-  backgroundColor: "#1976d2",
-  color: "#fff",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   padding: "8px 12px",
@@ -147,7 +147,7 @@ const navButtonStyle: React.CSSProperties = {
 };
 
 const detailBoxStyle: React.CSSProperties = {
-  backgroundColor: "#f9f9f9",
+  backgroundColor: "var(--kinari)",
   padding: 16,
   borderRadius: 8,
   whiteSpace: "pre-wrap",
@@ -156,8 +156,8 @@ const detailBoxStyle: React.CSSProperties = {
 const primaryButtonStyle: React.CSSProperties = {
   display: "block",
   width: "100%",
-  backgroundColor: "#4CAF50",
-  color: "#fff",
+  backgroundColor: "var(--wakatake-dark)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 8,
   padding: "12px 0",
@@ -168,16 +168,16 @@ const primaryButtonStyle: React.CSSProperties = {
 const cardStyle: React.CSSProperties = {
   marginBottom: 16,
   padding: 16,
-  border: "1px solid #ddd",
+  border: "1px solid var(--keisen)",
   borderRadius: 8,
-  backgroundColor: "#fff",
+  backgroundColor: "var(--kinari)",
   boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
 };
 
 const secondaryButtonStyle: React.CSSProperties = {
   marginTop: 8,
-  backgroundColor: "#2196F3",
-  color: "#fff",
+  backgroundColor: "var(--ai)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 6,
   padding: "6px 12px",

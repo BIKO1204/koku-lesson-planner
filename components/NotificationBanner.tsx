@@ -57,11 +57,11 @@ export default function NotificationBanner() {
   return (
     <div
       style={{
-        background: "#ffe082",
-        color: "#333",
+        background: "var(--shu-tint)",
+        color: "var(--sumi)",
         padding: "1rem",
         textAlign: "center",
-        borderBottom: "1px solid #ffb300",
+        borderBottom: "1px solid var(--shu)",
         fontWeight: "bold",
         position: "sticky",
         top: 0,
@@ -84,7 +84,7 @@ export default function NotificationBanner() {
           fontWeight: "bold",
           fontSize: "1.2rem",
           cursor: "pointer",
-          color: "#333",
+          color: "var(--sumi)",
           paddingLeft: "1rem",
         }}
       >

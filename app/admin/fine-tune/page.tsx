@@ -114,16 +114,16 @@ export default function AdminFineTunePage() {
 
   return (
     <main style={{ maxWidth: 900, margin: "0 auto", padding: 24 }}>
-      <h1 style={{ fontSize: 22, marginBottom: 12 }}>管理者：ファインチューニング</h1>
+      <h1 className="font-mincho" style={{ fontSize: 22, marginBottom: 12 }}>管理者：ファインチューニング</h1>
 
-      <section style={{ border: "2px solid #00838f", borderRadius: 8, padding: 12, background: "#e0f7fa" }}>
-        <strong style={{ color: "#006064" }}>🧠 ファインチューニング（管理者操作）</strong>
+      <section style={{ border: "2px solid var(--wakatake-dark)", borderRadius: 8, padding: 12, background: "var(--ai-tint)" }}>
+        <strong style={{ color: "var(--wakatake-dark)" }}>ファインチューニング（管理者操作）</strong>
 
         <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-          <button onClick={() => setTarget("plan")} style={btn(target === "plan")}>📋 授業案（plan）</button>
-          <button onClick={() => setTarget("practice")} style={btn(target === "practice")}>📷 実践（practice）</button>
+          <button onClick={() => setTarget("plan")} style={btn(target === "plan")}>授業案（plan）</button>
+          <button onClick={() => setTarget("practice")} style={btn(target === "practice")}>実践（practice）</button>
           <button onClick={() => loadList(target)} disabled={loading} style={btn(false)}>
-            {loading ? "⏳ 更新中..." : "🔄 一覧を更新"}
+            {loading ? "更新中..." : "一覧を更新"}
           </button>
         </div>
 
@@ -142,17 +142,17 @@ export default function AdminFineTunePage() {
           </button>
         </div>
 
-        <small style={{ color: "#006064", display: "block", marginTop: 8 }}>
+        <small style={{ color: "var(--wakatake-dark)", display: "block", marginTop: 8 }}>
           ※ Authorization(Bearer) 必須。opt-inのみDLは学習データ作成用。
         </small>
       </section>
 
       <section style={{ marginTop: 16 }}>
-        <h2 style={{ fontSize: 16, marginBottom: 8 }}>一覧（{target}）</h2>
+        <h2 className="font-mincho" style={{ fontSize: 16, marginBottom: 8 }}>一覧（{target}）</h2>
         {rows.length === 0 ? (
-          <p style={{ color: "#666" }}>データがありません（または権限/取得条件の問題）</p>
+          <p style={{ color: "var(--sumi-soft)" }}>データがありません（または権限/取得条件の問題）</p>
         ) : (
-          <div style={{ border: "1px solid #ddd", borderRadius: 8, overflow: "hidden" }}>
+          <div style={{ border: "1px solid var(--keisen)", borderRadius: 8, overflow: "hidden" }}>
             {rows.map((r) => (
               <div
                 key={`${r.collection}_${r.id}`}
@@ -161,7 +161,7 @@ export default function AdminFineTunePage() {
                   gridTemplateColumns: "120px 1fr 160px",
                   gap: 8,
                   padding: 10,
-                  borderTop: "1px solid #eee",
+                  borderTop: "1px solid var(--keisen)",
                   alignItems: "center",
                 }}
               >
@@ -177,15 +177,15 @@ export default function AdminFineTunePage() {
 
                 <div style={{ fontSize: 13 }}>
                   <div><strong>{r.unitName || "(no title)"}</strong></div>
-                  <div style={{ color: "#666" }}>{r.grade} / {r.genre}</div>
-                  <div style={{ color: "#999", fontSize: 12 }}>{r.collection} / {r.id}</div>
+                  <div style={{ color: "var(--sumi-soft)" }}>{r.grade} / {r.genre}</div>
+                  <div style={{ color: "var(--sumi-soft)", fontSize: 12 }}>{r.collection} / {r.id}</div>
                 </div>
 
                 <button
-                  style={{ padding: 8, borderRadius: 6, border: "1px solid #ccc", background: "#fff", cursor: "pointer" }}
+                  style={{ padding: 8, borderRadius: 6, border: "1px solid var(--keisen)", background: "var(--paper)", cursor: "pointer" }}
                   onClick={() => navigator.clipboard.writeText(`${r.collection}/${r.id}`)}
                 >
-                  📋 パスコピー
+                  パスコピー
                 </button>
               </div>
             ))}
@@ -200,8 +200,8 @@ function btn(active: boolean): React.CSSProperties {
   return {
     padding: "8px 12px",
     borderRadius: 8,
-    border: "1px solid #4dd0e1",
-    background: active ? "#b2ebf2" : "#fff",
+    border: "1px solid var(--ai)",
+    background: active ? "var(--ai-tint)" : "var(--paper)",
     cursor: "pointer",
   };
 }
@@ -209,7 +209,7 @@ function btn(active: boolean): React.CSSProperties {
 const dlBtn: React.CSSProperties = {
   padding: "10px 12px",
   borderRadius: 8,
-  border: "1px solid #4dd0e1",
-  background: "#ffffff",
+  border: "1px solid var(--ai)",
+  background: "var(--paper)",
   cursor: "pointer",
 };

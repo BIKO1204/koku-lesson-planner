@@ -16,10 +16,10 @@ export default function LocalSaveButton({ data, className = "" }: LocalSaveButto
       const existing = JSON.parse(localStorage.getItem("lessonPlans") || "[]");
       const entry = { timestamp: new Date().toISOString(), ...data };
       localStorage.setItem("lessonPlans", JSON.stringify([entry, ...existing]));
-      alert("✅ ローカルに保存しました");
+      alert("ローカルに保存しました");
     } catch (e: any) {
       console.error(e);
-      alert("❌ ローカル保存に失敗: " + e.message);
+      alert("ローカル保存に失敗: " + e.message);
     } finally {
       setLoading(false);
     }

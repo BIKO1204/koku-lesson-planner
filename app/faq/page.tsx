@@ -4,9 +4,9 @@ export default function FAQPage() {
   const UPDATED = "2025年9月4日";
   return (
     <main style={{ maxWidth: 800, margin: "auto", padding: "2rem" }}>
-      <h1>
+      <h1 className="font-mincho">
         よくある質問（研究利用）{" "}
-        <small style={{ fontSize: 14, color: "#666" }}>
+        <small style={{ fontSize: 14, color: "var(--sumi-soft)" }}>
           v{VERSION}（最終更新：{UPDATED}）
         </small>
       </h1>
@@ -15,13 +15,13 @@ export default function FAQPage() {
       <section
         style={{
           margin: "1.5rem 0",
-          background: "#fff7e6",
-          border: "1px solid #ffd28a",
+          background: "var(--shu-tint)",
+          border: "1px solid var(--shu-tint)",
           borderRadius: 8,
           padding: "1rem",
         }}
       >
-        <h2 style={{ marginTop: 0 }}>最初に読んでほしいこと</h2>
+        <h2 className="font-mincho" style={{ marginTop: 0 }}>最初に読んでほしいこと</h2>
         <ul>
           <li><strong>共有の範囲は研究参加者（ログインユーザー）間のみ。</strong>一般公開はされません。</li>
           <li>共有は<strong>任意</strong>です。公開したくない場合は「共有から外す」で当ページから非表示にできます。</li>
@@ -38,73 +38,73 @@ export default function FAQPage() {
 
       {/* Q1 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q1:</strong> 誰が閲覧できますか？</h2>
+        <h2 className="font-mincho"><strong>Q1:</strong> 誰が閲覧できますか？</h2>
         <p>研究参加者としてログインしているユーザーのみが閲覧できます。一般公開は行いません。</p>
       </section>
 
       {/* Q2 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q2:</strong> 投稿の共有は必須ですか？</h2>
+        <h2 className="font-mincho"><strong>Q2:</strong> 投稿の共有は必須ですか？</h2>
         <p>共有は任意です。投稿後に「共有から外す」で共有ページから非表示にできます。</p>
       </section>
 
       {/* Q3 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q3:</strong> 研究ではどのように使われますか？</h2>
+        <h2 className="font-mincho"><strong>Q3:</strong> 研究ではどのように使われますか？</h2>
         <p>保存データは運営者の管理環境内で匿名化・統計化され、研究の分析・評価・学術的成果作成や品質改善に利用されます。成果公表は個人・学校・投稿が特定されない統計・傾向・匿名事例の範囲です。</p>
       </section>
 
       {/* Q4 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q4:</strong> 児童の個人情報や学校の内部情報は？</h2>
+        <h2 className="font-mincho"><strong>Q4:</strong> 児童の個人情報や学校の内部情報は？</h2>
         <p><strong>投稿しないでください。</strong>やむを得ず写り込む場合は、マスキング・ぼかし・切り抜きで必ず匿名化してください。PDF/画像の本文・目次・ヘッダー/フッター・<strong>ファイル名とプロパティ</strong>も忘れずに匿名化してください。</p>
       </section>
 
       {/* Q5 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q5:</strong> 自分の名前はどう表示されますか？</h2>
+        <h2 className="font-mincho"><strong>Q5:</strong> 自分の名前はどう表示されますか？</h2>
         <p><strong>画面上はすべてニックネーム表示に統一</strong>しています。実名は表示しません。例：「〇〇先生」「国語A」など。</p>
       </section>
 
       {/* Q6 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q6:</strong> 研究参加をやめたい/同意を撤回したい。</h2>
+        <h2 className="font-mincho"><strong>Q6:</strong> 研究参加をやめたい/同意を撤回したい。</h2>
         <p>アプリ内の「お問い合わせフォーム」から申請してください。今後の研究利用は停止されますが、既公表の成果・既に構築済みモデルから個別影響を完全に除去することは技術的に困難な場合があります。</p>
       </section>
 
       {/* Q7 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q7:</strong> 外部企業へデータは提供されますか？</h2>
+        <h2 className="font-mincho"><strong>Q7:</strong> 外部企業へデータは提供されますか？</h2>
         <p>研究・品質改善の処理は運営者の管理環境内で実施します。<strong>外部の会社に原データを渡して学習させることはしません。</strong>クラウド等の委託は守秘義務と安全管理契約の下で行います。</p>
       </section>
 
       {/* Q8 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q8:</strong> バックアップと復旧は？</h2>
+        <h2 className="font-mincho"><strong>Q8:</strong> バックアップと復旧は？</h2>
         <p>暗号化バックアップを<strong>最大30日</strong>保持します。復旧はベストエフォートで、完全復旧は保証されません。重要な資料はPDF出力や画像保存などで自己バックアップを推奨します。</p>
       </section>
 
       {/* Q9 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q9:</strong> 誰かの投稿を研究成果にそのまま載せますか？</h2>
+        <h2 className="font-mincho"><strong>Q9:</strong> 誰かの投稿を研究成果にそのまま載せますか？</h2>
         <p>特定の個人・学校・投稿が識別される形では公表しません。公表は匿名化された統計・傾向・個別特定不可能な事例に限ります。</p>
       </section>
 
       {/* Q10 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q10:</strong> ブラウザや端末の推奨は？</h2>
+        <h2 className="font-mincho"><strong>Q10:</strong> ブラウザや端末の推奨は？</h2>
         <p>最新の Chrome / Edge / Safari / Firefox を推奨します。動作が不安定な場合はハードリロードや別ブラウザをお試しください。</p>
       </section>
 
       {/* Q11 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q11:</strong> 問い合わせはどこから？</h2>
+        <h2 className="font-mincho"><strong>Q11:</strong> 問い合わせはどこから？</h2>
         <p>アプリ内の「お問い合わせフォーム」からご連絡ください。発生時刻・操作手順・スクリーンショット・ブラウザ/端末情報をご提供いただけると助かります。</p>
       </section>
 
       {/* Q12（追加） */}
       <section style={{ margin: "2rem 0" }}>
-        <h2><strong>Q12:</strong> コメント投稿の必須項目は？</h2>
+        <h2 className="font-mincho"><strong>Q12:</strong> コメント投稿の必須項目は？</h2>
         <p><strong>ニックネーム（コメント者名）とコメント本文の両方が必須</strong>です。実名や「匿名」表記は使用しません。</p>
       </section>
     </main>

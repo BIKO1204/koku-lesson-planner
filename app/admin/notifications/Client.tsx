@@ -174,15 +174,15 @@ export default function NotificationAdmin() {
   if (loading) return <p style={{ textAlign: "center", marginTop: 40 }}>読み込み中…</p>;
 
   return (
-    <div style={{ maxWidth: 980, margin: "24px auto", padding: "0 16px", fontFamily: "system-ui, sans-serif" }}>
-      <h1 style={{ fontSize: 22, marginBottom: 16 }}>🔔 通知管理</h1>
+    <div style={{ maxWidth: 980, margin: "24px auto", padding: "0 16px", fontFamily: "var(--font-gothic)" }}>
+      <h1 className="font-mincho" style={{ fontSize: 22, marginBottom: 16 }}>通知管理</h1>
 
       {errorMsg && <div style={alertStyle("error")}>{errorMsg}</div>}
       {okMsg && <div style={alertStyle("ok")}>{okMsg}</div>}
 
       {/* 新規追加カード */}
       <section style={cardStyle}>
-        <h2 style={cardTitle}>新規通知</h2>
+        <h2 className="font-mincho" style={cardTitle}>新規通知</h2>
 
         <div style={formRow}>
           <label style={labelStyle}>
@@ -238,7 +238,7 @@ export default function NotificationAdmin() {
 
         {(newTitle || newMessage) && (
           <div style={{ marginTop: 16 }}>
-            <div style={{ fontSize: 12, color: "#666", marginBottom: 6 }}>プレビュー</div>
+            <div style={{ fontSize: 12, color: "var(--sumi-soft)", marginBottom: 6 }}>プレビュー</div>
             <div style={previewBox}>
               <div style={{ fontWeight: 700 }}>{newTitle || "（タイトル）"}</div>
               <div style={{ whiteSpace: "pre-wrap", marginTop: 6 }}>{newMessage || "（本文）"}</div>
@@ -252,7 +252,7 @@ export default function NotificationAdmin() {
 
       {/* 一覧カード */}
       <section style={{ ...cardStyle, marginTop: 16 }}>
-        <h2 style={cardTitle}>通知一覧</h2>
+        <h2 className="font-mincho" style={cardTitle}>通知一覧</h2>
 
         <div style={{ overflowX: "auto" }}>
           <table style={tableStyle}>
@@ -268,7 +268,7 @@ export default function NotificationAdmin() {
             <tbody>
               {notifications.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ padding: 16, color: "#666" }}>通知がありません</td>
+                  <td colSpan={5} style={{ padding: 16, color: "var(--sumi-soft)" }}>通知がありません</td>
                 </tr>
               )}
               {notifications.map((n) => {
@@ -358,7 +358,7 @@ export default function NotificationAdmin() {
 /* ---------------- styles ---------------- */
 
 const cardStyle: React.CSSProperties = {
-  background: "#fff",
+  background: "var(--paper)",
   borderRadius: 10,
   padding: 16,
   boxShadow: "0 4px 14px rgba(0,0,0,0.08)",
@@ -380,8 +380,8 @@ const labelStyle: React.CSSProperties = {
 };
 
 const reqMark: React.CSSProperties = {
-  background: "#E53935",
-  color: "#fff",
+  background: "var(--shu)",
+  color: "var(--kinari)",
   fontSize: 12,
   borderRadius: 4,
   padding: "1px 6px",
@@ -392,7 +392,7 @@ const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   borderRadius: 8,
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   outline: "none",
 };
 
@@ -400,15 +400,15 @@ const textareaStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
   borderRadius: 8,
-  border: "1px solid #ccc",
+  border: "1px solid var(--keisen)",
   outline: "none",
   resize: "vertical",
 };
 
 const previewBox: React.CSSProperties = {
   padding: 12,
-  border: "1px dashed #90CAF9",
-  background: "#E3F2FD",
+  border: "1px dashed var(--keisen)",
+  background: "var(--ai-tint)",
   borderRadius: 8,
   position: "relative",
 };
@@ -419,9 +419,9 @@ const badgeStyle = (mode: "on" | "off"): React.CSSProperties => ({
   padding: "2px 8px",
   borderRadius: 999,
   marginTop: 8,
-  background: mode === "on" ? "#E8F5E9" : "#ECEFF1",
-  color: mode === "on" ? "#2E7D32" : "#455A64",
-  border: `1px solid ${mode === "on" ? "#A5D6A7" : "#CFD8DC"}`,
+  background: mode === "on" ? "var(--wakatake-tint)" : "var(--kinari)",
+  color: mode === "on" ? "var(--wakatake-dark)" : "var(--sumi-soft)",
+  border: `1px solid ${mode === "on" ? "var(--wakatake-tint)" : "var(--keisen)"}`,
 });
 
 const tableStyle: React.CSSProperties = {
@@ -430,8 +430,8 @@ const tableStyle: React.CSSProperties = {
 };
 
 const primaryBtn: React.CSSProperties = {
-  background: "#1976D2",
-  color: "#fff",
+  background: "var(--ai)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 8,
   padding: "8px 12px",
@@ -439,8 +439,8 @@ const primaryBtn: React.CSSProperties = {
 };
 
 const secondaryBtn: React.CSSProperties = {
-  background: "#ECEFF1",
-  color: "#37474F",
+  background: "var(--kinari)",
+  color: "var(--ai)",
   border: "none",
   borderRadius: 8,
   padding: "8px 12px",
@@ -449,16 +449,16 @@ const secondaryBtn: React.CSSProperties = {
 
 const ghostBtn: React.CSSProperties = {
   background: "transparent",
-  color: "#1976D2",
-  border: "1px solid #90CAF9",
+  color: "var(--ai)",
+  border: "1px solid var(--keisen)",
   borderRadius: 8,
   padding: "8px 12px",
   cursor: "pointer",
 };
 
 const dangerBtn: React.CSSProperties = {
-  background: "#E53935",
-  color: "#fff",
+  background: "var(--shu)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 8,
   padding: "8px 12px",
@@ -469,9 +469,9 @@ const alertStyle = (kind: "ok" | "error"): React.CSSProperties => ({
   padding: "10px 12px",
   borderRadius: 8,
   marginBottom: 12,
-  background: kind === "ok" ? "#E8F5E9" : "#FFEBEE",
-  border: `1px solid ${kind === "ok" ? "#A5D6A7" : "#FFCDD2"}`,
-  color: kind === "ok" ? "#2E7D32" : "#C62828",
+  background: kind === "ok" ? "var(--wakatake-tint)" : "var(--shu-tint)",
+  border: `1px solid ${kind === "ok" ? "var(--wakatake-tint)" : "var(--shu-tint)"}`,
+  color: kind === "ok" ? "var(--wakatake-dark)" : "var(--shu)",
 });
 
 const counterStyle: React.CSSProperties = {
@@ -479,5 +479,5 @@ const counterStyle: React.CSSProperties = {
   right: 6,
   bottom: 6,
   fontSize: 12,
-  color: "#607D8B",
+  color: "var(--sumi-soft)",
 };

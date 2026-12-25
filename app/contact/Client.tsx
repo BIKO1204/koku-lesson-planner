@@ -96,11 +96,11 @@ export default function ContactClient() {
 
   return (
     <main style={container}>
-      <h1 style={title}>✉️ お問い合わせ</h1>
+      <h1 className="font-mincho" style={title}>お問い合わせ</h1>
 
       <p style={lead}>
         ご質問・不具合・機能要望など、お気軽にお知らせください。<br />
-        <small style={{ color: "#607D8B" }}>
+        <small style={{ color: "var(--sumi-soft)" }}>
           * は必須項目です。できるだけ具体的にご記入ください。
         </small>
       </p>
@@ -221,7 +221,7 @@ export default function ContactClient() {
           </button>
         </div>
 
-        <p style={{ fontSize: 12, color: "#607D8B", marginTop: 16 }}>
+        <p style={{ fontSize: 12, color: "var(--sumi-soft)", marginTop: 16 }}>
           いただいた内容はサービス改善のために利用します。個人情報の取り扱いについては校内/学校の方針に従います。
         </p>
       </form>
@@ -234,44 +234,44 @@ const container: React.CSSProperties = {
   maxWidth: 720,
   margin: "32px auto",
   padding: "0 16px",
-  fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, Noto Sans JP, sans-serif",
+  fontFamily: "var(--font-gothic)",
 };
 const title: React.CSSProperties = { fontSize: 24, fontWeight: 700, marginBottom: 12 };
 const lead: React.CSSProperties = { marginBottom: 16, lineHeight: 1.6 };
 
 const row: React.CSSProperties = { marginBottom: 14 };
 const label: React.CSSProperties = { display: "block", fontWeight: 700, marginBottom: 6 };
-const req: React.CSSProperties = { background: "#E53935", color: "#fff", fontSize: 12, padding: "1px 6px", borderRadius: 4, marginLeft: 6 };
+const req: React.CSSProperties = { background: "var(--shu)", color: "var(--kinari)", fontSize: 12, padding: "1px 6px", borderRadius: 4, marginLeft: 6 };
 
 const input = (err?: string): React.CSSProperties => ({
   width: "100%",
   padding: "12px 14px",
   borderRadius: 10,
-  border: `1px solid ${err ? "#EF9A9A" : "#CFD8DC"}`,
+  border: `1px solid ${err ? "var(--shu-tint)" : "var(--keisen)"}`,
   outline: "none",
   boxShadow: err ? "0 0 0 3px rgba(244, 67, 54, 0.12)" : "none",
-  background: "#fff",
+  background: "var(--paper)",
 });
 const textarea = (err?: string): React.CSSProperties => ({ ...input(err), resize: "vertical" });
 const select: React.CSSProperties = { ...input(), appearance: "auto" };
 
-const counter: React.CSSProperties = { fontSize: 12, color: "#607D8B", marginTop: 6, textAlign: "right" };
+const counter: React.CSSProperties = { fontSize: 12, color: "var(--sumi-soft)", marginTop: 6, textAlign: "right" };
 const help = (kind: "ok" | "ng" = "ok"): React.CSSProperties => ({
   fontSize: 12,
-  color: kind === "ok" ? "#607D8B" : "#C62828",
+  color: kind === "ok" ? "var(--sumi-soft)" : "var(--shu)",
   marginTop: 6,
 });
 const alert = (kind: "ok" | "ng"): React.CSSProperties => ({
-  background: kind === "ok" ? "#E8F5E9" : "#FFEBEE",
-  border: `1px solid ${kind === "ok" ? "#A5D6A7" : "#FFCDD2"}`,
-  color: kind === "ok" ? "#2E7D32" : "#C62828",
+  background: kind === "ok" ? "var(--wakatake-tint)" : "var(--shu-tint)",
+  border: `1px solid ${kind === "ok" ? "var(--wakatake-tint)" : "var(--shu-tint)"}`,
+  color: kind === "ok" ? "var(--wakatake-dark)" : "var(--shu)",
   padding: "10px 12px",
   borderRadius: 10,
   marginBottom: 12,
 });
 const buttonPrimary: React.CSSProperties = {
-  background: "#1976D2",
-  color: "#fff",
+  background: "var(--ai)",
+  color: "var(--kinari)",
   border: "none",
   borderRadius: 10,
   padding: "10px 16px",
@@ -280,8 +280,8 @@ const buttonPrimary: React.CSSProperties = {
 };
 const buttonGhost: React.CSSProperties = {
   background: "transparent",
-  color: "#1976D2",
-  border: "1px solid #90CAF9",
+  color: "var(--ai)",
+  border: "1px solid var(--keisen)",
   borderRadius: 10,
   padding: "10px 16px",
   cursor: "pointer",

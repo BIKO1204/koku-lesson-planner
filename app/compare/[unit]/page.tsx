@@ -19,12 +19,12 @@ export default function ComparePage() {
   }, [unit]);
 
   return (
-    <main style={{ padding: "2rem", maxWidth: "90vw", margin: "0 auto", fontFamily: "sans-serif" }}>
+    <main style={{ padding: "2rem", maxWidth: "90vw", margin: "0 auto", fontFamily: "var(--font-gothic)" }}>
       <nav style={{ marginBottom: "2rem" }}>
         <Link href="/plan/history">← 授業履歴へ戻る</Link>
       </nav>
 
-      <h2 style={{ fontSize: "1.6rem", marginBottom: "1.5rem" }}>「{unit}」のスタイル別比較</h2>
+      <h2 className="font-mincho" style={{ fontSize: "1.6rem", marginBottom: "1.5rem" }}>「{unit}」のスタイル別比較</h2>
 
       {plans.length === 0 ? (
         <p>この単元に関する授業案が見つかりません。</p>
@@ -32,10 +32,10 @@ export default function ComparePage() {
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           {plans.map((plan) => (
             <div key={plan.id} style={{
-              border: "1px solid #ccc",
+              border: "1px solid var(--keisen)",
               borderRadius: "10px",
               padding: "1rem",
-              backgroundColor: "#f9f9f9",
+              backgroundColor: "var(--kinari)",
               boxShadow: "1px 1px 5px rgba(0,0,0,0.05)"
             }}>
               <h3 style={{ fontSize: "1.3rem", marginBottom: "0.5rem" }}>

@@ -406,11 +406,11 @@ export default function KokuLessonChatBot() {
       style={{
         maxWidth: 600,
         margin: "2rem auto",
-        fontFamily: "sans-serif",
+        fontFamily: "var(--font-gothic)",
         display: "flex",
         flexDirection: "column",
         height: "90vh",
-        border: "1px solid #ddd",
+        border: "1px solid var(--keisen)",
         borderRadius: 8,
         padding: 16,
       }}
@@ -423,19 +423,19 @@ export default function KokuLessonChatBot() {
           alignItems: "center",
         }}
       >
-        <h1>国語授業プランナー チャットボット</h1>
+        <h1 className="font-mincho">国語授業プランナー チャットボット</h1>
         <button
           onClick={() => signOut()}
           style={{
             background: "transparent",
             border: "none",
-            color: "#1976d2",
+            color: "var(--ai)",
             fontWeight: "bold",
             cursor: "pointer",
           }}
           aria-label="ログアウト"
         >
-          🔓 ログアウト
+          ログアウト
         </button>
       </header>
 
@@ -445,7 +445,7 @@ export default function KokuLessonChatBot() {
         style={{
           flexGrow: 1,
           overflowY: "auto",
-          backgroundColor: "#f9f9f9",
+          backgroundColor: "var(--kinari)",
           padding: 12,
           borderRadius: 8,
           display: "flex",
@@ -466,8 +466,8 @@ export default function KokuLessonChatBot() {
                 maxWidth: "75%",
                 padding: "10px 16px",
                 borderRadius: 20,
-                backgroundColor: isUser ? "#0d47a1" : "#e0e0e0",
-                color: isUser ? "white" : "black",
+                backgroundColor: isUser ? "var(--ai)" : "var(--keisen)",
+                color: isUser ? "var(--kinari)" : "var(--sumi)",
                 boxShadow: "0 2px 5px rgba(0,0,0,0.15)",
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-word",
@@ -489,12 +489,12 @@ export default function KokuLessonChatBot() {
                   marginRight: 8,
                   userSelect: "none",
                   fontSize: 20,
-                  backgroundColor: isUser ? "#1565c0" : "#616161",
-                  color: "white",
+                  backgroundColor: isUser ? "var(--ai)" : "var(--wakatake-dark)",
+                  color: "var(--kinari)",
                 }}
                 aria-hidden="true"
               >
-                {isUser ? "👤" : "👩‍🏫"}
+                {isUser ? "あ" : "先"}
               </span>
               <span>{msg.content}</span>
             </div>
@@ -505,7 +505,7 @@ export default function KokuLessonChatBot() {
             style={{
               alignSelf: "flex-start",
               fontStyle: "italic",
-              color: "#666",
+              color: "var(--sumi-soft)",
               padding: "8px 16px",
             }}
           >
@@ -545,19 +545,19 @@ export default function KokuLessonChatBot() {
                 minWidth: 100,
                 padding: "12px",
                 borderRadius: 8,
-                border: "1px solid #1976d2",
-                backgroundColor: "#2196f3",
-                color: "white",
+                border: "1px solid var(--ai)",
+                backgroundColor: "var(--ai)",
+                color: "var(--kinari)",
                 fontWeight: "bold",
                 cursor: loading ? "not-allowed" : "pointer",
                 userSelect: "none",
                 transition: "background-color 0.3s ease",
               }}
               onMouseEnter={(e) =>
-                !loading && (e.currentTarget.style.backgroundColor = "#1976d2")
+                !loading && (e.currentTarget.style.backgroundColor = "var(--ai)")
               }
               onMouseLeave={(e) =>
-                !loading && (e.currentTarget.style.backgroundColor = "#2196f3")
+                !loading && (e.currentTarget.style.backgroundColor = "var(--ai)")
               }
               aria-label={opt.label}
             >
@@ -605,7 +605,7 @@ export default function KokuLessonChatBot() {
               padding: 10,
               fontSize: 16,
               borderRadius: 8,
-              border: "1px solid #ccc",
+              border: "1px solid var(--keisen)",
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -622,8 +622,8 @@ export default function KokuLessonChatBot() {
               padding: "10px 20px",
               borderRadius: 8,
               border: "none",
-              backgroundColor: "#4caf50",
-              color: "white",
+              backgroundColor: "var(--wakatake-dark)",
+              color: "var(--kinari)",
               fontWeight: "bold",
               cursor: loading ? "not-allowed" : "pointer",
             }}
@@ -655,7 +655,7 @@ export default function KokuLessonChatBot() {
               padding: 10,
               fontSize: 16,
               borderRadius: 8,
-              border: "1px solid #ccc",
+              border: "1px solid var(--keisen)",
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -683,8 +683,8 @@ export default function KokuLessonChatBot() {
               padding: "10px 20px",
               borderRadius: 8,
               border: "none",
-              backgroundColor: "#2196f3",
-              color: "white",
+              backgroundColor: "var(--ai)",
+              color: "var(--kinari)",
               fontWeight: "bold",
               cursor: loading ? "not-allowed" : "pointer",
             }}
@@ -696,7 +696,7 @@ export default function KokuLessonChatBot() {
               const [arr] = getEvalArray(step);
               if (arr.length === 0) {
                 return (
-                  <li style={{ fontStyle: "italic", color: "#666" }}>
+                  <li style={{ fontStyle: "italic", color: "var(--sumi-soft)" }}>
                     まだ評価が追加されていません。
                   </li>
                 );
@@ -756,8 +756,8 @@ export default function KokuLessonChatBot() {
               padding: "10px 20px",
               borderRadius: 8,
               border: "none",
-              backgroundColor: "#4caf50",
-              color: "white",
+              backgroundColor: "var(--wakatake-dark)",
+              color: "var(--kinari)",
               fontWeight: "bold",
               cursor: loading ? "not-allowed" : "pointer",
             }}
@@ -777,8 +777,8 @@ export default function KokuLessonChatBot() {
               padding: "12px 24px",
               borderRadius: 8,
               border: "none",
-              backgroundColor: "#757575",
-              color: "white",
+              backgroundColor: "var(--sumi-soft)",
+              color: "var(--kinari)",
               fontWeight: "bold",
               cursor: "pointer",
               minWidth: 120,
@@ -793,8 +793,8 @@ export default function KokuLessonChatBot() {
               padding: "12px 24px",
               borderRadius: 8,
               border: "none",
-              backgroundColor: "#2196f3",
-              color: "white",
+              backgroundColor: "var(--ai)",
+              color: "var(--kinari)",
               fontWeight: "bold",
               cursor: "pointer",
               minWidth: 180,
@@ -808,14 +808,14 @@ export default function KokuLessonChatBot() {
       {/* プレビュー画面 */}
       {step === "preview" && (
         <div style={{ marginTop: 16, overflowY: "auto" }}>
-          <h2 style={{ marginBottom: 16 }}>授業案プレビュー</h2>
+          <h2 className="font-mincho" style={{ marginBottom: 16 }}>授業案プレビュー</h2>
           <div
             id="pdf-content"
             style={{
               padding: 12,
-              border: "1px solid #ddd",
+              border: "1px solid var(--keisen)",
               borderRadius: 8,
-              backgroundColor: "white",
+              backgroundColor: "var(--paper)",
               userSelect: "text",
               lineHeight: 1.5,
               whiteSpace: "pre-wrap",
@@ -876,7 +876,7 @@ export default function KokuLessonChatBot() {
               <strong>AI生成授業案の詳細：</strong>
               <pre
                 style={{
-                  backgroundColor: "#f0f0f0",
+                  backgroundColor: "var(--kinari)",
                   padding: 8,
                   borderRadius: 6,
                   whiteSpace: "pre-wrap",
@@ -898,8 +898,8 @@ export default function KokuLessonChatBot() {
                 padding: "12px 24px",
                 borderRadius: 8,
                 border: "none",
-                backgroundColor: "#757575",
-                color: "white",
+                backgroundColor: "var(--sumi-soft)",
+                color: "var(--kinari)",
                 fontWeight: "bold",
                 cursor: "pointer",
               }}
@@ -918,8 +918,8 @@ export default function KokuLessonChatBot() {
                 padding: "12px 24px",
                 borderRadius: 8,
                 border: "none",
-                backgroundColor: "#4caf50",
-                color: "white",
+                backgroundColor: "var(--wakatake-dark)",
+                color: "var(--kinari)",
                 fontWeight: "bold",
                 cursor: "pointer",
               }}

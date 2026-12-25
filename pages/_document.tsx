@@ -5,7 +5,7 @@ export default function Document() {
     <Html>
       <Head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#ffffff" />
+        <meta name="theme-color" content="#FAF6EE" />
         <link rel="icon" href="/icon-192x192.png" />
       </Head>
       <body>

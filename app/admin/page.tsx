@@ -92,7 +92,7 @@ export default function AdminPage() {
 
   return (
     <div>
-      <h1>管理者ページ - ユーザー一覧</h1>
+      <h1 className="font-mincho">管理者ページ - ユーザー一覧</h1>
       {errorMsg && <p style={{ color: "red" }}>{errorMsg}</p>}
       <table border={1} cellPadding={5} style={{ borderCollapse: "collapse" }}>
         <thead>
