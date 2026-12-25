@@ -1164,12 +1164,7 @@ export default function PracticeSharePage() {
             top: isMobile ? undefined : 72,
           }}
         >
-          <h2 className="font-mincho" style={{ fontSize: "1.3rem", marginBottom: 8 }}>いいねランキング</h2>
-          <ol style={{ margin: "0 0 20px", paddingLeft: 22, lineHeight: 1.9 }}>
-            {[...records].filter((r) => r.isShared !== false).sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 5).map((r) => (
-              <li key={r.lessonId}>{r.lessonTitle}（{r.authorName || "匿名"}）いいね {r.likes || 0}</li>
-            ))}
-          </ol>
+          <p style={{ margin: "0 0 16px" }}><a href="/ranking" style={{ fontWeight: "bold", fontSize: 17 }}>ランキングを見る</a>（授業案・いいね順／先生・いいね合計／投稿数）</p>
           <label style={{ display: "block", marginBottom: 16 }}>
             並び替え：
             <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value as "new" | "likes")}

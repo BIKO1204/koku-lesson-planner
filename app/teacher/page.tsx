@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { ANIMAL_ICONS } from "@/lib/animalIcons";
 
 const ICON_LABELS: Record<string, string> = {
   sakura: "桜", leaf: "若葉", star: "星", circle: "丸",
@@ -17,7 +18,7 @@ function TeacherInner() {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   const [nickname, setNickname] = useState("");
-  const [icon, setIcon] = useState("sakura");
+  const [icon, setIcon] = useState("cat");
   const [intro, setIntro] = useState("");
   const [grades, setGrades] = useState("");
   const [favorites, setFavorites] = useState<any[]>([]);
@@ -29,7 +30,7 @@ function TeacherInner() {
     if (!res.ok) { setError(json.error || "読み込めませんでした"); return; }
     setData(json);
     setNickname(json.profile?.nickname || "");
-    setIcon(json.profile?.icon || "sakura");
+    setIcon(json.profile?.icon || "cat");
     setIntro(json.profile?.intro || "");
     setGrades(json.profile?.grades || "");
     if (json.isMe) {
@@ -43,17 +44,17 @@ function TeacherInner() {
   if (!data) return <main style={{ padding: 24 }}>読み込み中…</main>;
 
   const displayName = data.profile?.nickname || data.posts?.[0]?.authorName || "匿名の先生";
-  const currentIcon = data.profile?.icon || "sakura";
+  const currentIcon = data.profile?.icon || "cat";
 
   return (
     <main style={{ maxWidth: 800, margin: "0 auto", padding: "88px 16px 40px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
         <div aria-hidden style={{
           width: 72, height: 72, borderRadius: "50%", flexShrink: 0,
-          background: ICON_COLORS[currentIcon] || "#274156", color: "#FAF6EE",
+          background: ANIMAL_ICONS[currentIcon]?.color || ICON_COLORS[currentIcon] || "#274156", color: "#FAF6EE",
           display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 20, fontWeight: "bold",
-        }}>{ICON_LABELS[currentIcon] || "桜"}</div>
+          fontSize: ANIMAL_ICONS[currentIcon] ? 38 : 20, fontWeight: "bold",
+        }}>{ANIMAL_ICONS[currentIcon]?.emoji || ICON_LABELS[currentIcon] || "🐱"}</div>
         <div>
           <h1 className="font-mincho" style={{ margin: 0, fontSize: 26 }}>{displayName}</h1>
           <p style={{ margin: "6px 0 0", color: "var(--sumi-soft)" }}>
@@ -99,15 +100,15 @@ function TeacherInner() {
               style={{ width: "100%", padding: "8px 10px", marginTop: 4 }} />
           </label>
           <div style={{ marginBottom: 12 }}>
-            アイコン<br />
+            アイコン（動物から選べます）<br />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
-              {Object.keys(ICON_LABELS).map((k) => (
+              {Object.keys(ANIMAL_ICONS).map((k) => (
                 <button key={k} type="button" onClick={() => setIcon(k)} aria-pressed={icon === k}
                   style={{
                     width: 52, height: 52, borderRadius: "50%", cursor: "pointer",
-                    background: ICON_COLORS[k], color: "#FAF6EE", fontWeight: "bold",
+                    background: ANIMAL_ICONS[k].color, color: "#FAF6EE", fontWeight: "bold", fontSize: 26,
                     border: icon === k ? "3px solid var(--sumi)" : "3px solid transparent",
-                  }}>{ICON_LABELS[k]}</button>
+                  }} aria-label={ANIMAL_ICONS[k].label} title={ANIMAL_ICONS[k].label}>{ANIMAL_ICONS[k].emoji}</button>
               ))}
             </div>
           </div>
