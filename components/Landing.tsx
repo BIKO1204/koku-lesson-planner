@@ -49,12 +49,15 @@ export default function Landing() {
           className="font-mincho"
           style={{ fontSize: "clamp(26px, 6vw, 38px)", lineHeight: 1.5, margin: "0 0 16px", color: "var(--sumi)" }}
         >
-          先生同士で授業案を共有し、
+          先生同士で授業案を
           <br />
-          より良い授業を探究する場所。
+          共有し、より良い授業を探究する場所。
         </h1>
-        <p style={{ fontSize: 16, lineHeight: 1.85, color: "var(--sumi-soft)", margin: "0 auto 24px", maxWidth: 560 }}>
-          授業案と実践記録を先生同士で見合い、自分の授業を見直すためのアプリです。授業案は自分の手で書いても、たたき台づくりの補助を使っても作れます。
+        <p style={{ fontSize: 16, lineHeight: 1.85, color: "var(--sumi-soft)", margin: "0 auto 8px", maxWidth: 560 }}>
+          先生同士で授業実践記録を見合い、より面白く、言葉の力が身に付く国語授業を創造していく、話し合いの場です。
+        </p>
+        <p style={{ fontSize: 13.5, lineHeight: 1.8, color: "var(--sumi-soft)", margin: "0 auto 24px", maxWidth: 560 }}>
+          ※授業案づくりのたたき台は、AIに下ごしらえしてもらっても、自分で入力しても、どちらでもできます。
         </p>
         <button className="koku-cta" onClick={() => signIn("google", { callbackUrl: "/" })}>
           招待された方はログイン
