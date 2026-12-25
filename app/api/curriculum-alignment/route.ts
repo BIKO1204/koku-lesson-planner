@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   const model =
     (process.env.OPENAI_MODEL || "").trim() ||
     (process.env.OPENAI_BASE_MODEL || "").trim() ||
-    "gpt-4o-2024-08-06";
+    "gpt-6.2-sol";
 
   try {
     const items = await selectCurriculumAlignment(openai, model, {
