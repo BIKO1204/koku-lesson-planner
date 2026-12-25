@@ -672,6 +672,28 @@ export default function HistoryPage() {
                               単元の目標
                             </div>
                             <p>{plan.result["単元の目標"]}</p>
+                            {Array.isArray(plan.result["学習指導要領との対応"]) &&
+                              plan.result["学習指導要領との対応"].length > 0 && (
+                                <>
+                                  <div
+                                    style={{
+                                      fontWeight: "bold",
+                                      marginTop: 12,
+                                      marginBottom: 8,
+                                      fontSize: "1rem",
+                                    }}
+                                  >
+                                    学習指導要領との対応
+                                  </div>
+                                  <ul style={{ margin: 0, paddingLeft: "1.2em", lineHeight: 1.8 }}>
+                                    {plan.result["学習指導要領との対応"].map(
+                                      (v: string, i: number) => (
+                                        <li key={`curriculum-${plan.id}-${i}`}>{v}</li>
+                                      )
+                                    )}
+                                  </ul>
+                                </>
+                              )}
                           </div>
 
                           <div
@@ -689,7 +711,7 @@ export default function HistoryPage() {
                             </div>
 
                             <strong>知識・技能</strong>
-                            <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+                            <ul style={{ margin: "4px 0 10px", paddingLeft: "1.2em", lineHeight: 1.8 }}>
                               {(Array.isArray(plan.result["評価の観点"]?.["知識・技能"])
                                 ? plan.result["評価の観点"]["知識・技能"]
                                 : plan.result["評価の観点"]?.["知識・技能"]
@@ -701,7 +723,7 @@ export default function HistoryPage() {
                             </ul>
 
                             <strong>思考・判断・表現</strong>
-                            <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+                            <ul style={{ margin: "4px 0 10px", paddingLeft: "1.2em", lineHeight: 1.8 }}>
                               {(Array.isArray(plan.result["評価の観点"]?.["思考・判断・表現"])
                                 ? plan.result["評価の観点"]["思考・判断・表現"]
                                 : plan.result["評価の観点"]?.["思考・判断・表現"]
@@ -713,7 +735,7 @@ export default function HistoryPage() {
                             </ul>
 
                             <strong>主体的に学習に取り組む態度</strong>
-                            <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+                            <ul style={{ margin: "4px 0 10px", paddingLeft: "1.2em", lineHeight: 1.8 }}>
                               {(Array.isArray(
                                 plan.result["評価の観点"]?.["主体的に学習に取り組む態度"]
                               )

@@ -726,6 +726,19 @@ export default function PracticeSharePage() {
               plan.result["単元の目標"] || "－"
             )}</p>
         `;
+        const curriculum = ar(plan.result["学習指導要領との対応"]);
+        if (curriculum.length > 0) {
+          lessonPlanHtml += `
+            <div class="h2pdf-avoid" style="margin-top:8px;">
+              <strong>学習指導要領との対応：</strong>
+              <ul style="margin:0 0 4px; padding-left:16px;">
+                ${curriculum
+                  .map((v: string) => `<li style="margin-bottom:2px;">${escapeHtml(v)}</li>`)
+                  .join("")}
+              </ul>
+            </div>
+          `;
+        }
         if (plan.result["評価の観点"]) {
           const knowledge = ar(plan.result["評価の観点"]?.["知識・技能"]);
           const thinking = ar(plan.result["評価の観点"]?.["思考・判断・表現"]);
@@ -1293,6 +1306,16 @@ export default function PracticeSharePage() {
                       <p>
                         <strong>単元の目標：</strong> {plan.result["単元の目標"] || "－"}
                       </p>
+                      {asArray(plan.result["学習指導要領との対応"]).length > 0 && (
+                        <div style={{ marginTop: 8 }}>
+                          <strong>学習指導要領との対応：</strong>
+                          <ul style={{ margin: "4px 0", paddingLeft: "1.2em", lineHeight: 1.8 }}>
+                            {asArray(plan.result["学習指導要領との対応"]).map((v, i) => (
+                              <li key={`curriculum-${i}`}>{v}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
                       {plan.result["評価の観点"] && (
                         <div style={{ marginTop: 8 }}>
