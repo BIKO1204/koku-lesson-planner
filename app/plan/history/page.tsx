@@ -539,7 +539,18 @@ export default function HistoryPage() {
         </h2>
 
         {/* 注釈ボックス */}
-        <section style={infoNoteStyle} role="note">
+        <details style={infoNoteStyle}>
+          <summary
+            style={{
+              cursor: "pointer",
+              fontWeight: 700,
+              minHeight: 44,
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            このページの説明（タップで開閉）
+          </summary>
           <p style={{ margin: 0 }}>
             このページには<strong>保存された授業案</strong>が一覧表示されます。各カードの
             <strong>「✍️ 実践記録」</strong>ボタンを押すと、その授業案に基づいた
@@ -552,7 +563,7 @@ export default function HistoryPage() {
             </Link>
             ページで公開し、他の先生方と実践を共有できます。ぜひ活用してください。
           </p>
-        </section>
+        </details>
 
         <label style={{ display: "block", marginBottom: 16, textAlign: "right" }}>
           並び替え：
