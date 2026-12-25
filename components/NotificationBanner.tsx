@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
 
 type Notification = {
   id: string;
@@ -25,7 +25,7 @@ export default function NotificationBanner() {
 
     const fetchNotification = async () => {
       const q = query(
-        collection(db, "通知"),
+        collection(getDb(), "通知"),
         where("visible", "==", true),
         orderBy("createdAt", "desc")
       );

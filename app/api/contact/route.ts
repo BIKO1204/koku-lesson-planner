@@ -2,8 +2,9 @@ export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/authOptions";
+import { authOptions } from "@/lib/authOptions";
 import { getAdminDb } from "@/lib/firebaseAdmin";
+import { createHash } from "crypto";
 
 const MAX_SUBJECT = 100;
 const MAX_MESSAGE = 1000;
@@ -30,6 +31,30 @@ export async function POST(req: Request) {
     const session = await getServerSession(authOptions).catch(() => null);
 
     const db = getAdminDb();
+
+    // スパム対策: 同一メールから1時間に5件まで
+    try {
+      const hourKey = new Date().toISOString().slice(0, 13);
+      const rateRef = db
+        .collection("contactRate")
+        .doc(`${createHash("sha256").update(email.toLowerCase()).digest("hex")}_${hourKey}`);
+      const allowed = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(rateRef);
+        const count = snap.exists ? Number(snap.data()?.count ?? 0) : 0;
+        if (count >= 5) return false;
+        tx.set(rateRef, { count: count + 1 }, { merge: true });
+        return true;
+      });
+      if (!allowed) {
+        return NextResponse.json(
+          { error: "送信回数が多すぎます。しばらくしてからお試しください" },
+          { status: 429 }
+        );
+      }
+    } catch (e) {
+      console.error("contact rate limit failed", e);
+    }
+
     await db.collection("contacts").add({
       name,
       email,

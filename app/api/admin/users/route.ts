@@ -4,32 +4,7 @@ import admin from "firebase-admin";
 // Node.jsランタイムを明示（Next.js 13/14+推奨）
 export const runtime = "nodejs";
 
-if (!admin.apps.length) {
-  let serviceAccount = null;
-  try {
-    serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
-      ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-      : null;
-    // 🔽「\\n」→「\n」への置換を必ず追加
-    if (
-      serviceAccount &&
-      typeof serviceAccount.private_key === "string"
-    ) {
-      serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
-    }
-  } catch (e) {
-    throw new Error("サービスアカウント情報のJSON解析に失敗しました。");
-  }
-
-  if (!serviceAccount) {
-    throw new Error("サービスアカウント情報が設定されていません。");
-  }
-
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || undefined,
-  });
-}
+import { getAdminAuth } from "@/lib/firebaseAdmin";
 
 export async function POST(request: NextRequest) {
   if (request.method !== "POST") {
@@ -49,7 +24,7 @@ export async function POST(request: NextRequest) {
       );
     }
     const idToken = authHeader.split("Bearer ")[1];
-    const decodedToken = await admin.auth().verifyIdToken(idToken);
+    const decodedToken = await getAdminAuth().verifyIdToken(idToken);
 
     if (!(decodedToken.admin === true || decodedToken.role === "admin")) {
       return NextResponse.json(
@@ -94,10 +69,10 @@ export async function POST(request: NextRequest) {
 
     if (role !== undefined) {
       const isAdmin = role === "admin";
-      promises.push(admin.auth().setCustomUserClaims(uid, { role, admin: isAdmin }));
+      promises.push(getAdminAuth().setCustomUserClaims(uid, { role, admin: isAdmin }));
     }
     if ("disabled" in updateParams) {
-      promises.push(admin.auth().updateUser(uid, updateParams));
+      promises.push(getAdminAuth().updateUser(uid, updateParams));
     }
 
     await Promise.all(promises);

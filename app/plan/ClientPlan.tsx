@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, CSSProperties, FormEvent } from "
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Papa from "papaparse";
-import { db, auth } from "../firebaseConfig";
+import { getDb, getFirebaseAuth } from "@/lib/firebase";
 import {
   doc,
   setDoc,
@@ -519,7 +519,7 @@ ${languageActivities}
 
 制約（重要）：
 - 掋牌のキーは必ず「1時間目」〜「${hours}時間目」まで全て出す（欠けは禁止）。
-- 各時間目の値は、見出しや箇条書きにせず、連続した文章（1〜2段落）で書く（冒頭に「〇時間目は…」の型文は不要）。
+- 各時間目の値は、【ねらい】【発問】【活動】【予想される反応】【支援】【評価】のラベル付き改行形式で書く（各ラベルは行頭、ラベルごとに改行。冒頭に「〇時間目は…」の型文は不要）。
 - 各時間に、教師の問い（発問）を最低1つ、文章中に自然に含める。
 - 各時間に、活動形態（個人/ペア/全体/グループ）を文章中に明記する。
 - 各時間に、本文根拠（叙述・言葉）や、説明文なら段落・構造、詩なら言葉の響き等の根拠が入ること。
@@ -535,7 +535,7 @@ export default function ClientPlan() {
   /** Firebase認証UID（クラウド下書き用） */
   const [uid, setUid] = useState<string | null>(null);
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => setUid(u?.uid ?? null));
+    const unsub = onAuthStateChanged(getFirebaseAuth(), (u) => setUid(u?.uid ?? null));
     return () => unsub();
   }, []);
 
@@ -623,7 +623,7 @@ export default function ClientPlan() {
     let mounted = true;
     (async () => {
       try {
-        const colRef = collection(db, "educationModels");
+        const colRef = collection(getDb(), "educationModels");
         const snapshot = await getDocs(colRef);
         if (!mounted) return;
         const models = snapshot.docs.map((docSnap) => {
@@ -722,7 +722,7 @@ export default function ClientPlan() {
       let cloud: any = null;
       if (uid) {
         try {
-          const snap = await getDoc(doc(db, "lesson_plan_drafts", uid));
+          const snap = await getDoc(doc(getDb(), "lesson_plan_drafts", uid));
           if (snap.exists()) cloud = snap.data()?.payload ?? null;
         } catch (e) {
           console.warn("クラウド下書きの読み込みに失敗:", e);
@@ -835,7 +835,7 @@ export default function ClientPlan() {
     if (!uid) return;
     try {
       await setDoc(
-        doc(db, "lesson_plan_drafts", uid),
+        doc(getDb(), "lesson_plan_drafts", uid),
         { ownerUid: uid, payload: draft, updatedAt: serverTimestamp() },
         { merge: true }
       );
@@ -963,8 +963,8 @@ export default function ClientPlan() {
     backgroundColor: "#fff",
     boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
   };
-  const titleStyle: CSSProperties = { fontSize: "1.2rem", fontWeight: "bold", marginBottom: "0.5rem" };
-  const listStyle: CSSProperties = { paddingLeft: "1rem", marginTop: "0.5rem" };
+  const titleStyle: CSSProperties = { fontSize: "1.25rem", fontWeight: "bold", marginBottom: "0.5rem", lineHeight: 1.5 };
+  const listStyle: CSSProperties = { paddingLeft: "1.25rem", marginTop: "0.5rem", lineHeight: 1.85 };
   const inputStyle: CSSProperties = {
     width: "100%",
     padding: "0.8rem",
@@ -1310,7 +1310,7 @@ export default function ClientPlan() {
     // Firestore保存先（4分類コレクション）
     try {
       await setDoc(
-        doc(db, selectedAuthor.collection, idToUse),
+        doc(getDb(), selectedAuthor.collection, idToUse),
         {
           ownerUid: uid,
 
@@ -1390,7 +1390,7 @@ export default function ClientPlan() {
       localStorage.removeItem(EDIT_KEY);
       if (uid) {
         await setDoc(
-          doc(db, "lesson_plan_drafts", uid),
+          doc(getDb(), "lesson_plan_drafts", uid),
           { ownerUid: uid, payload: null, updatedAt: serverTimestamp() },
           { merge: true }
         );
@@ -1752,7 +1752,7 @@ export default function ClientPlan() {
                 if (uid) {
                   try {
                     await setDoc(
-                      doc(db, "lesson_plan_drafts", uid),
+                      doc(getDb(), "lesson_plan_drafts", uid),
                       { ownerUid: uid, payload: null, updatedAt: serverTimestamp() },
                       { merge: true }
                     );
@@ -1810,14 +1810,22 @@ export default function ClientPlan() {
               </button>
             </div>
 
-            <div id="result-content" style={{ ...cardStyle, backgroundColor: "white", minHeight: "500px", padding: "16px" }}>
+            <div id="result-content" style={{ ...cardStyle, backgroundColor: "white", minHeight: "500px", padding: "20px 16px", fontSize: "16px", lineHeight: 1.85, maxWidth: "800px", margin: "0 auto", overflowWrap: "break-word" }}>
               <div style={titleStyle}>授業の概要</div>
-              <p>教科書名：{parsedResult["教科書名"]}</p>
-              <p>学年：{parsedResult["学年"]}</p>
-              <p>ジャンル：{parsedResult["ジャンル"]}</p>
-              <p>教材名：{parsedResult["教材名"] ?? parsedResult["単元名"]}</p>
-              <p>授業時間数：{parsedResult["授業時間数"]}時間</p>
-              <p>育てたい子どもの姿：{parsedResult["育てたい子どもの姿"] || ""}</p>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))",
+                  gap: "8px 24px",
+                }}
+              >
+                <p style={{ margin: 0 }}><strong>教科書名：</strong>{parsedResult["教科書名"]}</p>
+                <p style={{ margin: 0 }}><strong>学年：</strong>{parsedResult["学年"]}</p>
+                <p style={{ margin: 0 }}><strong>ジャンル：</strong>{parsedResult["ジャンル"]}</p>
+                <p style={{ margin: 0 }}><strong>教材名：</strong>{parsedResult["教材名"] ?? parsedResult["単元名"]}</p>
+                <p style={{ margin: 0 }}><strong>授業時間数：</strong>{parsedResult["授業時間数"]}時間</p>
+              </div>
+              <p style={{ marginTop: 12 }}><strong>育てたい子どもの姿：</strong>{parsedResult["育てたい子どもの姿"] || ""}</p>
 
               <div style={{ marginTop: 12 }}>
                 <div style={titleStyle}>単元の目標</div>
@@ -1875,17 +1883,44 @@ export default function ClientPlan() {
                 <p>{parsedResult["言語活動の工夫"]}</p>
               </div>
 
-              <div style={{ marginTop: 12 }}>
+              <div style={{ marginTop: 24 }}>
                 <div style={titleStyle}>授業の流れ</div>
-                <ul style={listStyle}>
-                  {parsedResult["授業の流れ"] &&
-                    typeof parsedResult["授業の流れ"] === "object" &&
-                    Object.entries(parsedResult["授業の流れ"]).map(([key, val], i) => (
-                      <li key={`flow-${i}`}>
-                        <strong>{key}：</strong> {String(val)}
-                      </li>
-                    ))}
-                </ul>
+                {parsedResult["授業の流れ"] &&
+                  typeof parsedResult["授業の流れ"] === "object" &&
+                  Object.entries(parsedResult["授業の流れ"]).map(([key, val], i) => (
+                    <div
+                      key={`flow-${i}`}
+                      style={{
+                        borderLeft: "4px solid #4CAF50",
+                        backgroundColor: "#fafafa",
+                        borderRadius: 8,
+                        padding: "12px 16px",
+                        marginTop: 16,
+                      }}
+                    >
+                      <div style={{ fontWeight: "bold", fontSize: "1.1rem", marginBottom: 8 }}>
+                        {key}
+                      </div>
+                      {String(val)
+                        .split(/\n+/)
+                        .filter((line) => line.trim())
+                        .map((line, j) => {
+                          const m = line.match(/^【([^】]+)】(.*)$/);
+                          return (
+                            <p key={j} style={{ margin: "0 0 10px", lineHeight: 1.85 }}>
+                              {m ? (
+                                <>
+                                  <strong style={{ color: "#2e7d32" }}>【{m[1]}】</strong>
+                                  {m[2]}
+                                </>
+                              ) : (
+                                line
+                              )}
+                            </p>
+                          );
+                        })}
+                    </div>
+                  ))}
               </div>
             </div>
           </>

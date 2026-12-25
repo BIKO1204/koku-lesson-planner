@@ -1,31 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
-import { initializeApp, getApps } from "firebase/app";
-
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  // 必要に応じて他の設定も
-};
-
-if (!getApps().length) {
-  initializeApp(firebaseConfig);
-}
+import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 export default function ContactForm() {
-  const auth = getAuth();
-
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [user, setUser] = useState<any>(null);
 
-  // ログイン状態監視
-  onAuthStateChanged(auth, (currentUser) => {
-    setUser(currentUser);
-  });
+  // ログイン状態監視（レンダー中ではなく useEffect で購読する）
+  useEffect(() => {
+    try {
+      return onAuthStateChanged(getFirebaseAuth(), (currentUser) => {
+        setUser(currentUser);
+      });
+    } catch (e) {
+      console.error("ContactForm: Firebase is not configured", e);
+      return undefined;
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });

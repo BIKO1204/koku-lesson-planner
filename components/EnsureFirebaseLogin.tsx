@@ -1,16 +1,18 @@
 "use client";
+import { getFirebaseAuth } from "@/lib/firebase";
 import { useEffect } from "react";
-import { getAuth, signInWithCustomToken } from "firebase/auth";
+import { signInWithCustomToken } from "firebase/auth";
 
 export default function EnsureFirebaseLogin() {
   useEffect(() => {
     (async () => {
-      const auth = getAuth();
+      const auth = getFirebaseAuth();
       if (auth.currentUser) return; // 既にログイン済みなら何もしない
       try {
         const res = await fetch("/api/firebase/custom-token", { cache: "no-store" });
         if (!res.ok) return; // 未ログイン(NextAuth)なら 401
-        const { token } = await res.json();
+        const json = await res.json();
+        const token = json?.customToken ?? json?.token;
         if (!token) return;
         await signInWithCustomToken(auth, token);
       } catch {

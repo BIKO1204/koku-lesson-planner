@@ -4,7 +4,7 @@ import React, { useEffect, useState, CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { db } from "../../firebaseConfig";
+import { getDb } from "@/lib/firebase";
 import {
   collection,
   getDocs,
@@ -109,7 +109,7 @@ async function findLinkedPracticeRecords(id: string, userEmail: string) {
   const linked: string[] = [];
   for (const coll of PRACTICE_COLLECTIONS) {
     try {
-      const snap = await getDoc(doc(db, coll, id));
+      const snap = await getDoc(doc(getDb(), coll, id));
       if (snap.exists()) {
         const data = snap.data() as any;
         if (!userEmail || data?.author === userEmail) {
@@ -217,7 +217,7 @@ export default function HistoryPage() {
     if (!userEmail) return [];
     const all: LessonPlan[] = [];
     for (const coll of LESSON_PLAN_COLLECTIONS) {
-      const q = query(collection(db, coll), where("author", "==", userEmail));
+      const q = query(collection(getDb(), coll), where("author", "==", userEmail));
       const snap = await getDocs(q);
       snap.forEach((d) => {
         const data = d.data() as any;
@@ -316,7 +316,7 @@ export default function HistoryPage() {
     try {
       for (const coll of LESSON_PLAN_COLLECTIONS) {
         try {
-          await deleteDoc(doc(db, coll, id));
+          await deleteDoc(doc(getDb(), coll, id));
           remoteDeleted = true;
         } catch {
           /* そのコレクションに無ければ無視 */
@@ -761,17 +761,45 @@ export default function HistoryPage() {
                             <div style={{ fontWeight: "bold", marginBottom: 8, fontSize: "1rem" }}>
                               授業の流れ
                             </div>
-                            <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+                            <div style={{ fontSize: "16px", lineHeight: 1.85 }}>
                               {plan.result["授業の流れ"] &&
                                 typeof plan.result["授業の流れ"] === "object" &&
                                 Object.entries(plan.result["授業の流れ"])
                                   .sort((a, b) => extractStepNumber(a[0]) - extractStepNumber(b[0]))
                                   .map(([key, val], i) => (
-                                    <li key={`授業の流れ-${plan.id}-${key}-${i}`}>
-                                      <strong>{key}：</strong> {String(val)}
-                                    </li>
+                                    <div
+                                      key={`授業の流れ-${plan.id}-${key}-${i}`}
+                                      style={{
+                                        borderLeft: "4px solid #4CAF50",
+                                        backgroundColor: "#fff",
+                                        borderRadius: 8,
+                                        padding: "12px 16px",
+                                        marginTop: 12,
+                                        overflowWrap: "break-word",
+                                      }}
+                                    >
+                                      <div style={{ fontWeight: "bold", marginBottom: 8 }}>{key}</div>
+                                      {String(val)
+                                        .split(/\n+/)
+                                        .filter((line) => line.trim())
+                                        .map((line, j) => {
+                                          const m = line.match(/^【([^】]+)】(.*)$/);
+                                          return (
+                                            <p key={j} style={{ margin: "0 0 10px", lineHeight: 1.85 }}>
+                                              {m ? (
+                                                <>
+                                                  <strong style={{ color: "#2e7d32" }}>【{m[1]}】</strong>
+                                                  {m[2]}
+                                                </>
+                                              ) : (
+                                                line
+                                              )}
+                                            </p>
+                                          );
+                                        })}
+                                    </div>
                                   ))}
-                            </ul>
+                            </div>
                           </div>
                         </>
                       )}

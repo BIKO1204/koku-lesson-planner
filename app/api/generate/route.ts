@@ -1,10 +1,15 @@
 // app/api/generate/route.ts
 import { NextResponse, NextRequest } from "next/server";
-import OpenAI from "openai";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
+import { requireAllowedUser } from "@/lib/allowedUsers";
+import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
+import { getAdminDb } from "@/lib/firebaseAdmin";
+import { createHash } from "crypto";
 
 export const runtime = "nodejs";
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
+// 生成は数十秒かかることがあるため、関数の上限を延ばす
+export const maxDuration = 60;
 
 const JSON_SCHEMA: Record<string, any> = {
   type: "object",
@@ -14,6 +19,7 @@ const JSON_SCHEMA: Record<string, any> = {
     "学年",
     "ジャンル",
     "教材名",
+    "単元名",
     "授業時間数",
     "単元の目標",
     "評価の観点",
@@ -28,7 +34,7 @@ const JSON_SCHEMA: Record<string, any> = {
     "ジャンル": { type: "string" },
 
     "教材名": { type: "string" },
-    "単元名": { type: "string" }, // 後方互換（任意）
+    "単元名": { type: "string" }, // 後方互換
 
     "授業時間数": { type: "integer", minimum: 1 },
 
@@ -49,7 +55,7 @@ const JSON_SCHEMA: Record<string, any> = {
 
     "授業の流れ": {
       type: "object",
-      patternProperties: { "^\\d+時間目$": { type: "string" } },
+      properties: {},
       additionalProperties: false,
     },
 
@@ -170,17 +176,76 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await getServerSession(authOptions);
+  const denied = requireAllowedUser(session);
+  if (denied) return denied;
+
   const body = await request.json().catch(() => null);
   const prompt = typeof body?.prompt === "string" ? body.prompt : "";
-  if (!prompt) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
+  if (prompt.length > 30000) return NextResponse.json({ error: "入力が長すぎます" }, { status: 413 });
+  if (!prompt.trim()) return NextResponse.json({ error: "prompt が必要です" }, { status: 400 });
 
   const model = pickModel();
   const temperature = Number(process.env.GENERATE_TEMPERATURE ?? 0.4);
-  const maxTokens = Number(process.env.GENERATE_MAX_TOKENS ?? 2600);
+  const maxTokens = process.env.GENERATE_MAX_TOKENS
+    ? Number(process.env.GENERATE_MAX_TOKENS)
+    : Math.min(8000, Math.max(3200, Math.floor(Number(body?.hours ?? 0) || extractHoursFromPrompt(prompt) || 1) * 1200));
 
   const hoursFromBody = Number(body?.hours ?? 0); // いまClientは送ってないが、将来のために対応
   const hoursFromPrompt = extractHoursFromPrompt(prompt);
-  const expectedHours = Math.max(1, Math.floor(hoursFromBody || hoursFromPrompt || 1));
+  const expectedHours = Math.floor(hoursFromBody || hoursFromPrompt || 1);
+  if (!Number.isSafeInteger(expectedHours) || expectedHours < 1 || expectedHours > 100) {
+    return NextResponse.json({ error: "授業時間数は1〜100の整数で指定してください" }, { status: 400 });
+  }
+
+  // ベータ安全装置: 1ユーザー1日あたりの生成回数上限（管理者は対象外）
+  const isAdminUser =
+    (session!.user as any).admin === true || (session!.user as any).role === "admin";
+  if (!isAdminUser) {
+    const dailyLimit = Number(process.env.GENERATE_DAILY_LIMIT ?? 20);
+    if (Number.isFinite(dailyLimit) && dailyLimit > 0) {
+      try {
+        const todayJst = new Date(Date.now() + 9 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 10);
+        const usageRef = getAdminDb()
+          .collection("usage")
+          .doc(`${createHash("sha256").update(session!.user!.email!.toLowerCase()).digest("hex")}_${todayJst}`);
+        const allowed = await getAdminDb().runTransaction(async (tx) => {
+          const snap = await tx.get(usageRef);
+          const count = snap.exists ? Number(snap.data()?.generateCount ?? 0) : 0;
+          if (count >= dailyLimit) return false;
+          tx.set(
+            usageRef,
+            { generateCount: count + 1, date: todayJst },
+            { merge: true }
+          );
+          return true;
+        });
+        if (!allowed) {
+          return NextResponse.json(
+            {
+              error: `本日の生成回数の上限（${dailyLimit}回）に達しました。明日またお試しください。`,
+            },
+            { status: 429 }
+          );
+        }
+      } catch (e) {
+        // カウンタ障害で生成自体を止めない（ログのみ）
+        console.error("generate usage counter failed", e);
+      }
+    }
+  }
+
+  let openai: ReturnType<typeof getOpenAI>;
+  try {
+    openai = getOpenAI();
+  } catch (e) {
+    if (e instanceof OpenAIConfigError) {
+      return NextResponse.json({ error: OPENAI_CONFIG_ERROR_MESSAGE }, { status: 503 });
+    }
+    throw e;
+  }
 
   const system = `
 あなたは小学校国語の授業設計の専門家です。
@@ -191,14 +256,50 @@ export async function POST(request: NextRequest) {
 - 「評価の観点」は各観点2〜5項目の配列で、観察可能な行動で書く。
 - 「言語活動の工夫」は“何を／どの形式で／どう交流するか”が分かる具体で書く。
 - 入力が空欄の時間目は、前後の流れに整合するよう補完する。
-- 「教材名」を正式キーとして必ず含める（互換のため必要なら「単元名」も同値で含めてよい）。
+- 「教材名」を正式キーとして必ず含める（「単元名」にも同値を含める）。
+
+【教材根拠と授業の実用性】
+- 教師が入力した目標・教育観・活動を尊重し、学年と指導事項に即した到達像を設定する。すべての観点を毎時間評価する必要はない。
+- 本文や教材情報が未提供の場合、具体的な叙述・詩句・段落番号・筆者の意図を捏造しない。教師が本文で確認する箇所と確認方法を示し、仮の解釈は仮説として扱う。
+- 各時に発問、予想される子どもの反応（例として）、その反応に応じた手立て、活動の成果物と評価の見取りを具体化する。活動の数は授業時間内に収まるよう調整する。
+- 単元の言語活動は目標を達成するための手段とし、活動の完成だけを評価しない。
+
+【ジャンル別指導の専門性】
+- 詩：初読の印象や疑問を共有し、音読を通して語感・響き・リズム・行分け・連・反復・間・比喩や言葉の選択など、実際の作品に現れる特徴から焦点を選ぶ。語り手と作者を安易に同一視せず、情景や語り手の感じ方について複数の読みを、言葉を根拠に比較する。唯一の正解や作者の気持ち当てにしない。読みの変化を、音読の工夫とその理由、鑑賞文、または表現技法を生かした創作などで可視化する。創作を行う場合は読解と創作を往還させ、選んだ表現の効果を説明・推敲する機会を設ける。低学年は声に出す楽しさ・感覚、中学年は言葉と情景の関係、高学年は表現の効果・解釈の比較を目安にし、作品や目標によって調整する。詩を物語文のように山場や心情変化に当てはめない。
+- 説明文：問いと答え、段落相互の関係、要旨、事例の選択と順序、理由・根拠、図表の役割、筆者の説明の工夫から目標に合う焦点を選ぶ。高学年では書き手の意図や読者への効果を本文に基づいて検討し、構成の比較や説明文を書く活動につなげることもできる。すべての説明文を同じ三部構成に当てはめない。
+- 物語文：設定、人物の行動・会話・情景描写、人物相互の関係、出来事の展開、人物像や心情の変化などから作品に合う焦点を選ぶ。叙述を根拠に解釈を交流し、再読で解釈を更新する。創作を行う場合は読み取った構成・描写の工夫を活用し、読み手への効果を確かめる。
+- いずれも全項目を機械的に盛り込まず、学年・教材・単元目標に照らして選択する。
 
 【授業の流れ（表示要件）】
-- 各「n時間目」の値は、箇条書きや見出しに分けず、連続した文章（1〜2段落）として書く。
-- 文章の中に自然に「教師の手立て」「子どもの活動（個/ペア/全体/グループ）」「評価の見取り」が読み取れるように含める。
-- 各時間目の文章の冒頭に「〇時間目は」「第〇時は」などのラベルを付けない（文章から開始）。
+- 各「n時間目」の値は、次のラベル付き改行形式で書く（各ラベルは行頭に置き、ラベルごとに改行する。目安600〜900字、短く要約しない）:
+【ねらい】この時間で子どもが何をできるようになるか
+【発問】教師の発問文を「」で引用して1〜2つ
+【活動】活動の流れと形態（個／ペア／全体／グループ）とおおよその時間配分
+【予想される反応】子どもの反応を2〜3通り、言葉の例つきで
+【支援】反応に応じた支援・切り返し（つまずく子／進む子への手立て）
+【評価】どの観点を、どんな姿・記述で見取るか具体例で
+- 各時間目に必ず次の4要素を具体的に含める。どれか欠けたら不合格とみなす。
+  1) 教師の発問文を「」で引用する形で1〜2つ（例：「この言葉から、どんな様子が思い浮かぶ？」）。「発問する」とだけ書かない。
+  2) その発問に対する子どもの予想される反応を2〜3通り、子どもの言葉の例として書く。
+  3) 反応の違いに応じた教師の支援・切り返し（つまずく子への手立てと、進んでいる子への発展の問いかけ）。
+  4) 評価の見取りを、観察する子どもの姿や成果物の具体例で書く（「評価する」だけは不可）。
+- 活動形態（個/ペア/全体/グループ）と、おおよその時間配分（例：導入5分）も文章の中に示す。
+- 各時間目の冒頭に「〇時間目は」「第〇時は」などの前置きを付けず、【ねらい】から開始する。
   `.trim();
 
+  const hourKeys = Array.from({ length: expectedHours }, (_, i) => `${i + 1}時間目`);
+  const schema = {
+    ...JSON_SCHEMA,
+    properties: {
+      ...JSON_SCHEMA.properties,
+      "授業の流れ": {
+        type: "object",
+        properties: Object.fromEntries(hourKeys.map((key) => [key, { type: "string" }])),
+        required: hourKeys,
+        additionalProperties: false,
+      },
+    },
+  };
   const callOnce = async (userContent: string, strictSchema: boolean) => {
     const resp = await openai.chat.completions.create({
       model,
@@ -207,7 +308,7 @@ export async function POST(request: NextRequest) {
       response_format: strictSchema
         ? {
             type: "json_schema",
-            json_schema: { name: "LessonPlan", strict: true, schema: JSON_SCHEMA },
+            json_schema: { name: "LessonPlan", strict: true, schema },
           }
         : { type: "json_object" },
       messages: [
@@ -249,7 +350,7 @@ export async function POST(request: NextRequest) {
 欠けている時間目だけを、条件を満たす文章で補完してください。
 既存の時間目の文章は変更せず、欠けているキー（空文字を含む）だけを埋めてください。
 必ず「授業の流れ」に 1時間目〜${expectedHours}時間目 の全キーを含めてください。
-各時間の文章は120〜200字程度。冒頭に「〇時間目は」を付けない。箇条書き禁止。
+各時間の文章は、発問・活動・評価が具体的に伝わる分量にする。冒頭に「〇時間目は」を付けない。箇条書き禁止。
 
 【元の依頼プロンプト】
 ${prompt}
@@ -295,9 +396,29 @@ ${miss.join("、")}
       res.headers.set("X-OpenAI-Model-Used", model);
       return res;
     } catch (e2: any) {
+      // 原因切り分け用に、キーや入力本文を含めずエラー種別だけログに残す
+      const describe = (err: any) => ({
+        name: err?.name,
+        status: err?.status,
+        code: err?.code,
+        type: err?.type,
+        message: typeof err?.message === "string" ? err.message.slice(0, 300) : undefined,
+      });
+      console.error("generate failed", { model, first: describe(e), fallback: describe(e2) });
+
+      const status = typeof e2?.status === "number" ? e2.status : 500;
+      const code = typeof e2?.code === "string" ? e2.code : undefined;
+      const isBilling =
+        code === "insufficient_quota" || code === "billing_hard_limit_reached" || status === 402;
       return NextResponse.json(
-        { error: e2?.message || "Internal Error", modelUsed: model },
-        { status: 500 }
+        {
+          error: isBilling
+            ? "AIの利用枠または請求の問題で生成できませんでした。管理者に連絡してください。"
+            : "授業案の生成に失敗しました",
+          code,
+          upstreamStatus: status,
+        },
+        { status: isBilling ? 503 : 500 }
       );
     }
   }

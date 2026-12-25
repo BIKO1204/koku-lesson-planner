@@ -1,4 +1,4 @@
-import { getAuth } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase";
 
 export async function updateUser(
   uid: string,
@@ -6,7 +6,7 @@ export async function updateUser(
   role?: string
 ) {
   try {
-    const auth = getAuth();
+    const auth = getFirebaseAuth();
     const user = auth.currentUser;
     if (!user) throw new Error("ログインしていません");
     const token = await user.getIdToken(true);

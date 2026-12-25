@@ -12,7 +12,7 @@ import {
   deleteDoc,
   doc,
 } from "firebase/firestore";
-import { db } from "../../firebaseConfig"; // .js 拡張子は不要です
+import { getDb } from "@/lib/firebase";
 
 type LessonPlan = {
   id: string;
@@ -40,7 +40,7 @@ export default function SelectPlansPage() {
 
       try {
         // ① コレクション参照を作成
-        const colRef = collection(db, "lesson_plans");
+        const colRef = collection(getDb(), "lesson_plans");
         // ② query を組み立て (timestamp 降順)
         const q = query(colRef, orderBy("timestamp", "desc"));
         // ③ ドキュメント群を取得
@@ -102,7 +102,7 @@ export default function SelectPlansPage() {
     for (const id of idsToDelete) {
       try {
         // モジュラー SDK 形式で deleteDoc を使う
-        await deleteDoc(doc(db, "lesson_plans", id));
+        await deleteDoc(doc(getDb(), "lesson_plans", id));
       } catch (e) {
         console.error(`Firestore 削除エラー (ID=${id}):`, e);
         alert(`ID=${id} の削除に失敗しました`);

@@ -1,5 +1,5 @@
+import { getFirebaseAuth } from "@/lib/firebase";
 import { useState, useEffect } from "react";
-import { getAuth } from "firebase/auth";
 
 export type User = {
   id: string;
@@ -15,7 +15,7 @@ export function useUsers() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function getAuthToken() {
-    const auth = getAuth();
+    const auth = getFirebaseAuth();
     const user = auth.currentUser;
     if (!user) throw new Error("ログインしていません");
     return await user.getIdToken(true);

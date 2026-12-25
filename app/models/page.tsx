@@ -12,7 +12,7 @@ import {
   updateDoc,
   doc,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
 import html2pdf from "html2pdf.js";
 
 /* =========================
@@ -99,7 +99,7 @@ export default function EducationModelsPage() {
 
   // 一覧取得（共有=true か、自分のモデルは常に表示）＋ 新着カウント／通知（許可済みのみ）
   useEffect(() => {
-    const colRef = collection(db, "educationModels");
+    const colRef = collection(getDb(), "educationModels");
     const qy = query(
       colRef,
       orderBy(
@@ -204,7 +204,7 @@ export default function EducationModelsPage() {
           alert("編集は作成者本人のみ可能です");
           return false;
         }
-        const docRef = doc(db, "educationModels", editId);
+        const docRef = doc(getDb(), "educationModels", editId);
         await updateDoc(docRef, {
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -216,7 +216,7 @@ export default function EducationModelsPage() {
           updatedAt: now,
         });
 
-        await addDoc(collection(db, "educationModelsHistory"), {
+        await addDoc(collection(getDb(), "educationModelsHistory"), {
           modelId: editId,
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -242,7 +242,7 @@ export default function EducationModelsPage() {
           isShared: target.isShared,
         };
       } else {
-        const colRef = collection(db, "educationModels");
+        const colRef = collection(getDb(), "educationModels");
         const docRef = await addDoc(colRef, {
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -255,7 +255,7 @@ export default function EducationModelsPage() {
           isShared: true,
         });
 
-        await addDoc(collection(db, "educationModelsHistory"), {
+        await addDoc(collection(getDb(), "educationModelsHistory"), {
           modelId: docRef.id,
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -313,7 +313,7 @@ export default function EducationModelsPage() {
     const next = !currentShared;
 
     try {
-      await updateDoc(doc(db, "educationModels", m.id), {
+      await updateDoc(doc(getDb(), "educationModels", m.id), {
         isShared: next,
         updatedAt: now,
       });

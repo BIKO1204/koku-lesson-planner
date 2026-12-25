@@ -15,11 +15,10 @@ import {
   increment,
   runTransaction,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb, getFirebaseStorage } from "@/lib/firebase";
 import { useSession, signOut } from "next-auth/react";
 
 import {
-  getStorage,
   ref as storageRef,
   uploadBytes,
   getDownloadURL,
@@ -127,6 +126,9 @@ const CORE_GENRES = ["物語文", "説明文", "詩"] as const;
 export default function PracticeSharePage() {
   const { data: session } = useSession();
   const userId = session?.user?.email || "";
+  const isAdminUser =
+    (session?.user as any)?.admin === true ||
+    (session?.user as any)?.role === "admin";
   const router = useRouter();
 
   const [inputGrade, setInputGrade] = useState<string>("");
@@ -164,7 +166,6 @@ export default function PracticeSharePage() {
   // ▼ PDF匿名化チェック状態（レッスンIDごと）
   const [pdfConfirm, setPdfConfirm] = useState<Record<string, boolean>>({});
 
-  const storage = getStorage();
   const isMobile = useIsMobile();
 
   // メニュー開閉
@@ -185,7 +186,7 @@ export default function PracticeSharePage() {
     let allRecords: PracticeRecord[] = [];
 
     modelCollections.forEach((colName) => {
-      const qy = query(collection(db, colName), orderBy("practiceDate", "desc"));
+      const qy = query(collection(getDb(), colName), orderBy("practiceDate", "desc"));
       const unsubscribe = onSnapshot(qy, (snapshot) => {
         const recs: PracticeRecord[] = snapshot.docs
           .map((docSnap) => {
@@ -226,7 +227,7 @@ export default function PracticeSharePage() {
     let allPlans: LessonPlan[] = [];
 
     lessonPlanCollections.forEach((colName) => {
-      const qy = query(collection(db, colName));
+      const qy = query(collection(getDb(), colName));
       const unsubscribe = onSnapshot(qy, (snapshot) => {
         const plansData: LessonPlan[] = snapshot.docs.map((docSnap) => ({
           id: docSnap.id,
@@ -332,10 +333,10 @@ export default function PracticeSharePage() {
       return;
     }
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, lessonId);
+    const docRef = doc(getDb(), collectionName, lessonId);
 
     try {
-      await runTransaction(db, async (transaction) => {
+      await runTransaction(getDb(), async (transaction) => {
         const snap = await transaction.get(docRef);
         if (!snap.exists()) throw new Error("該当データがありません");
         const data = snap.data() as any;
@@ -388,7 +389,7 @@ export default function PracticeSharePage() {
       return;
     }
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, lessonId);
+    const docRef = doc(getDb(), collectionName, lessonId);
 
     try {
       await updateDoc(docRef, {
@@ -446,7 +447,7 @@ export default function PracticeSharePage() {
       comment: editingCommentText,
     };
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, recordId);
+    const docRef = doc(getDb(), collectionName, recordId);
     try {
       await updateDoc(docRef, { comments: updatedComments });
       cancelEditComment();
@@ -473,7 +474,7 @@ export default function PracticeSharePage() {
     const updatedComments = [...record.comments];
     updatedComments.splice(index, 1);
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(db, collectionName, recordId);
+    const docRef = doc(getDb(), collectionName, recordId);
     try {
       await updateDoc(docRef, { comments: updatedComments });
     } catch (e) {
@@ -508,11 +509,11 @@ export default function PracticeSharePage() {
 
     setUploadingPdfIds((prev) => [...prev, lessonId]);
     try {
-      const pdfRef = storageRef(storage, `practiceRecords/${lessonId}/${file.name}`);
+      const pdfRef = storageRef(getFirebaseStorage(), `practiceRecords/${lessonId}/${file.name}`);
       await uploadBytes(pdfRef, file);
       const url = await getDownloadURL(pdfRef);
       const collectionName = `practiceRecords_${record.modelType}`;
-      const docRef = doc(db, collectionName, lessonId);
+      const docRef = doc(getDb(), collectionName, lessonId);
 
       const newPdfFiles = record.pdfFiles ? [...record.pdfFiles] : [];
       newPdfFiles.push({ url, name: file.name });
@@ -549,11 +550,11 @@ export default function PracticeSharePage() {
 
     setUploadingPdfIds((prev) => [...prev, lessonId]);
     try {
-      const pdfRef = storageRef(storage, `practiceRecords/${lessonId}/${pdfName}`);
+      const pdfRef = storageRef(getFirebaseStorage(), `practiceRecords/${lessonId}/${pdfName}`);
       await deleteObject(pdfRef);
 
       const collectionName = `practiceRecords_${record.modelType}`;
-      const docRef = doc(db, collectionName, lessonId);
+      const docRef = doc(getDb(), collectionName, lessonId);
       const newPdfFiles = (record.pdfFiles || []).filter((p) => p.name !== pdfName);
 
       await updateDoc(docRef, { pdfFiles: newPdfFiles });
@@ -1486,7 +1487,7 @@ export default function PracticeSharePage() {
                             return;
 
                           const collectionName = `practiceRecords_${record.modelType}`;
-                          const docRef = doc(db, collectionName, r.lessonId);
+                          const docRef = doc(getDb(), collectionName, r.lessonId);
                           updateDoc(docRef, { isShared: false })
                             .then(() =>
                               alert("共有を解除しました（個人の実践記録は残っています）")
@@ -1501,6 +1502,49 @@ export default function PracticeSharePage() {
                         title="共有ページからだけ非表示にします（個人の実践記録は残ります）"
                       >
                         共有から外す
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 管理者による共有解除（他人の記録も対象） */}
+                  {isAdminUser && !isAuthor && (
+                    <div style={{ marginTop: 12 }}>
+                      <button
+                        onClick={async () => {
+                          if (!r.modelType)
+                            return alert("対象の実践案が見つかりません");
+                          if (
+                            !confirm(
+                              "管理者として、この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？"
+                            )
+                          )
+                            return;
+                          try {
+                            const res = await fetch(
+                              "/api/admin/practice-records/unshare",
+                              {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  collection: `practiceRecords_${r.modelType}`,
+                                  id: r.lessonId,
+                                }),
+                              }
+                            );
+                            if (!res.ok) {
+                              const data = await res.json().catch(() => null);
+                              throw new Error(data?.error || "共有解除に失敗しました");
+                            }
+                            alert("共有を解除しました（個人の実践記録は残っています）");
+                          } catch (e: any) {
+                            console.error("管理者共有解除失敗", e);
+                            alert(e?.message || "共有解除に失敗しました");
+                          }
+                        }}
+                        style={{ ...commentBtnStyle, backgroundColor: "#c62828" }}
+                        title="管理者として共有ページから非表示にします（個人の実践記録は残ります）"
+                      >
+                        管理者：共有から外す
                       </button>
                     </div>
                   )}

@@ -6,7 +6,7 @@ import { openDB } from "idb";
 import { signOut, useSession } from "next-auth/react";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
-import { db, auth, storage } from "../../../firebaseConfig";
+import { getDb, getFirebaseAuth, getFirebaseStorage } from "@/lib/firebase";
 import { ref, uploadString, uploadBytes, getDownloadURL } from "firebase/storage";
 
 /* =========================================================
@@ -261,7 +261,7 @@ const isFirebaseStorageUrl = (s: string) =>
 /* ---- 任意形式のsrcをStorageへ（確定保存用） ---- */
 async function uploadImageToStorageFromAny(src: string, fileName: string, uid: string): Promise<string> {
   const path = `practiceImages/${uid}/${fileName}`;
-  const imgRef = ref(storage, path);
+  const imgRef = ref(getFirebaseStorage(), path);
 
   if (isFirebaseStorageUrl(src)) return src;
 
@@ -290,7 +290,7 @@ async function uploadDraftImageToStorageFromAny(
   lessonId: string
 ): Promise<string> {
   const path = `practiceDraftImages/${uid}/${lessonId}/${fileName}`;
-  const imgRef = ref(storage, path);
+  const imgRef = ref(getFirebaseStorage(), path);
 
   if (isFirebaseStorageUrl(src)) return src;
 
@@ -362,10 +362,10 @@ export default function PracticeAddPage() {
   const { data: session } = useSession();
 
   // 認証UID（クラウド下書き保存用）
-  const [uid, setUid] = useState<string | null>(auth.currentUser?.uid ?? null);
+  const [uid, setUid] = useState<string | null>(null) // 初期値は null。useEffect の onAuthStateChanged で設定する;
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
+    const unsub = onAuthStateChanged(getFirebaseAuth(), async (u) => {
       setUid(u?.uid ?? null);
     });
     return () => unsub();
@@ -454,7 +454,7 @@ export default function PracticeAddPage() {
       const target = preferred ? [preferred] : PRACTICE_COLLECTIONS;
 
       for (const coll of target) {
-        const snap = await getDoc(doc(db, coll, id));
+        const snap = await getDoc(doc(getDb(), coll, id));
         if (!snap.exists()) continue;
 
         const data = snap.data() as any;
@@ -514,7 +514,7 @@ export default function PracticeAddPage() {
         return;
       }
       for (const coll of LESSON_PLAN_COLLECTIONS) {
-        const snap = await getDoc(doc(db, coll, id));
+        const snap = await getDoc(doc(getDb(), coll, id));
         if (snap.exists()) {
           setModelType(coll);
           setModelLocked(true);
@@ -574,10 +574,10 @@ export default function PracticeAddPage() {
       } catch {}
 
       let cloudDraft: PracticeDraftCloud | null = null;
-      const u = uid || auth.currentUser?.uid || null;
+      const u = uid || getFirebaseAuth().currentUser?.uid || null;
       if (u) {
         try {
-          const snap = await getDoc(doc(db, DRAFT_COLLECTION, `${u}_${id}`));
+          const snap = await getDoc(doc(getDb(), DRAFT_COLLECTION, `${u}_${id}`));
           if (snap.exists()) {
             const payload = (snap.data() as any)?.payload;
             if (payload?.isDraft && payload?.draftMode === "cloud") {
@@ -664,11 +664,11 @@ export default function PracticeAddPage() {
   };
 
   const saveDraftCloud = async (draft: PracticeDraftCloud) => {
-    const u = uid || auth.currentUser?.uid || null;
+    const u = uid || getFirebaseAuth().currentUser?.uid || null;
     if (!u) return;
     try {
       await setDoc(
-        doc(db, DRAFT_COLLECTION, `${u}_${id}`),
+        doc(getDb(), DRAFT_COLLECTION, `${u}_${id}`),
         { ownerUid: u, lessonId: id, payload: draft, updatedAt: serverTimestamp() },
         { merge: true }
       );
@@ -679,7 +679,7 @@ export default function PracticeAddPage() {
 
   /** ★下書き画像をStorageへ → URL配列を返す */
   const uploadDraftImagesAndGetUrls = async (): Promise<BoardImage[]> => {
-    const u = uid || auth.currentUser?.uid || null;
+    const u = uid || getFirebaseAuth().currentUser?.uid || null;
     if (!u) throw new Error("Not logged in");
 
     const srcImages = (compressedImages?.length ? compressedImages : boardImages) || [];
@@ -857,7 +857,7 @@ export default function PracticeAddPage() {
 
   /* ---- Firestore保存（確定） ---- */
   async function saveRecordToFirestore(rec: PracticeRecord & { compressedImages: BoardImage[] }) {
-    const u = auth.currentUser?.uid;
+    const u = getFirebaseAuth().currentUser?.uid;
     const userEmail = session?.user?.email;
     if (!u || !userEmail) {
       alert("ログインが必要です。");
@@ -886,7 +886,7 @@ export default function PracticeAddPage() {
     );
 
     const practiceRecordCollection = toPracticeFromLesson(rec.modelType);
-    const docRef = doc(db, practiceRecordCollection, rec.lessonId);
+    const docRef = doc(getDb(), practiceRecordCollection, rec.lessonId);
 
     const finalSignature = rec.imagesSignature || calcImagesSignature(sourceImages);
 
@@ -968,7 +968,7 @@ export default function PracticeAddPage() {
       if (uid) {
         try {
           await setDoc(
-            doc(db, DRAFT_COLLECTION, `${uid}_${id}`),
+            doc(getDb(), DRAFT_COLLECTION, `${uid}_${id}`),
             { ownerUid: uid, lessonId: id, payload: null, updatedAt: serverTimestamp() },
             { merge: true }
           );
@@ -1376,7 +1376,7 @@ export default function PracticeAddPage() {
                 const localDraft = buildLocalDraft();
                 saveDraftLocal(localDraft);
 
-                const u = uid || auth.currentUser?.uid || null;
+                const u = uid || getFirebaseAuth().currentUser?.uid || null;
                 if (!u) {
                   alert("ログインが必要です。");
                   return;
@@ -1410,7 +1410,7 @@ export default function PracticeAddPage() {
                 if (uid) {
                   try {
                     await setDoc(
-                      doc(db, DRAFT_COLLECTION, `${uid}_${id}`),
+                      doc(getDb(), DRAFT_COLLECTION, `${uid}_${id}`),
                       { ownerUid: uid, lessonId: id, payload: null, updatedAt: serverTimestamp() },
                       { merge: true }
                     );

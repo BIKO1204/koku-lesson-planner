@@ -14,7 +14,7 @@ import {
   doc,
   deleteDoc,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getDb } from "@/lib/firebase";
 
 type EducationModel = {
   id: string;
@@ -64,7 +64,7 @@ export default function EducationModelsPage() {
     }
     async function fetchModels() {
       try {
-        const colRef = collection(db, "educationModels");
+        const colRef = collection(getDb(), "educationModels");
         const qy = query(
           colRef,
           where("creatorId", "==", userId),
@@ -148,7 +148,7 @@ export default function EducationModelsPage() {
 
       if (editId) {
         // 既存モデルの更新
-        const docRef = doc(db, "educationModels", editId);
+        const docRef = doc(getDb(), "educationModels", editId);
         await updateDoc(docRef, {
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -161,7 +161,7 @@ export default function EducationModelsPage() {
         });
 
         // 履歴コレクションに編集履歴を追加
-        await addDoc(collection(db, "educationModelsHistory"), {
+        await addDoc(collection(getDb(), "educationModelsHistory"), {
           modelId: editId,
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -187,7 +187,7 @@ export default function EducationModelsPage() {
         };
       } else {
         // 新規モデル作成
-        const colRef = collection(db, "educationModels");
+        const colRef = collection(getDb(), "educationModels");
         const docRef = await addDoc(colRef, {
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -200,7 +200,7 @@ export default function EducationModelsPage() {
         });
 
         // 履歴コレクションに新規作成履歴を追加
-        await addDoc(collection(db, "educationModelsHistory"), {
+        await addDoc(collection(getDb(), "educationModelsHistory"), {
           modelId: docRef.id,
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -264,7 +264,7 @@ export default function EducationModelsPage() {
     if (!confirm("このモデルを削除しますか？")) return;
 
     try {
-      await deleteDoc(doc(db, "educationModels", id));
+      await deleteDoc(doc(getDb(), "educationModels", id));
       const filtered = models.filter((m) => m.id !== id);
       setModels(filtered);
       localStorage.setItem("educationStylesHistory", JSON.stringify(filtered));
