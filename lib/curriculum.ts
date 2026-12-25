@@ -164,10 +164,12 @@ export async function selectCurriculumAlignment(
     .map((i) => `${i.id} | ${i.code} | ${i.summary}`)
     .join("\n");
 
+  const isReasoningModel = /^gpt-(5|6)(\.|-|$)/.test(model);
   const completion = await openai.chat.completions.create({
     model,
-    temperature: 0,
-    max_tokens: 200,
+    ...(isReasoningModel
+      ? { reasoning_effort: "low", max_completion_tokens: 2000 }
+      : { temperature: 0, max_tokens: 200 }),
     response_format: { type: "json_object" },
     messages: [
       {

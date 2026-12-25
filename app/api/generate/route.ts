@@ -78,7 +78,7 @@ function pickModel(): string {
   return (
     (process.env.OPENAI_MODEL || "").trim() ||
     (process.env.OPENAI_BASE_MODEL || "").trim() ||
-    "gpt-4o-2024-08-06"
+    "gpt-6.2-sol"
   );
 }
 
@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
   const temperature = Number(process.env.GENERATE_TEMPERATURE ?? 0.4);
   const maxTokens = process.env.GENERATE_MAX_TOKENS
     ? Number(process.env.GENERATE_MAX_TOKENS)
-    : Math.min(8000, Math.max(3200, Math.floor(Number(body?.hours ?? 0) || extractHoursFromPrompt(prompt) || 1) * 1200));
+    : Math.min(16000, Math.max(8000, Math.floor(Number(body?.hours ?? 0) || extractHoursFromPrompt(prompt) || 1) * 1200 + 4000));
 
   const hoursFromBody = Number(body?.hours ?? 0); // いまClientは送ってないが、将来のために対応
   const hoursFromPrompt = extractHoursFromPrompt(prompt);
@@ -326,10 +326,12 @@ export async function POST(request: NextRequest) {
     },
   };
   const callOnce = async (userContent: string, strictSchema: boolean) => {
+    const isReasoningModel = /^gpt-(5|6)(\.|-|$)/.test(model);
     const resp = await openai.chat.completions.create({
       model,
-      temperature,
-      max_tokens: maxTokens,
+      ...(isReasoningModel
+        ? { reasoning_effort: "medium" as const, max_completion_tokens: maxTokens }
+        : { temperature, max_tokens: maxTokens }),
       response_format: strictSchema
         ? {
             type: "json_schema",
