@@ -20,3 +20,4 @@ dist/serviceAccount.json
 
 # Gitのミラーリポジトリフォルダ（今回の状況に合わせて除外）
 koku-lesson-deploy-mirror.git/
+finetune_out/
