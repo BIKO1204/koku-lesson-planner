@@ -1,5 +1,4 @@
 // /lib/collections.ts
-export type FineTuneTarget = "plan" | "practice";
 
 /** 授業案（lesson_plans_*） */
 export const LESSON_PLAN_COLLECTIONS = [
@@ -44,9 +43,4 @@ export function normalizeToPracticeCollection(param?: string | null): PracticeRe
     return `practiceRecords_${short}` as PracticeRecordCollection;
   }
   return undefined;
-}
-
-/** fine-tune 用：target から対象コレクション配列を返す */
-export function getTargetCollections(target: FineTuneTarget) {
-  return target === "plan" ? [...LESSON_PLAN_COLLECTIONS] : [...PRACTICE_RECORD_COLLECTIONS];
 }
