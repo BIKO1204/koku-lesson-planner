@@ -3,6 +3,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
+import { getAdminDb } from "@/lib/firebaseAdmin";
 
 export const runtime = "nodejs";
 // 生成は数十秒かかることがあるため、関数の上限を延ばす
@@ -194,6 +195,45 @@ export async function POST(request: NextRequest) {
   const expectedHours = Math.floor(hoursFromBody || hoursFromPrompt || 1);
   if (!Number.isSafeInteger(expectedHours) || expectedHours < 1 || expectedHours > 100) {
     return NextResponse.json({ error: "授業時間数は1〜100の整数で指定してください" }, { status: 400 });
+  }
+
+  // ベータ安全装置: 1ユーザー1日あたりの生成回数上限（管理者は対象外）
+  const isAdminUser =
+    (session.user as any).admin === true || (session.user as any).role === "admin";
+  if (!isAdminUser) {
+    const dailyLimit = Number(process.env.GENERATE_DAILY_LIMIT ?? 20);
+    if (Number.isFinite(dailyLimit) && dailyLimit > 0) {
+      try {
+        const todayJst = new Date(Date.now() + 9 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 10);
+        const usageRef = getAdminDb()
+          .collection("usage")
+          .doc(`${session.user.email}_${todayJst}`);
+        const allowed = await getAdminDb().runTransaction(async (tx) => {
+          const snap = await tx.get(usageRef);
+          const count = snap.exists ? Number(snap.data()?.generateCount ?? 0) : 0;
+          if (count >= dailyLimit) return false;
+          tx.set(
+            usageRef,
+            { generateCount: count + 1, email: session.user!.email, date: todayJst },
+            { merge: true }
+          );
+          return true;
+        });
+        if (!allowed) {
+          return NextResponse.json(
+            {
+              error: `本日の生成回数の上限（${dailyLimit}回）に達しました。明日またお試しください。`,
+            },
+            { status: 429 }
+          );
+        }
+      } catch (e) {
+        // カウンタ障害で生成自体を止めない（ログのみ）
+        console.error("generate usage counter failed", e);
+      }
+    }
   }
 
   let openai: ReturnType<typeof getOpenAI>;
