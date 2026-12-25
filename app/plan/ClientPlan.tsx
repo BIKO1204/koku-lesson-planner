@@ -1812,12 +1812,20 @@ export default function ClientPlan() {
 
             <div id="result-content" style={{ ...cardStyle, backgroundColor: "white", minHeight: "500px", padding: "20px 16px", fontSize: "16px", lineHeight: 1.85, maxWidth: "800px", margin: "0 auto", overflowWrap: "break-word" }}>
               <div style={titleStyle}>授業の概要</div>
-              <p>教科書名：{parsedResult["教科書名"]}</p>
-              <p>学年：{parsedResult["学年"]}</p>
-              <p>ジャンル：{parsedResult["ジャンル"]}</p>
-              <p>教材名：{parsedResult["教材名"] ?? parsedResult["単元名"]}</p>
-              <p>授業時間数：{parsedResult["授業時間数"]}時間</p>
-              <p>育てたい子どもの姿：{parsedResult["育てたい子どもの姿"] || ""}</p>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))",
+                  gap: "8px 24px",
+                }}
+              >
+                <p style={{ margin: 0 }}><strong>教科書名：</strong>{parsedResult["教科書名"]}</p>
+                <p style={{ margin: 0 }}><strong>学年：</strong>{parsedResult["学年"]}</p>
+                <p style={{ margin: 0 }}><strong>ジャンル：</strong>{parsedResult["ジャンル"]}</p>
+                <p style={{ margin: 0 }}><strong>教材名：</strong>{parsedResult["教材名"] ?? parsedResult["単元名"]}</p>
+                <p style={{ margin: 0 }}><strong>授業時間数：</strong>{parsedResult["授業時間数"]}時間</p>
+              </div>
+              <p style={{ marginTop: 12 }}><strong>育てたい子どもの姿：</strong>{parsedResult["育てたい子どもの姿"] || ""}</p>
 
               <div style={{ marginTop: 12 }}>
                 <div style={titleStyle}>単元の目標</div>

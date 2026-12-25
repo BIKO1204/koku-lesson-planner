@@ -761,17 +761,45 @@ export default function HistoryPage() {
                             <div style={{ fontWeight: "bold", marginBottom: 8, fontSize: "1rem" }}>
                               授業の流れ
                             </div>
-                            <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+                            <div style={{ fontSize: "16px", lineHeight: 1.85 }}>
                               {plan.result["授業の流れ"] &&
                                 typeof plan.result["授業の流れ"] === "object" &&
                                 Object.entries(plan.result["授業の流れ"])
                                   .sort((a, b) => extractStepNumber(a[0]) - extractStepNumber(b[0]))
                                   .map(([key, val], i) => (
-                                    <li key={`授業の流れ-${plan.id}-${key}-${i}`}>
-                                      <strong>{key}：</strong> {String(val)}
-                                    </li>
+                                    <div
+                                      key={`授業の流れ-${plan.id}-${key}-${i}`}
+                                      style={{
+                                        borderLeft: "4px solid #4CAF50",
+                                        backgroundColor: "#fff",
+                                        borderRadius: 8,
+                                        padding: "12px 16px",
+                                        marginTop: 12,
+                                        overflowWrap: "break-word",
+                                      }}
+                                    >
+                                      <div style={{ fontWeight: "bold", marginBottom: 8 }}>{key}</div>
+                                      {String(val)
+                                        .split(/\n+/)
+                                        .filter((line) => line.trim())
+                                        .map((line, j) => {
+                                          const m = line.match(/^【([^】]+)】(.*)$/);
+                                          return (
+                                            <p key={j} style={{ margin: "0 0 10px", lineHeight: 1.85 }}>
+                                              {m ? (
+                                                <>
+                                                  <strong style={{ color: "#2e7d32" }}>【{m[1]}】</strong>
+                                                  {m[2]}
+                                                </>
+                                              ) : (
+                                                line
+                                              )}
+                                            </p>
+                                          );
+                                        })}
+                                    </div>
                                   ))}
-                            </ul>
+                            </div>
                           </div>
                         </>
                       )}
