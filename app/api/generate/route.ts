@@ -325,7 +325,19 @@ export async function POST(request: NextRequest) {
       },
     },
   };
-  const callOnce = async (userContent: string, strictSchema: boolean) => {
+  const callOnce = async (userContent: string, strictSchema: boolean, keys: string[] = hourKeys) => {
+    const callSchema = {
+      ...JSON_SCHEMA,
+      properties: {
+        ...JSON_SCHEMA.properties,
+        "授業の流れ": {
+          type: "object",
+          properties: Object.fromEntries(keys.map((key) => [key, { type: "string" }])),
+          required: keys,
+          additionalProperties: false,
+        },
+      },
+    };
     const isReasoningModel = /^gpt-(5|6)(\.|-|$)/.test(model);
     const resp = await openai.chat.completions.create({
       model,
@@ -335,7 +347,7 @@ export async function POST(request: NextRequest) {
       response_format: strictSchema
         ? {
             type: "json_schema",
-            json_schema: { name: "LessonPlan", strict: true, schema },
+            json_schema: { name: "LessonPlan", strict: true, schema: callSchema },
           }
         : { type: "json_object" },
       messages: [
@@ -362,15 +374,33 @@ export async function POST(request: NextRequest) {
   };
 
   try {
-    // 1st（厳格スキーマ）
-    const text1 = await callOnce(prompt, true);
-    let obj = parseJson(text1);
+    // 1st（厳格スキーマ）。長時間単元は関数タイムアウト回避のため分割して並行生成する
+    let obj: any;
+    if (expectedHours >= 6) {
+      const chunks: string[][] = [];
+      for (let i = 0; i < hourKeys.length; i += 4) chunks.push(hourKeys.slice(i, i + 4));
+      const parts = await Promise.all(
+        chunks.map(async (keys) => {
+          const text = await callOnce(
+            `${prompt}\n\n【分割生成の指定】今回は「授業の流れ」の ${keys.join("、")} だけを作成してください。他の時間目は出力しないでください。単元全体の流れ（全${expectedHours}時間）の中での位置づけを踏まえてください。`,
+            true,
+            keys
+          );
+          return parseJson(text);
+        })
+      );
+      obj = parts[0];
+      obj["授業の流れ"] = Object.assign({}, ...parts.map((part: any) => part?.["授業の流れ"] ?? {}));
+    } else {
+      const text1 = await callOnce(prompt, true);
+      obj = parseJson(text1);
+    }
 
     obj = normalizeKeysAndShapes(obj, expectedHours);
     obj = ensureFlowKeys(obj, expectedHours);
 
     // 欠け・分量不足があるなら、その時間目だけを書き直す2nd → マージ
-    const miss = thinFlowKeys(obj, expectedHours);
+    const miss = expectedHours >= 6 ? [] : thinFlowKeys(obj, expectedHours);
     if (miss.length > 0) {
       const repairPrompt = `
 以下は授業案JSONの途中結果です。
