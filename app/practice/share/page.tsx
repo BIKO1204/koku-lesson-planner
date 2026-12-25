@@ -1283,34 +1283,6 @@ export default function PracticeSharePage() {
                       <a href={`/teacher?id=${teacherIds[r.author]}`}>{r.authorName?.trim() ? r.authorName : "匿名"}</a>
                     ) : (r.authorName?.trim() ? r.authorName : "匿名")}
                   </p>
-                  {(() => {
-                    const likeKey = `practiceRecords_${r.modelType}:${r.lessonId}`;
-                    const like = likes[likeKey] || { count: 0, liked: false };
-                    return (
-                      <button
-                        type="button"
-                        aria-pressed={like.liked}
-                        onClick={async () => {
-                          const res = await fetch("/api/likes", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ collection: `practiceRecords_${r.modelType}`, recordId: r.lessonId }),
-                          });
-                          const data = await res.json().catch(() => ({}));
-                          if (res.ok) setLikes((prev) => ({ ...prev, [likeKey]: { count: data.count, liked: data.liked } }));
-                        }}
-                        style={{
-                          minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: "pointer",
-                          border: "1px solid var(--keisen)",
-                          background: like.liked ? "var(--shu)" : "var(--surface, #fff)",
-                          color: like.liked ? "#FAF6EE" : "inherit",
-                          fontWeight: "bold", marginBottom: 8,
-                        }}
-                      >
-                        いいね {like.count}
-                      </button>
-                    );
-                  })()}
 
                   {isAuthor && (
                     <button onClick={() => handleEdit(r.lessonId)} style={editBtnStyle} title="投稿者のみ編集できます">
