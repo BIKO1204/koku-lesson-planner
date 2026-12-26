@@ -192,6 +192,6 @@ const BADGES: { icon: string; name: string; need: number; unit: string; value: (
   { icon: "⭐", name: "いいね1000", need: 1000, unit: "", value: (d) => d.likeTotal },
   { icon: "🔖", name: "保存1件", need: 1, unit: "件", value: (d) => d.favorites?.length ?? 0 },
   { icon: "🗂️", name: "保存5件", need: 5, unit: "件", value: (d) => d.favorites?.length ?? 0 },
-  { icon: "✍️", name: "自己紹介記入", need: 1, unit: "", value: (d) => (d.profile.intro ? 1 : 0) },
-  { icon: "🐾", name: "アイコン設定", need: 1, unit: "", value: (d) => (d.profile.icon ? 1 : 0) },
+  { icon: "✍️", name: "自己紹介記入", need: 1, unit: "", value: (d) => (d.profile?.intro ? 1 : 0) },
+  { icon: "🐾", name: "アイコン設定", need: 1, unit: "", value: (d) => (d.profile?.icon ? 1 : 0) },
 ];
