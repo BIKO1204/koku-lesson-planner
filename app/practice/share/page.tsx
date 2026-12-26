@@ -878,14 +878,14 @@ export default function PracticeSharePage() {
 
       document.body.appendChild(tempDiv);
 
-      const scale = isSmallDevice ? 2.0 : 2.6;
+      const scale = 2;
 
       await html2pdf()
         .from(tempDiv)
         .set({
           margin: 10,
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          html2canvas: { scale, useCORS: true },
+          html2canvas: { scale, useCORS: true, backgroundColor: "#FFFDF7", logging: false },
           pagebreak: { mode: ["css", "legacy"], avoid: [".h2pdf-avoid"] },
         })
         .save(filename);

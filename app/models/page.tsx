@@ -213,6 +213,9 @@ export default function EducationModelsPage() {
           childFocus: form.childFocus.trim(),
           creatorName: form.creatorName.trim(),
           creatorId: userId,
+          // 作成画面経由の旧データには isShared が無い場合がある。
+          // 更新時に補わないとルール側の必須チェックで保存が弾かれるため、明示する。
+          isShared: target.isShared ?? true,
           updatedAt: now,
         });
 
@@ -297,7 +300,7 @@ export default function EducationModelsPage() {
       return true;
     } catch (e) {
       console.error("Firestore保存エラー", e);
-      setError("保存に失敗しました。");
+      setError(`保存に失敗しました。（${(e as any)?.code || "不明なエラー"}）`);
       return false;
     }
   };

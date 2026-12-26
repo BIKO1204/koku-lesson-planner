@@ -106,7 +106,7 @@ function TimelineItem({ date, children }: { date: string; children: React.ReactN
           borderLeft: "4px solid var(--ai)",
           paddingLeft: 12,
           flexGrow: 1,
-          backgroundColor: "var(--kinari)",
+          backgroundColor: "#FFFDF7",
           borderRadius: 8,
           paddingTop: 12,
           paddingBottom: 12,
@@ -190,7 +190,7 @@ async function exportPdf(rootId: string, filename: string) {
       scale: 2,
       useCORS: true,
       logging: false,
-      backgroundColor: "var(--kinari)",
+      backgroundColor: "#FFFDF7",
       scrollY: 0,
     },
     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
@@ -227,13 +227,14 @@ function PortfolioEditor({
   const handleSave = async () => {
     setSaving(true);
     try {
+      // Firestore は undefined を受け付けないため、未入力項目は送らない
       const payload: Partial<EducationHistory> = {
-        triggerType: triggerType || undefined,
-        triggerText: triggerText || undefined,
-        reason: reason || undefined,
-        reflection: reflection || undefined,
         portfolioUpdatedAt: serverTimestamp(),
       };
+      if (triggerType) payload.triggerType = triggerType;
+      if (triggerText) payload.triggerText = triggerText;
+      if (reason) payload.reason = reason;
+      if (reflection) payload.reflection = reflection;
       await updateDoc(doc(getDb(), "educationModelsHistory", data.id), payload as any);
       onSaved(payload);
     } catch (e) {
@@ -745,7 +746,7 @@ const menuWrapperStyle: CSSProperties = {
   width: "80vw",
   maxWidth: 280,
   height: "calc(100vh - 56px)",
-  backgroundColor: "var(--kinari)",
+  backgroundColor: "#FFFDF7",
   boxShadow: "2px 0 5px rgba(0,0,0,0.3)",
   transition: "transform 0.3s ease",
   zIndex: 999,

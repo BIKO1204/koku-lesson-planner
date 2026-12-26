@@ -342,6 +342,32 @@ export default function PracticeHistoryPage() {
     }
   }
 
+  // 共有解除（共有ONの記録を共有版から外す）
+  async function handleUnshare(rec: PracticeRecord) {
+    const short = normalizeModelType(rec.modelType || "reading");
+    const coll = `practiceRecords_${short}`;
+    if (!confirm("この実践記録の共有を解除しますか？\n（共有版実践記録から外れます。記録自体は残ります）")) return;
+
+    setSharingId(rec.lessonId);
+    try {
+      await setDoc(
+        doc(getDb(), coll, rec.lessonId),
+        {
+          isShared: false,
+          shared: false,
+        },
+        { merge: true }
+      );
+      setRecords((prev) => prev.map((r) => (r.lessonId === rec.lessonId ? { ...r, isShared: false } : r)));
+      alert("共有を解除しました。");
+    } catch (e) {
+      console.error(e);
+      alert("共有解除に失敗しました。");
+    } finally {
+      setSharingId(null);
+    }
+  }
+
   // --- スタイル群 ---
   const navBarStyle: CSSProperties = {
     position: "fixed",
@@ -601,7 +627,7 @@ export default function PracticeHistoryPage() {
                 r.modelType || "reading"
               )}`;
 
-              const scaleVal = isSmallDevice() ? 2.2 : 2.6;
+              const scaleVal = 2;
 
               return (
                 <article key={r.lessonId} style={cardStyle}>
@@ -784,7 +810,7 @@ export default function PracticeHistoryPage() {
                               margin: [5, 5, 5, 5],
                               filename: `${sanitizeFilename(r.lessonTitle)}.pdf`,
                               jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                              html2canvas: { useCORS: true, scale: scaleVal },
+                              html2canvas: { useCORS: true, scale: scaleVal, backgroundColor: "#FFFDF7", logging: false },
                               pagebreak: { mode: ["css", "legacy", "avoid-all"] },
                             })
                             .save();
@@ -804,6 +830,18 @@ export default function PracticeHistoryPage() {
                         title="実践記録の基本情報から授業案を再作成します"
                       >
                         {restoringId === r.lessonId ? "復元中..." : "授業案を復元"}
+                      </button>
+                    )}
+
+                    {/* 共有解除ボタン（共有中のとき表示） */}
+                    {r.isShared === true && (
+                      <button
+                        onClick={() => handleUnshare(r)}
+                        style={shareBtn}
+                        disabled={sharingId === r.lessonId}
+                        title="共有版実践記録から外します"
+                      >
+                        {sharingId === r.lessonId ? "解除中..." : "共有を解除"}
                       </button>
                     )}
 
