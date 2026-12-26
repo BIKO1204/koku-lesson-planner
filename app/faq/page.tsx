@@ -1,12 +1,12 @@
 // pages/faq.tsx
 import Icon from "@/components/Icons";
 export default function FAQPage() {
-  const VERSION = "2025-09-04.2";
-  const UPDATED = "2025年9月4日";
+  const VERSION = "2026-12-26.1";
+  const UPDATED = "2026年12月26日";
   return (
     <main style={{ maxWidth: 800, margin: "auto", padding: "2rem" }}>
       <h1 className="font-mincho">
-        <Icon name="question" size={26} />         よくある質問（研究利用）{" "}
+        <Icon name="question" size={26} />         よくある質問{" "}
         <small style={{ fontSize: 14, color: "var(--sumi-soft)" }}>
           v{VERSION}（最終更新：{UPDATED}）
         </small>
@@ -29,7 +29,7 @@ export default function FAQPage() {
           <li><strong>表示名はニックネームに統一。</strong>実名や「匿名」表記は使用しません。</li>
           <li>コメントは<strong>ニックネームと本文が必須</strong>です。</li>
           <li>児童個人情報や学校の内部情報は投稿しないでください。PDFや画像は<strong>匿名化</strong>（本文・目次・ヘッダー/フッター・ファイル名・プロパティ等）を徹底。</li>
-          <li>保存データは、<strong>運営者の管理環境内</strong>で匿名化・統計化のうえ研究・品質改善に利用します。<strong>外部の会社への原データ提供は行いません。</strong></li>
+          <li>保存データは、<strong>運営者の管理環境内</strong>で匿名化・統計化のうえ品質改善・統計分析のために匿名化して利用する場合があります。<strong>外部の会社への原データ提供は行いません。</strong></li>
           <li>暗号化バックアップを<strong>最大30日</strong>保持。復旧は<strong>ベストエフォート</strong>（完全復旧は保証されません）。重要な資料はPDF等で<strong>自己バックアップ</strong>してください。</li>
         </ul>
         <p style={{ fontSize: 13, marginTop: 8 }}>
@@ -51,8 +51,8 @@ export default function FAQPage() {
 
       {/* Q3 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2 className="font-mincho"><strong>Q3:</strong> 研究ではどのように使われますか？</h2>
-        <p>保存データは運営者の管理環境内で匿名化・統計化され、研究の分析・評価・学術的成果作成や品質改善に利用されます。成果公表は個人・学校・投稿が特定されない統計・傾向・匿名事例の範囲です。</p>
+        <h2 className="font-mincho"><strong>Q3:</strong> データはどのように使われますか？</h2>
+        <p>保存データは運営者の管理環境内で匿名化・統計化され、品質改善・統計分析のために匿名化して利用する場合があります。モデル学習への提供は任意の同意（初期設定はオフ）で、本人が切り替えた場合のみ行います。</p>
       </section>
 
       {/* Q4 */}
@@ -69,14 +69,14 @@ export default function FAQPage() {
 
       {/* Q6 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2 className="font-mincho"><strong>Q6:</strong> 研究参加をやめたい/同意を撤回したい。</h2>
-        <p>アプリ内の「お問い合わせフォーム」から申請してください。今後の研究利用は停止されますが、既公表の成果・既に構築済みモデルから個別影響を完全に除去することは技術的に困難な場合があります。</p>
+        <h2 className="font-mincho"><strong>Q6:</strong> 利用をやめたい/同意を撤回したい。</h2>
+        <p>アプリ内の「お問い合わせフォーム」から申請してください。今後の利用は停止されます。</p>
       </section>
 
       {/* Q7 */}
       <section style={{ margin: "2rem 0" }}>
         <h2 className="font-mincho"><strong>Q7:</strong> 外部企業へデータは提供されますか？</h2>
-        <p>研究・品質改善の処理は運営者の管理環境内で実施します。<strong>外部の会社に原データを渡して学習させることはしません。</strong>クラウド等の委託は守秘義務と安全管理契約の下で行います。</p>
+        <p>品質改善・統計分析の処理は運営者の管理環境内で実施します。<strong>外部の会社に原データを渡して学習させることはしません。</strong>クラウド等の委託は守秘義務と安全管理契約の下で行います。</p>
       </section>
 
       {/* Q8 */}
@@ -87,7 +87,7 @@ export default function FAQPage() {
 
       {/* Q9 */}
       <section style={{ margin: "2rem 0" }}>
-        <h2 className="font-mincho"><strong>Q9:</strong> 誰かの投稿を研究成果にそのまま載せますか？</h2>
+        <h2 className="font-mincho"><strong>Q9:</strong> 誰かの投稿をそのまま公表しますか？</h2>
         <p>特定の個人・学校・投稿が識別される形では公表しません。公表は匿名化された統計・傾向・個別特定不可能な事例に限ります。</p>
       </section>
 

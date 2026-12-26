@@ -1044,7 +1044,7 @@ export default function PracticeSharePage() {
         </div>
       </div>
 
-      {/* ▼ 研究参加者向けの説明 */}
+      {/* ▼ 利用者向けの説明 */}
       <section
         style={{
           margin: "12px auto 16px",
@@ -1076,11 +1076,11 @@ export default function PracticeSharePage() {
             児童を特定できる情報や学校の内部資料はアップロード禁止です。
           </li>
           <li>
-            保存データは<strong>運営者の管理環境内</strong>で匿名化・統計化のうえ研究・品質改善に利用されます。
+            保存データは<strong>運営者の管理環境内</strong>で匿名化・統計化のうえ品質改善・統計分析のために匿名化して利用される場合があります。
             <strong>外部の会社に原データを渡して学習させることはありません。</strong>
           </li>
           <li>
-            障害対策の暗号化バックアップを<strong>最大30日</strong>保持（復旧はベストエフォート／完全復旧は保証されません）。
+            バックアップの保持期間は運用により異なり、復旧はベストエフォートです（完全復旧は保証されません）。
             重要資料はPDF等で<strong>自己バックアップ</strong>してください。
           </li>
         </ul>
