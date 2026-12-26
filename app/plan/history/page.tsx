@@ -586,7 +586,7 @@ export default function HistoryPage() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {sortedPlans.map((plan) => {
-              const scaleVal = isSmallDevice() ? 2.2 : 2.6;
+              const scaleVal = 2;
 
               return (
                 <article
@@ -885,14 +885,14 @@ export default function HistoryPage() {
                         import("html2pdf.js").then(({ default: html2pdf }) => {
                           const el = document.getElementById(`plan-${plan.id}`);
                           if (!el) return alert("PDF化用の要素が見つかりませんでした。");
-                          const scaleVal = isSmallDevice() ? 2.2 : 2.6;
+                          const scaleVal = 2;
                           html2pdf()
                             .from(el)
                             .set({
                               margin: [5, 5, 5, 5],
                               filename: `${sanitizeFilename(plan.unit || plan.subject)}.pdf`,
                               jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-                              html2canvas: { useCORS: true, scale: scaleVal },
+                              html2canvas: { useCORS: true, scale: scaleVal, backgroundColor: "#FFFDF7", logging: false },
                               pagebreak: { mode: ["css", "legacy", "avoid-all"] },
                             })
                             .save();

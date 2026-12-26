@@ -26,6 +26,7 @@ type EducationModel = {
   updatedAt: string;
   creatorId: string;
   creatorName: string;
+  isShared?: boolean;
 };
 
 export default function EducationModelsPage() {
@@ -149,6 +150,7 @@ export default function EducationModelsPage() {
       if (editId) {
         // 既存モデルの更新
         const docRef = doc(getDb(), "educationModels", editId);
+        const target = models.find((m) => m.id === editId);
         await updateDoc(docRef, {
           name: form.name.trim(),
           philosophy: form.philosophy.trim(),
@@ -157,6 +159,8 @@ export default function EducationModelsPage() {
           childFocus: form.childFocus.trim(),
           creatorName: form.creatorName.trim(),
           creatorId: userId,
+          // 旧データには isShared が無い場合があるため更新時に補う
+          isShared: target?.isShared ?? true,
           updatedAt: now,
         });
 
@@ -196,6 +200,7 @@ export default function EducationModelsPage() {
           childFocus: form.childFocus.trim(),
           creatorName: form.creatorName.trim(),
           creatorId: userId,
+          isShared: true,
           updatedAt: now,
         });
 
@@ -247,7 +252,7 @@ export default function EducationModelsPage() {
       return true;
     } catch (e) {
       console.error("Firestore保存エラー", e);
-      setError("保存に失敗しました。");
+      setError(`保存に失敗しました。（${(e as any)?.code || "不明なエラー"}）`);
       setSuccessMessage("");
       setBtnPressed(false);
       return false;
