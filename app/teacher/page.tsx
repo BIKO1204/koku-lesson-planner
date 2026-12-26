@@ -67,8 +67,7 @@ function TeacherInner() {
             <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.7 }}>
               投稿・いいね・保存でもらえる称号です。点線は未獲得です。
             </p>
-          </details>
-          <p style={{ margin: "8px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 6 }}>
+            <p style={{ margin: "8px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 6 }}>
             {BADGES.map((b) => {
               const got = b.value(data) >= b.need;
               return (
@@ -77,7 +76,8 @@ function TeacherInner() {
                 </span>
               );
             })}
-          </p>
+            </p>
+          </details>
         </div>
       </div>
 
