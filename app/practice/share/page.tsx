@@ -1295,12 +1295,13 @@ export default function PracticeSharePage() {
                     実践開始日: {r.practiceDate ? r.practiceDate.substring(0, 10) : "－"}
                   </p>
                   <p style={authorNameStyle}>
+                    作成者: {r.authorName?.trim() ? r.authorName : "匿名"}{" "}
                     {r.author && teacherIds[r.author] ? (
                       <a href={`/teacher?id=${teacherIds[r.author]}`} style={authorChipStyle}
                         aria-label={`${r.authorName?.trim() ? r.authorName : "匿名"}の紹介ページへ`}>
-                        🐱 {r.authorName?.trim() ? r.authorName : "匿名"}の紹介 ›
+                        紹介を見る ›
                       </a>
-                    ) : <>作成者: {r.authorName?.trim() ? r.authorName : "匿名"}</>}
+                    ) : null}
                   </p>
 
                   {isAuthor && (
