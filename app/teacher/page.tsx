@@ -62,11 +62,13 @@ function TeacherInner() {
           </p>
           {data.profile?.grades && <p style={{ margin: "4px 0 0" }}>担当・得意な学年：{data.profile.grades}</p>}
           {data.profile?.intro && <p style={{ margin: "4px 0 0", lineHeight: 1.8 }}>{data.profile.intro}</p>}
-          <p style={{ margin: "12px 0 0", fontWeight: "bold" }}>バッジ</p>
-          <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.7 }}>
-            投稿・いいね・保存の節目でもらえる称号です。点線のバッジは未獲得で、獲得まであと何件かを表示しています。集めるほど紹介ページがにぎやかになります。
-          </p>
-          <p style={{ margin: "8px 0 0", display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <details style={{ marginTop: 12 }}>
+            <summary style={{ fontWeight: "bold", cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>バッジ（説明を見る）</summary>
+            <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.7 }}>
+              投稿・いいね・保存の節目でもらえる称号です。点線のバッジは未獲得で、獲得まであと何件かを表示しています。集めるほど紹介ページがにぎやかになります。
+            </p>
+          </details>
+          <p style={{ margin: "8px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 6 }}>
             {BADGES.map((b) => {
               const got = b.value(data) >= b.need;
               return (
