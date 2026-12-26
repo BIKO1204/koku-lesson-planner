@@ -3,6 +3,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 import { requireAllowedUser } from "@/lib/allowedUsers";
+import { getPlanForEmail, generateMonthlyLimitForPlan } from "@/lib/plan";
 import { getOpenAI, OpenAIConfigError, OPENAI_CONFIG_ERROR_MESSAGE } from "@/lib/openai";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { selectCurriculumAlignment } from "@/lib/curriculum";
@@ -214,11 +215,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "授業時間数は1〜100の整数で指定してください" }, { status: 400 });
   }
 
-  // ベータ安全装置: 1ユーザー1日あたりの生成回数上限（管理者は対象外）
+  // ベータ安全装置: 1ユーザー1か月あたりの生成回数上限（管理者は対象外）
+  // プラン別: free は月5回（GENERATE_MONTHLY_LIMIT で上書き可）、paid は月30回
   const isAdminUser =
     (session!.user as any).admin === true || (session!.user as any).role === "admin";
   if (!isAdminUser) {
-    const monthlyLimit = Number(process.env.GENERATE_MONTHLY_LIMIT ?? 5);
+    const plan = await getPlanForEmail(session!.user!.email);
+    const monthlyLimit = generateMonthlyLimitForPlan(plan);
     if (Number.isFinite(monthlyLimit) && monthlyLimit > 0) {
       try {
         const monthJst = new Date(Date.now() + 9 * 60 * 60 * 1000)

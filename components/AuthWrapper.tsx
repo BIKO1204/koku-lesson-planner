@@ -23,6 +23,7 @@ const MENU_LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: "/models/create", label: "新しい教育観モデルを作成する", icon: "modelCreate" },
   { href: "/models", label: "教育観モデルを一覧で見る", icon: "modelList" },
   { href: "/models/history", label: "教育観モデル履歴を見る", icon: "history" },
+  { href: "/pricing", label: "料金プラン", icon: "doc" },
   { href: "/contact", label: "お問い合わせ", icon: "mail" },
   { href: "/terms", label: "利用規約", icon: "doc" },
   { href: "/privacy", label: "プライバシーポリシー", icon: "shield" },
@@ -53,7 +54,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
   const pathname = usePathname() ?? ""; // nullの場合は空文字列を代入
 
   // 認証不要ページのパス（トップ・規約等は未ログインで閲覧可。本体機能は招待制のまま）
-  const noAuthPaths = ["/", "/welcome", "/login", "/terms", "/privacy", "/faq", "/contact", "/chatbot"];
+  const noAuthPaths = ["/", "/welcome", "/login", "/terms", "/privacy", "/faq", "/contact", "/chatbot", "/pricing", "/tokushoho"];
 
   useEffect(() => {
     if (status === "unauthenticated" && !noAuthPaths.includes(pathname)) {
