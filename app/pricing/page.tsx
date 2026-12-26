@@ -4,7 +4,7 @@ import Icon from "@/components/Icons";
 
 const ROWS: { label: string; free: string; paid: string }[] = [
   { label: "月額料金", free: "0円", paid: "490円" },
-  { label: "AIによる授業案生成", free: "月5回まで", paid: "月30回まで" },
+  { label: "AIによる授業案生成", free: "月10回まで", paid: "月30回まで" },
   { label: "共有された実践記録の閲覧", free: "一覧・概要を閲覧できます", paid: "全文を閲覧できます" },
   { label: "詳細検索", free: "―", paid: "利用できます" },
   { label: "コメント", free: "閲覧のみ", paid: "投稿できます" },

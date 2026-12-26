@@ -109,7 +109,7 @@ export default function TermsPage() {
       <section style={{ margin: "2rem 0" }}>
         <h2 className="font-mincho"><strong>第8条（AI生成と回数上限）</strong></h2>
         <ol>
-          <li>AIによる授業案生成は、無料プランでは<strong>月5回まで</strong>利用できます（ベータ期間中は予告なく変更される場合があります）。</li>
+          <li>AIによる授業案生成は、無料プランでは<strong>月10回まで</strong>利用できます（ベータ期間中は予告なく変更される場合があります）。</li>
           <li>回数は<strong>生成が成功したときに1回消費</strong>されます。生成に失敗した場合は消費されません。</li>
           <li>
             AI生成物は授業づくりの<strong>たたき台</strong>であり、運営者はその<strong>正確性・完全性・教育的適合性を保証しません</strong>。

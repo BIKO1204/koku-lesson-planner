@@ -216,7 +216,7 @@ export async function POST(request: NextRequest) {
   }
 
   // ベータ安全装置: 1ユーザー1か月あたりの生成回数上限（管理者は対象外）
-  // プラン別: free は月5回（GENERATE_MONTHLY_LIMIT で上書き可）、paid は月30回
+  // プラン別: free は月10回（GENERATE_MONTHLY_LIMIT で上書き可）、paid は月30回
   const isAdminUser =
     (session!.user as any).admin === true || (session!.user as any).role === "admin";
   // 生成が最終的に失敗したら消費した1回を戻す（成功時のみ消費）

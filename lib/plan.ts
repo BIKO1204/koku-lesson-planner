@@ -8,7 +8,7 @@ import { teacherIdOf } from "@/lib/teacherId";
 export type Plan = "free" | "paid";
 
 export const PLAN_LIMITS: Record<Plan, { generateMonthly: number }> = {
-  free: { generateMonthly: 5 },
+  free: { generateMonthly: 10 },
   paid: { generateMonthly: 30 },
 };
 
