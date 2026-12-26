@@ -56,19 +56,17 @@ function TeacherInner() {
           fontSize: ANIMAL_ICONS[currentIcon] ? 38 : 20, fontWeight: "bold",
         }}>{ANIMAL_ICONS[currentIcon]?.emoji || ICON_LABELS[currentIcon] || "🐱"}</div>
         <div>
-          <h1 className="font-mincho" style={{ margin: 0, fontSize: 26 }}>{displayName}</h1>
+          <h1 className="font-mincho" style={{ margin: 0, fontSize: 26, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            {displayName}
+            {BADGES.filter((b) => b.value(data) >= b.need).map((b) => (
+              <span key={b.name} style={{ ...badgeStyle, fontSize: 13 }}>{b.icon} {b.name}</span>
+            ))}
+          </h1>
           <p style={{ margin: "6px 0 0", color: "var(--sumi-soft)" }}>
             共有した授業案 {data.postCount}件　いいね合計 {data.likeTotal}
           </p>
           {data.profile?.grades && <p style={{ margin: "4px 0 0" }}>担当・得意な学年：{data.profile.grades}</p>}
           {data.profile?.intro && <p style={{ margin: "4px 0 0", lineHeight: 1.8 }}>{data.profile.intro}</p>}
-          {BADGES.some((b) => b.value(data) >= b.need) && (
-            <p style={{ margin: "8px 0 0", display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {BADGES.filter((b) => b.value(data) >= b.need).map((b) => (
-                <span key={b.name} style={badgeStyle}>{b.icon} {b.name}</span>
-              ))}
-            </p>
-          )}
           <details style={{ marginTop: 12 }}>
             <summary style={{ fontWeight: "bold", cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>バッジ（説明を見る）</summary>
             <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.7 }}>
