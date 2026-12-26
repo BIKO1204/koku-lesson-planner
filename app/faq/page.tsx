@@ -24,7 +24,7 @@ export default function FAQPage() {
       >
         <h2 className="font-mincho" style={{ marginTop: 0 }}>最初に読んでほしいこと</h2>
         <ul>
-          <li><strong>共有の範囲は研究参加者（ログインユーザー）間のみ。</strong>一般公開はされません。</li>
+          <li><strong>共有の範囲は利用者（ログインした先生）間のみ。</strong>一般公開はされません。</li>
           <li>共有は<strong>任意</strong>です。公開したくない場合は「共有から外す」で当ページから非表示にできます。</li>
           <li><strong>表示名はニックネームに統一。</strong>実名や「匿名」表記は使用しません。</li>
           <li>コメントは<strong>ニックネームと本文が必須</strong>です。</li>
@@ -40,7 +40,7 @@ export default function FAQPage() {
       {/* Q1 */}
       <section style={{ margin: "2rem 0" }}>
         <h2 className="font-mincho"><strong>Q1:</strong> 誰が閲覧できますか？</h2>
-        <p>研究参加者としてログインしているユーザーのみが閲覧できます。一般公開は行いません。</p>
+        <p>利用者としてログインしている先生のみが閲覧できます。一般公開は行いません。</p>
       </section>
 
       {/* Q2 */}
