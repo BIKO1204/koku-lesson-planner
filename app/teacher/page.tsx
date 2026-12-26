@@ -62,6 +62,13 @@ function TeacherInner() {
           </p>
           {data.profile?.grades && <p style={{ margin: "4px 0 0" }}>担当・得意な学年：{data.profile.grades}</p>}
           {data.profile?.intro && <p style={{ margin: "4px 0 0", lineHeight: 1.8 }}>{data.profile.intro}</p>}
+          {BADGES.some((b) => b.value(data) >= b.need) && (
+            <p style={{ margin: "8px 0 0", display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {BADGES.filter((b) => b.value(data) >= b.need).map((b) => (
+                <span key={b.name} style={badgeStyle}>{b.icon} {b.name}</span>
+              ))}
+            </p>
+          )}
           <details style={{ marginTop: 12 }}>
             <summary style={{ fontWeight: "bold", cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>バッジ（説明を見る）</summary>
             <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.7 }}>
