@@ -65,7 +65,7 @@ function TeacherInner() {
           <details style={{ marginTop: 12 }}>
             <summary style={{ fontWeight: "bold", cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>バッジ（説明を見る）</summary>
             <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.7 }}>
-              投稿・いいね・保存の節目でもらえる称号です。点線のバッジは未獲得で、獲得まであと何件かを表示しています。集めるほど紹介ページがにぎやかになります。
+              投稿・いいね・保存でもらえる称号です。点線は未獲得です。
             </p>
           </details>
           <p style={{ margin: "8px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 6 }}>
