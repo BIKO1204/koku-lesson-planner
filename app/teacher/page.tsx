@@ -178,7 +178,7 @@ const badgeLockedStyle: React.CSSProperties = {
   fontSize: 13, color: "var(--sumi-soft)", background: "transparent",
 };
 
-const BADGES: { icon: string; name: string; need: number; unit: string; value: (d: TeacherData) => number }[] = [
+const BADGES: { icon: string; name: string; need: number; unit: string; value: (d: any) => number }[] = [
   { icon: "🌱", name: "初投稿", need: 1, unit: "件", value: (d) => d.postCount },
   { icon: "📝", name: "投稿5件", need: 5, unit: "件", value: (d) => d.postCount },
   { icon: "📚", name: "投稿10件", need: 10, unit: "件", value: (d) => d.postCount },
