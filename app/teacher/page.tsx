@@ -62,13 +62,17 @@ function TeacherInner() {
           </p>
           {data.profile?.grades && <p style={{ margin: "4px 0 0" }}>担当・得意な学年：{data.profile.grades}</p>}
           {data.profile?.intro && <p style={{ margin: "4px 0 0", lineHeight: 1.8 }}>{data.profile.intro}</p>}
+          <p style={{ margin: "12px 0 0", fontWeight: "bold" }}>バッジ</p>
+          <p style={{ margin: "2px 0 0", fontSize: 14, lineHeight: 1.7 }}>
+            投稿やいいねの節目でもらえる称号です。初投稿（共有1件）、投稿5件、投稿10件、いいね合計10・50・100で表示されます。
+          </p>
           <p style={{ margin: "8px 0 0", display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {data.postCount >= 1 && <span style={badgeStyle}>初投稿</span>}
-            {data.postCount >= 5 && <span style={badgeStyle}>投稿5件</span>}
-            {data.postCount >= 10 && <span style={badgeStyle}>投稿10件</span>}
-            {data.likeTotal >= 10 && <span style={badgeStyle}>いいね10</span>}
-            {data.likeTotal >= 50 && <span style={badgeStyle}>いいね50</span>}
-            {data.likeTotal >= 100 && <span style={badgeStyle}>いいね100</span>}
+            <span style={data.postCount >= 1 ? badgeStyle : badgeLockedStyle}>初投稿{data.postCount >= 1 ? "" : "（あと1件）"}</span>
+            <span style={data.postCount >= 5 ? badgeStyle : badgeLockedStyle}>投稿5件{data.postCount >= 5 ? "" : `（あと${5 - data.postCount}件）`}</span>
+            <span style={data.postCount >= 10 ? badgeStyle : badgeLockedStyle}>投稿10件{data.postCount >= 10 ? "" : `（あと${10 - data.postCount}件）`}</span>
+            <span style={data.likeTotal >= 10 ? badgeStyle : badgeLockedStyle}>いいね10{data.likeTotal >= 10 ? "" : `（あと${10 - data.likeTotal}）`}</span>
+            <span style={data.likeTotal >= 50 ? badgeStyle : badgeLockedStyle}>いいね50{data.likeTotal >= 50 ? "" : `（あと${50 - data.likeTotal}）`}</span>
+            <span style={data.likeTotal >= 100 ? badgeStyle : badgeLockedStyle}>いいね100{data.likeTotal >= 100 ? "" : `（あと${100 - data.likeTotal}）`}</span>
           </p>
         </div>
       </div>
@@ -165,4 +169,9 @@ export default function TeacherPage() {
 const badgeStyle: React.CSSProperties = {
   border: "1px solid var(--keisen)", borderRadius: 999, padding: "2px 10px",
   fontSize: 13, background: "var(--kinari, #FAF6EE)", fontWeight: "bold",
+};
+
+const badgeLockedStyle: React.CSSProperties = {
+  border: "1px dashed var(--keisen)", borderRadius: 999, padding: "2px 10px",
+  fontSize: 13, color: "var(--sumi-soft)", background: "transparent",
 };

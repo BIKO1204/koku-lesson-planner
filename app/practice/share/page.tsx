@@ -1959,7 +1959,7 @@ const practiceDateStyle: CSSProperties = {
 const authorChipStyle: CSSProperties = {
   display: "inline-flex", alignItems: "center", minHeight: 44,
   padding: "0 16px", borderRadius: 999, border: "1px solid var(--keisen)",
-  background: "var(--kinari, #FAF6EE)", color: "var(--ai, #274156)",
+  background: "var(--ai, #274156)", color: "#FAF6EE", boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
   fontWeight: "bold", fontSize: "1rem", textDecoration: "none",
 };
 const authorNameStyle: CSSProperties = {
