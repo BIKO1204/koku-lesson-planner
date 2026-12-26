@@ -1767,9 +1767,9 @@ export default function ClientPlan() {
                   <textarea
                     value={v}
                     onChange={(e) => handleChangePoint(f, i, e.target.value)}
-                    style={{ ...inputStyle, flex: 1 }}
+                    style={{ ...inputStyle, flex: 1, minWidth: 0, width: "auto" }}
                   />
-                  <button type="button" onClick={() => handleRemovePoint(f, i)}>
+                  <button type="button" onClick={() => handleRemovePoint(f, i)} style={{ flexShrink: 0, minHeight: 44 }}>
                     削除
                   </button>
                 </div>
@@ -1808,7 +1808,7 @@ export default function ClientPlan() {
                   <textarea
                     value={lessonPlanList[i] || ""}
                     onChange={(e) => handleLessonChange(i, e.target.value)}
-                    style={{ ...inputStyle, flex: 1 }}
+                    style={{ ...inputStyle, flex: 1, minWidth: 0, width: "auto" }}
                   />
                 </div>
               ))}
