@@ -219,6 +219,22 @@ export async function POST(request: NextRequest) {
   // プラン別: free は月5回（GENERATE_MONTHLY_LIMIT で上書き可）、paid は月30回
   const isAdminUser =
     (session!.user as any).admin === true || (session!.user as any).role === "admin";
+  // 生成が最終的に失敗したら消費した1回を戻す（成功時のみ消費）
+  let usageRef: any = null;
+  let usageCounted = false;
+  const refundUsage = async () => {
+    if (!usageCounted || !usageRef) return;
+    usageCounted = false;
+    try {
+      await getAdminDb().runTransaction(async (tx) => {
+        const snap: any = await tx.get(usageRef);
+        const count = snap.exists ? Number(snap.data()?.generateCount ?? 0) : 0;
+        tx.set(usageRef, { generateCount: Math.max(0, count - 1) }, { merge: true });
+      });
+    } catch (e) {
+      console.error("generate usage refund failed", e);
+    }
+  };
   if (!isAdminUser) {
     const plan = await getPlanForEmail(session!.user!.email);
     const monthlyLimit = generateMonthlyLimitForPlan(plan);
@@ -227,11 +243,11 @@ export async function POST(request: NextRequest) {
         const monthJst = new Date(Date.now() + 9 * 60 * 60 * 1000)
           .toISOString()
           .slice(0, 7);
-        const usageRef = getAdminDb()
+        usageRef = getAdminDb()
           .collection("usage")
           .doc(`${createHash("sha256").update(session!.user!.email!.toLowerCase()).digest("hex")}_${monthJst}`);
         const allowed = await getAdminDb().runTransaction(async (tx) => {
-          const snap = await tx.get(usageRef);
+          const snap: any = await tx.get(usageRef);
           const count = snap.exists ? Number(snap.data()?.generateCount ?? 0) : 0;
           if (count >= monthlyLimit) return false;
           tx.set(
@@ -241,6 +257,7 @@ export async function POST(request: NextRequest) {
           );
           return true;
         });
+        if (allowed) usageCounted = true;
         if (!allowed) {
           return NextResponse.json(
             {
@@ -260,6 +277,7 @@ export async function POST(request: NextRequest) {
   try {
     openai = getOpenAI();
   } catch (e) {
+    await refundUsage();
     if (e instanceof OpenAIConfigError) {
       return NextResponse.json({ error: OPENAI_CONFIG_ERROR_MESSAGE }, { status: 503 });
     }
@@ -493,6 +511,7 @@ ${miss.join("、")}
         message: typeof err?.message === "string" ? err.message.slice(0, 300) : undefined,
       });
       console.error("generate failed", { model, first: describe(e), fallback: describe(e2) });
+      await refundUsage();
 
       const status = typeof e2?.status === "number" ? e2.status : 500;
       const code = typeof e2?.code === "string" ? e2.code : undefined;

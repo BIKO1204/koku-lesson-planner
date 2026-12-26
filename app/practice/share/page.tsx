@@ -18,6 +18,7 @@ import {
 import { getDb, getFirebaseStorage } from "@/lib/firebase";
 import { useSession, signOut } from "next-auth/react";
 import { reorderFlowText } from "@/lib/flowOrder";
+import { ANIMAL_ICONS } from "@/lib/animalIcons";
 
 import {
   ref as storageRef,
@@ -34,6 +35,16 @@ type Comment = {
   userId: string;
   displayName: string;
   comment: string;
+  createdAt: string;
+};
+type ApiComment = {
+  id: string;
+  collection: string;
+  recordId: string;
+  teacherId: string;
+  authorName: string;
+  icon: string;
+  body: string;
   createdAt: string;
 };
 type PdfFile = {
@@ -152,6 +163,17 @@ export default function PracticeSharePage() {
   }, []);
 
   const [records, setRecords] = useState<PracticeRecord[]>([]);
+  const recordKeys = records.map((r) => `practiceRecords_${r.modelType}:${r.lessonId}`).join(",");
+  useEffect(() => {
+    if (!recordKeys) return;
+    fetch("/api/comments?counts=1")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.counts) setCommentCounts(d.counts);
+        if (d.myTeacherId) setMyTeacherId(d.myTeacherId);
+      })
+      .catch(() => {});
+  }, [recordKeys]);
   useEffect(() => {
     if (records.length === 0) return;
     const keys = records.map((r) => `practiceRecords_${r.modelType}:${r.lessonId}`).join(",");
@@ -172,11 +194,12 @@ export default function PracticeSharePage() {
   const [lessonPlans, setLessonPlans] = useState<LessonPlan[]>([]);
 
   const [newComments, setNewComments] = useState<Record<string, string>>({});
-  const [newCommentAuthors, setNewCommentAuthors] = useState<Record<string, string>>({});
-
-  const [editingCommentId, setEditingCommentId] =
-    useState<{ recordId: string; index: number } | null>(null);
-  const [editingCommentText, setEditingCommentText] = useState<string>("");
+  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
+  const [commentsByKey, setCommentsByKey] = useState<Record<string, ApiComment[]>>({});
+  const [openCommentKeys, setOpenCommentKeys] = useState<Set<string>>(new Set());
+  const [loadingCommentKeys, setLoadingCommentKeys] = useState<Set<string>>(new Set());
+  const [postingCommentKeys, setPostingCommentKeys] = useState<Set<string>>(new Set());
+  const [myTeacherId, setMyTeacherId] = useState<string>("");
 
   const [uploadingPdfIds, setUploadingPdfIds] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -387,126 +410,66 @@ export default function PracticeSharePage() {
     }
   };
 
-  const handleCommentChange = (lessonId: string, value: string) => {
-    setNewComments((prev) => ({ ...prev, [lessonId]: value }));
-  };
-  const handleCommentAuthorChange = (lessonId: string, value: string) => {
-    setNewCommentAuthors((prev) => ({ ...prev, [lessonId]: value }));
-  };
+  const commentKeyOf = (r: PracticeRecord) => `practiceRecords_${r.modelType}:${r.lessonId}`;
 
-  const handleAddComment = async (lessonId: string) => {
-    if (!session) {
-      alert("ログインしてください");
+  const toggleComments = async (r: PracticeRecord) => {
+    const key = commentKeyOf(r);
+    if (openCommentKeys.has(key)) {
+      setOpenCommentKeys((prev) => { const next = new Set(prev); next.delete(key); return next; });
       return;
     }
-    const comment = newComments[lessonId]?.trim();
-    const commentAuthor = newCommentAuthors[lessonId]?.trim();
-    if (!comment) {
-      alert("コメントを入力してください");
-      return;
-    }
-    if (!commentAuthor) {
-      alert("コメント者名を入力してください");
-      return;
-    }
-
-    const record = records.find((r) => r.lessonId === lessonId);
-    if (!record || !record.modelType) {
-      alert("モデルタイプが特定できません");
-      return;
-    }
-    const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(getDb(), collectionName, lessonId);
-
+    setOpenCommentKeys((prev) => new Set(prev).add(key));
+    if (commentsByKey[key]) return;
+    setLoadingCommentKeys((prev) => new Set(prev).add(key));
     try {
-      await updateDoc(docRef, {
-        comments: arrayUnion({
-          userId,
-          displayName: commentAuthor,
-          comment,
-          createdAt: new Date().toISOString(),
-        }),
+      const res = await fetch(
+        `/api/comments?collection=${encodeURIComponent(`practiceRecords_${r.modelType}`)}&recordId=${encodeURIComponent(r.lessonId)}`
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "コメントの取得に失敗しました");
+      setCommentsByKey((prev) => ({ ...prev, [key]: data.comments || [] }));
+      if (data.myTeacherId) setMyTeacherId(data.myTeacherId);
+    } catch (e: any) {
+      alert(e?.message || "コメントの取得に失敗しました");
+    } finally {
+      setLoadingCommentKeys((prev) => { const next = new Set(prev); next.delete(key); return next; });
+    }
+  };
+
+  const handlePostComment = async (r: PracticeRecord) => {
+    const key = commentKeyOf(r);
+    const text = (newComments[key] || "").trim();
+    if (!text) return alert("コメントを入力してください");
+    setPostingCommentKeys((prev) => new Set(prev).add(key));
+    try {
+      const res = await fetch("/api/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collection: `practiceRecords_${r.modelType}`, recordId: r.lessonId, body: text }),
       });
-      setNewComments((prev) => ({ ...prev, [lessonId]: "" }));
-      setNewCommentAuthors((prev) => ({ ...prev, [lessonId]: "" }));
-    } catch (e) {
-      console.error("コメント追加失敗", e);
-      alert("コメントの投稿に失敗しました");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "コメントの投稿に失敗しました");
+      setCommentsByKey((prev) => ({ ...prev, [key]: [...(prev[key] || []), data.comment] }));
+      setCommentCounts((prev) => ({ ...prev, [key]: (prev[key] || 0) + 1 }));
+      setNewComments((prev) => ({ ...prev, [key]: "" }));
+    } catch (e: any) {
+      alert(e?.message || "コメントの投稿に失敗しました");
+    } finally {
+      setPostingCommentKeys((prev) => { const next = new Set(prev); next.delete(key); return next; });
     }
   };
 
-  const startEditComment = (recordId: string, index: number, currentText: string) => {
-    setEditingCommentId({ recordId, index });
-    setEditingCommentText(currentText);
-  };
-  const cancelEditComment = () => {
-    setEditingCommentId(null);
-    setEditingCommentText("");
-  };
-  const onEditCommentTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setEditingCommentText(e.target.value);
-  };
-
-  const handleUpdateComment = async () => {
-    if (!editingCommentId) return;
-    const { recordId, index } = editingCommentId;
-    if (!session) {
-      alert("ログインしてください");
-      return;
-    }
-    if (!editingCommentText.trim()) {
-      alert("コメントを入力してください");
-      return;
-    }
-
-    const record = records.find((r) => r.lessonId === recordId);
-    if (!record || !record.comments || !record.comments[index] || !record.modelType) {
-      alert("対象のコメントが見つかりません");
-      return;
-    }
-    if (record.comments[index].userId !== userId) {
-      alert("自分のコメントのみ編集できます");
-      return;
-    }
-    const updatedComments = [...record.comments];
-    updatedComments[index] = {
-      ...updatedComments[index],
-      comment: editingCommentText,
-    };
-    const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(getDb(), collectionName, recordId);
+  const handleDeleteApiComment = async (r: PracticeRecord, commentId: string) => {
+    if (!confirm("このコメントを削除しますか？")) return;
+    const key = commentKeyOf(r);
     try {
-      await updateDoc(docRef, { comments: updatedComments });
-      cancelEditComment();
-    } catch (e) {
-      console.error("コメント更新失敗", e);
-      alert("コメントの更新に失敗しました");
-    }
-  };
-
-  const handleDeleteComment = async (recordId: string, index: number) => {
-    if (!session) {
-      alert("ログインしてください");
-      return;
-    }
-    const record = records.find((r) => r.lessonId === recordId);
-    if (!record || !record.comments || !record.comments[index] || !record.modelType) {
-      alert("対象のコメントが見つかりません");
-      return;
-    }
-    if (record.comments[index].userId !== userId) {
-      alert("自分のコメントのみ削除できます");
-      return;
-    }
-    const updatedComments = [...record.comments];
-    updatedComments.splice(index, 1);
-    const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(getDb(), collectionName, recordId);
-    try {
-      await updateDoc(docRef, { comments: updatedComments });
-    } catch (e) {
-      console.error("コメント削除失敗", e);
-      alert("コメントの削除に失敗しました");
+      const res = await fetch(`/api/comments?id=${encodeURIComponent(commentId)}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "コメントの削除に失敗しました");
+      setCommentsByKey((prev) => ({ ...prev, [key]: (prev[key] || []).filter((c) => c.id !== commentId) }));
+      setCommentCounts((prev) => ({ ...prev, [key]: Math.max(0, (prev[key] || 0) - 1) }));
+    } catch (e: any) {
+      alert(e?.message || "コメントの削除に失敗しました");
     }
   };
 
@@ -1650,138 +1613,103 @@ export default function PracticeSharePage() {
                     </button>
                   </div>
 
-                  {/* コメント（フォームで必須検証を有効化） */}
-                  <div style={{ marginTop: 12 }}>
-                    <strong>コメント</strong>
-                    <div style={commentListStyle}>
-                      {(r.comments || []).map((c, i) => (
-                        <div key={i} style={{ marginBottom: 12 }}>
-                          <b>{c.displayName}</b>{" "}
-                          <small>
-                            {c.createdAt
-                              ? `(${new Date(c.createdAt).toLocaleDateString()})`
-                              : ""}
-                          </small>
-                          <br />
-                          {editingCommentId &&
-                          editingCommentId.recordId === r.lessonId &&
-                          editingCommentId.index === i ? (
-                            <>
+                  {/* コメント */}
+                  {(() => {
+                    const key = commentKeyOf(r);
+                    const legacy = r.comments || [];
+                    const total = (commentCounts[key] || 0) + legacy.length;
+                    const isOpen = openCommentKeys.has(key);
+                    return (
+                      <div style={{ marginTop: 12 }}>
+                        <button
+                          type="button"
+                          onClick={() => toggleComments(r)}
+                          aria-expanded={isOpen}
+                          style={{ ...commentBtnStyle, minHeight: 44, padding: "10px 16px", fontSize: 15 }}
+                        >
+                          コメント {total}件 {isOpen ? "▲" : "▼"}
+                        </button>
+                        {isOpen && (
+                          <div style={commentListStyle}>
+                            {legacy.map((c, i) => (
+                              <div key={`legacy-${i}`} style={{ marginBottom: 12 }}>
+                                <b>{c.displayName}</b>{" "}
+                                <small>{c.createdAt ? `(${new Date(c.createdAt).toLocaleDateString()})` : ""}</small>
+                                <p style={{ whiteSpace: "pre-wrap", margin: "4px 0" }}>{c.comment}</p>
+                                <hr />
+                              </div>
+                            ))}
+                            {(commentsByKey[key] || []).map((c) => {
+                              const animal = ANIMAL_ICONS[c.icon] || ANIMAL_ICONS.cat;
+                              const canDelete = c.teacherId === myTeacherId || isAdminUser;
+                              return (
+                                <div key={c.id} style={{ marginBottom: 12 }}>
+                                  <a
+                                    href={`/teacher?id=${c.teacherId}`}
+                                    aria-label={`${c.authorName}の紹介ページへ`}
+                                    style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, fontWeight: "bold", color: "var(--ai)", textDecoration: "none" }}
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 32, height: 32, borderRadius: "50%", background: animal.color, fontSize: 18 }}
+                                    >
+                                      {animal.emoji}
+                                    </span>
+                                    {c.authorName}
+                                  </a>{" "}
+                                  <small>{c.createdAt ? `(${new Date(c.createdAt).toLocaleDateString()})` : ""}</small>
+                                  <p style={{ whiteSpace: "pre-wrap", margin: "4px 0" }}>{c.body}</p>
+                                  {canDelete && (
+                                    <button
+                                      type="button"
+                                      style={{ ...commentBtnStyle, backgroundColor: "var(--shu)", padding: "8px 12px", fontSize: 14, minHeight: 44 }}
+                                      onClick={() => handleDeleteApiComment(r, c.id)}
+                                    >
+                                      削除
+                                    </button>
+                                  )}
+                                  <hr />
+                                </div>
+                              );
+                            })}
+                            {loadingCommentKeys.has(key) && <p>読み込み中…</p>}
+                            {!loadingCommentKeys.has(key) && total === 0 && (
+                              <p style={{ margin: "4px 0" }}>まだコメントはありません。</p>
+                            )}
+                            <p style={{ fontSize: 13, lineHeight: 1.6, margin: "8px 0 0" }}>
+                              ※児童・学校を特定できる情報（児童名・校名など）は入力しないでください。
+                            </p>
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handlePostComment(r);
+                              }}
+                            >
                               <textarea
                                 rows={3}
-                                value={editingCommentText}
-                                onChange={onEditCommentTextChange}
-                                style={commentInputStyle}
+                                maxLength={500}
+                                placeholder="コメントを入力（500字以内）"
+                                value={newComments[key] || ""}
+                                onChange={(e) => setNewComments((prev) => ({ ...prev, [key]: e.target.value }))}
+                                style={{ ...commentInputStyle, boxSizing: "border-box" }}
+                                disabled={!session}
+                                required
+                                title={session ? undefined : "ログインしてください"}
                               />
                               <button
-                                style={{ ...commentBtnStyle, marginRight: 8 }}
-                                onClick={handleUpdateComment}
+                                type="submit"
+                                style={{ ...commentBtnStyle, minHeight: 44, padding: "10px 16px" }}
+                                disabled={!session || postingCommentKeys.has(key)}
+                                title={session ? undefined : "ログインしてください"}
                               >
-                                更新
+                                {postingCommentKeys.has(key) ? "投稿中…" : "コメント投稿"}
                               </button>
-                              <button
-                                style={{ ...commentBtnStyle, backgroundColor: "var(--shu)" }}
-                                onClick={cancelEditComment}
-                              >
-                                キャンセル
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              <p style={{ whiteSpace: "pre-wrap" }}>{c.comment}</p>
-                              {session && c.userId === userId && (
-                                <>
-                                  <button
-                                    style={{
-                                      ...commentBtnStyle,
-                                      marginRight: 8,
-                                      padding: "8px 12px",
-                                      fontSize: 14,
-                                    }}
-                                    onClick={() => startEditComment(r.lessonId, i, c.comment)}
-                                  >
-                                    編集
-                                  </button>
-                                  <button
-                                    style={{
-                                      ...commentBtnStyle,
-                                      backgroundColor: "var(--shu)",
-                                      padding: "8px 12px",
-                                      fontSize: 14,
-                                    }}
-                                    onClick={() => handleDeleteComment(r.lessonId, i)}
-                                  >
-                                    削除
-                                  </button>
-                                </>
-                              )}
-                            </>
-                          )}
-                          <hr />
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* ▼ フォームで囲んでブラウザの必須検証を利用 */}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleAddComment(r.lessonId);
-                      }}
-                    >
-                      <input
-                        type="text"
-                        placeholder="コメント者名（必須）"
-                        value={newCommentAuthors[r.lessonId] || ""}
-                        onChange={(e) => handleCommentAuthorChange(r.lessonId, e.target.value)}
-                        style={commentAuthorInputStyle}
-                        disabled={!session}
-                        required
-                        pattern="\S.+"
-                        onInvalid={(e) => {
-                          const el = e.currentTarget as HTMLInputElement;
-                          const isOk = /\S.+/.test(el.value);
-                          el.setCustomValidity(
-                            isOk ? "" : "コメント者名は必須です（空白のみは不可）"
-                          );
-                        }}
-                        onInput={(e) => {
-                          (e.currentTarget as HTMLInputElement).setCustomValidity("");
-                        }}
-                        title={session ? undefined : "ログインしてください"}
-                      />
-
-                      <textarea
-                        rows={3}
-                        placeholder="コメントを入力（必須）"
-                        value={newComments[r.lessonId] || ""}
-                        onChange={(e) => handleCommentChange(r.lessonId, e.target.value)}
-                        style={commentInputStyle}
-                        disabled={!session}
-                        required
-                        onInvalid={(e) => {
-                          const el = e.currentTarget as HTMLTextAreaElement;
-                          const ok = el.value.trim().length > 0;
-                          el.setCustomValidity(
-                            ok ? "" : "コメントは必須です（空白のみは不可）"
-                          );
-                        }}
-                        onInput={(e) => {
-                          (e.currentTarget as HTMLTextAreaElement).setCustomValidity("");
-                        }}
-                        title={session ? undefined : "ログインしてください"}
-                      />
-
-                      <button
-                        type="submit"
-                        style={commentBtnStyle}
-                        disabled={!session}
-                        title={session ? undefined : "ログインしてください"}
-                      >
-                        コメント投稿
-                      </button>
-                    </form>
-                  </div>
+                            </form>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </article>
               );
             })
