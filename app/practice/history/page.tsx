@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { openDB } from "idb";
 import { signOut, useSession } from "next-auth/react";
 import { reorderFlowText } from "@/lib/flowOrder";
+import ReflectionText from "@/components/ReflectionText";
 import { getDb } from "@/lib/firebase";
 import {
   collection,
@@ -768,11 +769,10 @@ export default function PracticeHistoryPage() {
                       {r.genre ? `　/　ジャンル：${r.genre}` : ""}
                       {typeof r.isShared === "boolean" ? `　/　共有：${r.isShared ? "ON" : "OFF"}` : ""}
                     </p>
-                    <p style={{ whiteSpace: "pre-wrap" }} className="h2pdf-avoid">
+                    <div className="h2pdf-avoid">
                       <strong>振り返り：</strong>
-                      <br />
-                      {r.reflection}
-                    </p>
+                      <ReflectionText text={r.reflection} />
+                    </div>
 
                     {r.boardImages?.length > 0 && (
                       <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 12 }} className="h2pdf-avoid">

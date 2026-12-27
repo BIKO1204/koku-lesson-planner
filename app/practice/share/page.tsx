@@ -19,6 +19,7 @@ import { getDb, getFirebaseStorage } from "@/lib/firebase";
 import { useSession, signOut } from "next-auth/react";
 import { reorderFlowText } from "@/lib/flowOrder";
 import { ANIMAL_ICONS } from "@/lib/animalIcons";
+import ReflectionText, { reflectionHtml } from "@/components/ReflectionText";
 
 import {
   ref as storageRef,
@@ -869,9 +870,9 @@ export default function PracticeSharePage() {
         </div>
         ${lessonPlanHtml}
         <h2 class="h2pdf-section h2pdf-avoid" style="color:#3F5D45; margin-top:16px; margin-bottom:8px;">振り返り</h2>
-        <p class="h2pdf-section h2pdf-avoid" style="white-space: pre-wrap; margin:4px 0 12px;">${escapeHtml(
-          record.reflection || "－"
-        )}</p>
+        <div class="h2pdf-section h2pdf-avoid" style="white-space: pre-wrap; margin:4px 0 12px;">${reflectionHtml(
+          escapeHtml(record.reflection || "－")
+        )}</div>
         ${boardImagesHtml}
         ${commentsHtml}
       `;
@@ -1412,11 +1413,10 @@ export default function PracticeSharePage() {
                     </section>
                   )}
 
-                  <p>
+                  <div>
                     <strong>振り返り：</strong>
-                    <br />
-                    {r.reflection || "－"}
-                  </p>
+                    <ReflectionText text={r.reflection || "－"} />
+                  </div>
 
                   {r.boardImages.length > 0 && (
                     <div
