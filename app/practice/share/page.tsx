@@ -20,6 +20,7 @@ import { useSession, signOut } from "next-auth/react";
 import { reorderFlowText } from "@/lib/flowOrder";
 import { ANIMAL_ICONS } from "@/lib/animalIcons";
 import ReflectionText, { reflectionHtml } from "@/components/ReflectionText";
+import BulletText, { bulletHtml } from "@/components/BulletText";
 
 import {
   ref as storageRef,
@@ -773,15 +774,15 @@ export default function PracticeSharePage() {
           const flow = plan.result["授業の流れ"];
           lessonPlanHtml += `<p style="margin:4px 0;"><strong>授業の流れ：</strong></p>`;
           if (typeof flow === "string") {
-            lessonPlanHtml += `<p class="h2pdf-avoid" style="white-space:pre-wrap;">${escapeHtml(
-              reorderFlowText(flow)
-            )}</p>`;
+            lessonPlanHtml += `<div class="h2pdf-avoid" style="white-space:pre-wrap;">${bulletHtml(
+              escapeHtml(reorderFlowText(flow))
+            )}</div>`;
           } else if (Array.isArray(flow)) {
             lessonPlanHtml += `<ul class="h2pdf-avoid" style="margin:0 0 4px; padding-left:16px;">
               ${flow
                 .map((it: any) =>
                   `<li style="margin-bottom:2px;">${
-                    typeof it === "string" ? escapeHtml(reorderFlowText(it)) : escapeHtml(JSON.stringify(it))
+                    typeof it === "string" ? bulletHtml(escapeHtml(reorderFlowText(it))) : escapeHtml(JSON.stringify(it))
                   }</li>`
                 )
                 .join("")}
@@ -797,7 +798,7 @@ export default function PracticeSharePage() {
                 .map(
                   ([k, v]) =>
                     `<li style="margin-bottom:2px;"><strong>${escapeHtml(k)}:</strong> ${
-                      typeof v === "string" ? escapeHtml(reorderFlowText(v)) : escapeHtml(JSON.stringify(v))
+                      typeof v === "string" ? bulletHtml(escapeHtml(reorderFlowText(v))) : escapeHtml(JSON.stringify(v))
                     }</li>`
                 )
                 .join("")}
@@ -1373,16 +1374,16 @@ export default function PracticeSharePage() {
                         <div>
                           <strong>授業の流れ：</strong>
                           {typeof plan.result["授業の流れ"] === "string" && (
-                            <p style={{ whiteSpace: "pre-wrap" }}>
-                              {reorderFlowText(plan.result["授業の流れ"])}
-                            </p>
+                            <div>
+                              <BulletText text={reorderFlowText(plan.result["授業の流れ"])} />
+                            </div>
                           )}
 
                           {Array.isArray(plan.result["授業の流れ"]) && (
                             <ul>
                               {plan.result["授業の流れ"].map((item: any, i: number) => (
                                 <li key={`flow-${r.lessonId}-${i}`}>
-                                  {typeof item === "string" ? reorderFlowText(item) : JSON.stringify(item)}
+                                  {typeof item === "string" ? <BulletText text={reorderFlowText(item)} /> : JSON.stringify(item)}
                                 </li>
                               ))}
                             </ul>
@@ -1398,11 +1399,14 @@ export default function PracticeSharePage() {
                                     return numA - numB;
                                   })
                                   .map(([key, val]) => {
-                                    const content =
-                                      typeof val === "string" ? reorderFlowText(val) : JSON.stringify(val);
                                     return (
                                       <li key={key}>
-                                        <strong>{key}:</strong> {content}
+                                        <strong>{key}:</strong>{" "}
+                                        {typeof val === "string" ? (
+                                          <BulletText text={reorderFlowText(val)} />
+                                        ) : (
+                                          JSON.stringify(val)
+                                        )}
                                       </li>
                                     );
                                   })}

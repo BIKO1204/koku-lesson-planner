@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
 import html2pdf from "html2pdf.js";
+import BulletText from "@/components/BulletText";
 
 /* =========================
  * 型
@@ -721,19 +722,19 @@ export default function EducationModelsPage() {
                   </p>
                   <section style={{ marginBottom: 24 }}>
                     <h2 className="font-mincho" style={pdfH2}>教育観</h2>
-                    <p style={{ whiteSpace: "pre-wrap" }}>{m.philosophy}</p>
+                    <div><BulletText text={m.philosophy || ""} /></div>
                   </section>
                   <section style={{ marginBottom: 24 }}>
                     <h2 className="font-mincho" style={pdfH2}>評価観点の重視点</h2>
-                    <p style={{ whiteSpace: "pre-wrap" }}>{m.evaluationFocus}</p>
+                    <div><BulletText text={m.evaluationFocus || ""} /></div>
                   </section>
                   <section style={{ marginBottom: 24 }}>
                     <h2 className="font-mincho" style={pdfH2}>言語活動の重視点</h2>
-                    <p style={{ whiteSpace: "pre-wrap" }}>{m.languageFocus}</p>
+                    <div><BulletText text={m.languageFocus || ""} /></div>
                   </section>
                   <section style={{ marginBottom: 24 }}>
                     <h2 className="font-mincho" style={pdfH2}>育てたい子どもの姿</h2>
-                    <p style={{ whiteSpace: "pre-wrap" }}>{m.childFocus}</p>
+                    <div><BulletText text={m.childFocus || ""} /></div>
                   </section>
                 </div>
 
