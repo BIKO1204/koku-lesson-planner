@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { flowLinesInOrder } from "@/lib/flowOrder";
+import BulletText from "@/components/BulletText";
 import { getDb } from "@/lib/firebase";
 import {
   collection,
@@ -821,10 +822,10 @@ export default function HistoryPage() {
                                               {m ? (
                                                 <>
                                                   <strong style={{ color: "var(--wakatake-dark)" }}>【{m[1]}】</strong>
-                                                  {m[2]}
+                                                  <BulletText text={m[2]} />
                                                 </>
                                               ) : (
-                                                line
+                                                <BulletText text={line} />
                                               )}
                                             </p>
                                           );

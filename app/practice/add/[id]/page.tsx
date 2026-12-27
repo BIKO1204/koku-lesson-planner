@@ -5,6 +5,7 @@ import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { openDB } from "idb";
 import { signOut, useSession } from "next-auth/react";
 import { reorderFlowText } from "@/lib/flowOrder";
+import BulletText from "@/components/BulletText";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
 import { getDb, getFirebaseAuth, getFirebaseStorage } from "@/lib/firebase";
@@ -1518,7 +1519,7 @@ export default function PracticeAddPage() {
                       return (
                         <ul>
                           {flow.map((v, i) => (
-                            <li key={`flowarr-${i}`} style={{ whiteSpace: "pre-wrap" }}>{typeof v === "string" ? reorderFlowText(v) : JSON.stringify(v)}</li>
+                            <li key={`flowarr-${i}`}>{typeof v === "string" ? <BulletText text={reorderFlowText(v)} /> : JSON.stringify(v)}</li>
                           ))}
                         </ul>
                       );
@@ -1535,14 +1536,14 @@ export default function PracticeAddPage() {
                             .map(([key, val], i) => (
                               <li key={`flowobj-${i}`} style={{ whiteSpace: "pre-wrap" }}>
                                 <strong>{key}：</strong>
-                                {typeof val === "string" ? reorderFlowText(val) : JSON.stringify(val)}
+                                {typeof val === "string" ? <BulletText text={reorderFlowText(val)} /> : JSON.stringify(val)}
                               </li>
                             ))}
                         </ul>
                       );
                     }
                     if (typeof flow === "string") {
-                      return <p style={{ whiteSpace: "pre-wrap" }}>{reorderFlowText(flow)}</p>;
+                      return <div><BulletText text={reorderFlowText(flow)} /></div>;
                     }
                     return null;
                   })()}

@@ -7,6 +7,7 @@ import { openDB } from "idb";
 import { signOut, useSession } from "next-auth/react";
 import { reorderFlowText } from "@/lib/flowOrder";
 import ReflectionText from "@/components/ReflectionText";
+import BulletText from "@/components/BulletText";
 import { getDb } from "@/lib/firebase";
 import {
   collection,
@@ -724,14 +725,14 @@ export default function PracticeHistoryPage() {
                             <div style={{ fontWeight: "bold", marginBottom: 6 }}>授業の流れ</div>
 
                             {typeof planForDisplay.result["授業の流れ"] === "string" && (
-                              <p style={{ whiteSpace: "pre-wrap" }}>{reorderFlowText(planForDisplay.result["授業の流れ"])}</p>
+                              <div><BulletText text={reorderFlowText(planForDisplay.result["授業の流れ"])} /></div>
                             )}
 
                             {Array.isArray(planForDisplay.result["授業の流れ"]) && (
                               <ul style={{ margin: 0, paddingLeft: 16 }}>
                                 {planForDisplay.result["授業の流れ"].map((item: any, i: number) => (
                                   <li key={`flow-${r.lessonId}-${i}`} style={{ whiteSpace: "pre-wrap" }} className="h2pdf-avoid">
-                                    {typeof item === "string" ? reorderFlowText(item) : JSON.stringify(item)}
+                                    {typeof item === "string" ? <BulletText text={reorderFlowText(item)} /> : JSON.stringify(item)}
                                   </li>
                                 ))}
                               </ul>
@@ -748,7 +749,7 @@ export default function PracticeHistoryPage() {
                                     })
                                     .map(([key, val], i) => (
                                       <li key={`flow-${r.lessonId}-${key}-${i}`} style={{ whiteSpace: "pre-wrap" }} className="h2pdf-avoid">
-                                        <strong>{key}：</strong> {typeof val === "string" ? reorderFlowText(val) : JSON.stringify(val)}
+                                        <strong>{key}：</strong> {typeof val === "string" ? <BulletText text={reorderFlowText(val)} /> : JSON.stringify(val)}
                                       </li>
                                     ))}
                                 </ul>

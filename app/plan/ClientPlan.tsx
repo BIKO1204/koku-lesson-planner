@@ -16,6 +16,7 @@ import {
 import { onAuthStateChanged } from "firebase/auth";
 import { useSession } from "next-auth/react";
 import { flowLinesInOrder } from "@/lib/flowOrder";
+import BulletText from "@/components/BulletText";
 
 /** 下書きをローカル保存するキー */
 const EDIT_KEY = "editLessonPlan";
@@ -2054,7 +2055,7 @@ export default function ClientPlan() {
                               >
                                 【{m[1]}】
                               </span>
-                              <span className="koku-label-body">{m[2]}</span>
+                              <span className="koku-label-body"><BulletText text={m[2]} /></span>
                             </p>
                           ) : (
                             <p key={j} style={{ margin: "0 0 12px", lineHeight: 1.85 }}>

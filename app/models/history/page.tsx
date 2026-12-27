@@ -15,6 +15,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
+import BulletText from "@/components/BulletText";
 
 /* =========================
  * 型
@@ -645,11 +646,11 @@ export default function GroupedHistoryPage() {
                               </p>
                               <p style={rowP}>
                                 <strong>理由・背景：</strong>
-                                <span style={{ whiteSpace: "pre-wrap" }}>{h.reason || "—"}</span>
+                                <BulletText text={h.reason || "—"} />
                               </p>
                               <p style={rowP}>
                                 <strong>振り返りメモ：</strong>
-                                <span style={{ whiteSpace: "pre-wrap" }}>{h.reflection || "—"}</span>
+                                <BulletText text={h.reflection || "—"} />
                               </p>
 
                               <div style={{ display: "flex", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
