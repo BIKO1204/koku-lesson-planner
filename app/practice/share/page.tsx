@@ -846,7 +846,7 @@ export default function PracticeSharePage() {
           const original = record.boardImages[idx];
           const src = base64 || original.src;
           boardImagesHtml += `
-            <div class="h2pdf-section h2pdf-avoid" style="margin-bottom:12px;">
+            <div class="h2pdf-section h2pdf-avoid" style="margin-bottom:12px; ${idx > 0 ? "page-break-before: always; break-before: page;" : ""}">
               <p style="margin:4px 0 6px; font-weight:bold;">板書${idx + 1}</p>
               <img src="${src}" crossorigin="anonymous" class="h2pdf-img" style="filter: contrast(1.10) brightness(1.03) saturate(1.05);" />
             </div>

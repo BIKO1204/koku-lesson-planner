@@ -782,7 +782,7 @@ export default function PracticeHistoryPage() {
                     {r.boardImages?.length > 0 && (
                       <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 12 }} className="h2pdf-avoid">
                         {r.boardImages.map((img, i) => (
-                          <div key={`${img.name}-${i}`} style={{ width: "100%" }} className="h2pdf-avoid h2pdf-block">
+                          <div key={`${img.name}-${i}`} style={{ width: "100%", ...(i > 0 ? { breakBefore: "page" as const, pageBreakBefore: "always" as const } : {}) }} className="h2pdf-avoid h2pdf-block">
                             <div style={{ marginBottom: 6, fontWeight: "bold" }}>板書{i + 1}</div>
                             <img
                               src={img.src}
