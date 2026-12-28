@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     const snap = await db.collection(col).get();
     snap.forEach((d) => {
       const v = d.data();
-      if (v.isShared === false) return;
+      if (v.isShared !== true) return;
       if (!v.author || teacherIdOf(String(v.author)) !== id) return;
       posts.push({
         id: d.id, collection: col,

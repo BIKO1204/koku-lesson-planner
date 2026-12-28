@@ -16,7 +16,7 @@ export async function GET() {
     const snap = await db.collection(collection).get();
     snap.forEach((d) => {
       const v = d.data();
-      if (v.isShared === false || !v.author) return;
+      if (v.isShared !== true || !v.author) return;
       const tid = teacherIdOf(String(v.author));
       const likes = Number(v.likes || 0);
       posts.push({ id: d.id, collection, title: v.lessonTitle || "無題", authorName: v.authorName || "匿名の先生", teacherId: tid, likes, genre: v.genre || "", grade: v.grade || "" });

@@ -70,7 +70,7 @@ type PracticeRecord = {
   pdfFiles?: PdfFile[];
   createdAt?: any;
   modelType?: string; // reading / writing / discussion / language_activity
-  isShared?: boolean; // 共有ページに出すかどうか（未定義 or true=共有中、false=非共有）
+  isShared?: boolean; // 共有ページに出すかどうか（true=共有中、未定義・false=非共有）
 };
 type LessonPlan = {
   id: string;
@@ -256,7 +256,7 @@ export default function PracticeSharePage() {
               isShared: d.isShared,
             };
           })
-          .filter((r) => r.isShared !== false);
+          .filter((r) => r.isShared === true);
 
         const typeKey = colName.replace("practiceRecords_", "");
         allRecords = [...allRecords.filter((r) => r.modelType !== typeKey), ...recs];
@@ -336,7 +336,7 @@ export default function PracticeSharePage() {
   };
 
   const filteredRecords = [...records].sort((a, b) => sortOrder === "likes" ? (b.likes || 0) - (a.likes || 0) : 0).filter((r) => {
-    if (r.isShared === false) return false;
+    if (r.isShared !== true) return false;
     const plan = lessonPlans.find((p) => p.id === r.lessonId && p.modelType === r.modelType);
     const g = pickGrade(r, plan);
     const ge = pickGenre(r, plan);
