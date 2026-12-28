@@ -525,6 +525,14 @@ export default function ClientPlan() {
 
   // ★ 初期は手動モード
   const [mode, setMode] = useState<"ai" | "manual">("manual");
+  const [usage, setUsage] = useState<{ admin: boolean; remaining: number | null; limit: number | null; plan?: string } | null>(null);
+  const loadUsage = async () => {
+    try {
+      const r = await fetch("/api/usage");
+      if (r.ok) setUsage(await r.json());
+    } catch {}
+  };
+  useEffect(() => { void loadUsage(); }, []);
 
   /** 教育観モデル一覧 */
   const [styleModels, setStyleModels] = useState<StyleModel[]>([]);
@@ -1242,6 +1250,7 @@ export default function ClientPlan() {
       }
 
       setParsedResult(data);
+      void loadUsage();
 
       applyParsedResultToInputs(data, {
         setSubject,
@@ -1815,6 +1824,14 @@ export default function ClientPlan() {
                 </div>
               ))}
             </div>
+          )}
+
+          {mode === "ai" && usage && (
+            <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--sumi)" }}>
+              {usage.admin
+                ? "管理者アカウントのため、生成回数の上限はありません。"
+                : `今月の生成はあと ${usage.remaining} 回使えます（${usage.plan === "paid" ? "有料プラン" : "無料プラン"}：月${usage.limit}回まで）。`}
+            </p>
           )}
 
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
