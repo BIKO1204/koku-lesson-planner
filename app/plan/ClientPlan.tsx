@@ -1842,7 +1842,9 @@ export default function ClientPlan() {
               style={{
                 ...inputStyle,
                 backgroundColor: "var(--ai)",
-                color: "var(--kinari)",
+                color: "#FFFFFF",
+                fontWeight: 700,
+                fontSize: 16,
                 marginBottom: 0,
               }}
             >
@@ -1872,8 +1874,11 @@ export default function ClientPlan() {
               }}
               style={{
                 ...inputStyle,
-                backgroundColor: "var(--paper)",
-                color: "var(--kinari)",
+                backgroundColor: "#FFFFFF",
+                color: "var(--sumi)",
+                border: "2px solid var(--sumi)",
+                fontWeight: 700,
+                fontSize: 16,
                 marginBottom: 0,
               }}
             >
