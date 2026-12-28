@@ -693,6 +693,7 @@ export default function PracticeSharePage() {
       const style = document.createElement("style");
       style.textContent = `
         .h2pdf-avoid{ page-break-inside: avoid; break-inside: avoid; -webkit-page-break-inside: avoid; }
+        .h2pdf-root img{ page-break-inside: avoid; break-inside: avoid; }
         .h2pdf-img{ display:block; width:100%; max-width:600px; height:auto; border:1px solid #D8CFBC; border-radius:8px; margin:0 auto; }
         .h2pdf-section{ margin-bottom:12px; }
         .h2pdf-title{ border-bottom:2px solid #3F5D45; padding-bottom:8px; margin:0 0 12px; font-size:20px; }
@@ -898,7 +899,7 @@ export default function PracticeSharePage() {
           margin: 10,
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
           html2canvas: { scale, useCORS: true, backgroundColor: "#FFFDF7", logging: false },
-          pagebreak: { mode: ["css", "legacy"], avoid: [".h2pdf-avoid"] },
+          pagebreak: { mode: ["css", "legacy", "avoid-all"], avoid: [".h2pdf-avoid", "img"] },
         })
         .save(filename);
 
