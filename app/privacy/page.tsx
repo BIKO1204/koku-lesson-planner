@@ -1,8 +1,8 @@
 // pages/privacy.tsx
 import Icon from "@/components/Icons";
 export default function PrivacyPage() {
-  const VERSION = "2026-12-26.1";
-  const EFFECTIVE_DATE = "2026年12月26日";
+  const VERSION = "2026-12-28.1";
+  const EFFECTIVE_DATE = "2026年12月28日";
   return (
     <main style={{ maxWidth: 800, margin: "auto", padding: "2rem" }}>
       <h1 className="font-mincho">
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           <li>授業データの保存・表示・検索・PDF生成・共有等の機能提供（<strong>画面表示はニックネームに統一</strong>）</li>
           <li>利便性向上、不正防止、問い合わせ対応</li>
           <li><strong>品質改善・統計的分析</strong>（匿名化・統計化等の加工を実施したうえでの評価・検証を含む）</li>
-          <li><strong>学習（モデル学習）</strong>：利用者が学習提供を明示的にON（任意・オプトイン、初期OFF、本人のみ切替）にした場合に限ります</li>
+          <li><strong>学習（モデル学習）</strong>：現在、モデル学習へのデータ提供は受け付けていません。ユーザーコンテンツをモデル学習（fine-tune等）に利用することはありません。将来モデル学習への提供を開始する場合は、事前にあらためて同意を取り直します。</li>
         </ul>
       </section>
 
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
         <ul>
           <li>利用者は自身の個人情報の開示・訂正・利用停止・削除を求められます（<a href="/contact">お問い合わせフォーム</a>から申請）。本人確認のうえ、アカウントと関連データを削除します。</li>
           <li>コンテンツ削除後は、以後に構築・更新される分析用データセットから除外します。既に構築・公表済みの統計・モデルから個別影響を完全に除去することは技術的に困難な場合があります。</li>
-          <li>学習提供（モデル学習）は任意（オプトイン、初期OFF）であり、本人のみがいつでもON/OFFを切り替えられます。</li>
+          <li>現在、モデル学習へのデータ提供は受け付けていません。ユーザーコンテンツをモデル学習（fine-tune等）に利用することはありません。将来モデル学習への提供を開始する場合は、事前にあらためて同意を取り直します。</li>
         </ul>
       </section>
 

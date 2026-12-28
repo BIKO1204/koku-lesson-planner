@@ -160,7 +160,7 @@ export default function EducationModelsPage() {
           creatorName: form.creatorName.trim(),
           creatorId: userId,
           // 旧データには isShared が無い場合があるため更新時に補う
-          isShared: target?.isShared ?? true,
+          isShared: target?.isShared ?? false,
           updatedAt: now,
         });
 
@@ -200,7 +200,7 @@ export default function EducationModelsPage() {
           childFocus: form.childFocus.trim(),
           creatorName: form.creatorName.trim(),
           creatorId: userId,
-          isShared: true,
+          isShared: false,
           updatedAt: now,
         });
 

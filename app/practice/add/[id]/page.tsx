@@ -413,8 +413,6 @@ export default function PracticeAddPage() {
   const [enhanceUpload, setEnhanceUpload] = useState<boolean>(true);
   const [compressLongEdge, setCompressLongEdge] = useState<number>(1400);
 
-  // ▼ 学習許諾（授業案と同様に「提供OK」チェックとして残す）
-  const [fineTuneOptIn, setFineTuneOptIn] = useState<boolean>(false);
 
   const toggleMenu = () => setMenuOpen((prev) => !prev);
 
@@ -478,9 +476,6 @@ export default function PracticeAddPage() {
         setBoardImages(imgs);
         setCompressedImages(imgs);
 
-        // ▼ 学習許諾の読み込み
-        setFineTuneOptIn(!!data.fineTuneOptIn);
-
         setRecord({
           lessonId: id,
           practiceDate: data.practiceDate || "",
@@ -495,7 +490,6 @@ export default function PracticeAddPage() {
           modelType: lessonType,
           confirmedNoPersonalInfo: data.confirmedNoPersonalInfo ?? undefined,
           imagesSignature: data.imagesSignature ?? undefined,
-          fineTuneOptIn: !!data.fineTuneOptIn,
         });
 
         if (data.imagesSignature) setPreviousSignature(String(data.imagesSignature));
@@ -842,7 +836,6 @@ export default function PracticeAddPage() {
       modelType,
       confirmedNoPersonalInfo: confirmNoPersonalInfo,
       imagesSignature: currentSignature,
-      fineTuneOptIn,
     });
   };
 
@@ -917,8 +910,6 @@ export default function PracticeAddPage() {
         policyVersion: POLICY_VERSION,
         imagesSignature: finalSignature,
 
-        // ▼ 学習許諾（保存する）
-        fineTuneOptIn: !!rec.fineTuneOptIn,
       },
       { merge: true }
     );
@@ -955,8 +946,7 @@ export default function PracticeAddPage() {
         unitName: meta.unitName,
         confirmedNoPersonalInfo: true,
         imagesSignature: currentSignature,
-        fineTuneOptIn,
-      };
+        };
       await saveRecordToIndexedDB(toSaveLocal);
 
       await saveRecordToFirestore({

@@ -1,8 +1,8 @@
 // pages/faq.tsx
 import Icon from "@/components/Icons";
 export default function FAQPage() {
-  const VERSION = "2026-12-26.1";
-  const UPDATED = "2026年12月26日";
+  const VERSION = "2026-12-28.1";
+  const UPDATED = "2026年12月28日";
   return (
     <main style={{ maxWidth: 800, margin: "auto", padding: "2rem" }}>
       <h1 className="font-mincho">
@@ -52,7 +52,7 @@ export default function FAQPage() {
       {/* Q3 */}
       <section style={{ margin: "2rem 0" }}>
         <h2 className="font-mincho"><strong>Q3:</strong> データはどのように使われますか？</h2>
-        <p>保存データは運営者の管理環境内で匿名化・統計化され、品質改善・統計分析のために匿名化して利用する場合があります。モデル学習への提供は任意の同意（初期設定はオフ）で、本人が切り替えた場合のみ行います。</p>
+        <p>保存データは運営者の管理環境内で匿名化・統計化され、品質改善・統計分析のために匿名化して利用する場合があります。現在、モデル学習へのデータ提供は受け付けていません。ユーザーコンテンツをモデル学習（fine-tune等）に利用することはありません。将来モデル学習への提供を開始する場合は、事前にあらためて同意を取り直します。</p>
       </section>
 
       {/* Q4 */}

@@ -115,8 +115,8 @@ export default function EducationModelsPage() {
         ...(d.data() as Omit<EducationModel, "id">),
       })) as EducationModel[];
 
-      // 未設定(isShared===undefined)は共有中として扱う
-      const list = raw.filter((m) => m.isShared !== false || m.creatorId === userId);
+      // 共有ON(isShared===true)のものと自分のものだけ表示。未設定は非共有扱い
+      const list = raw.filter((m) => m.isShared === true || m.creatorId === userId);
       setModels(list);
 
       // 新着件数（最終既読以降）
@@ -216,7 +216,7 @@ export default function EducationModelsPage() {
           creatorId: userId,
           // 作成画面経由の旧データには isShared が無い場合がある。
           // 更新時に補わないとルール側の必須チェックで保存が弾かれるため、明示する。
-          isShared: target.isShared ?? true,
+          isShared: target.isShared ?? false,
           updatedAt: now,
         });
 
@@ -256,7 +256,7 @@ export default function EducationModelsPage() {
           creatorName: form.creatorName.trim(),
           creatorId: userId,
           updatedAt: now,
-          isShared: true,
+          isShared: false,
         });
 
         await addDoc(collection(getDb(), "educationModelsHistory"), {
@@ -282,7 +282,7 @@ export default function EducationModelsPage() {
           creatorName: form.creatorName.trim(),
           creatorId: userId,
           updatedAt: now,
-          isShared: true,
+          isShared: false,
         };
       }
 
@@ -313,7 +313,7 @@ export default function EducationModelsPage() {
       return;
     }
     const now = new Date().toISOString();
-    const currentShared = m.isShared !== false; // undefined は共有中扱い
+    const currentShared = m.isShared === true; // 未設定は非共有扱い
     const next = !currentShared;
 
     try {
@@ -663,7 +663,7 @@ export default function EducationModelsPage() {
           <p style={{ color: "var(--sumi-soft)" }}>{onlyNew ? "新着はありません。" : "表示できるモデルがありません。"}</p>
         ) : (
           visibleModels.map((m) => {
-            const shared = m.isShared !== false; // 未設定は共有中
+            const shared = m.isShared === true; // 未設定は非共有
             return (
               <div key={m.id} style={cardStyle}>
                 <h3 style={{ marginTop: 0, fontSize: isMobile ? 18 : 20 }}>
