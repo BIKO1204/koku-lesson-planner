@@ -270,36 +270,38 @@ export default function PracticeSharePage() {
       unsubscribers.push(unsubscribe);
     });
 
-    const lessonPlanCollections = [
-      "lesson_plans_reading",
-      "lesson_plans_discussion",
-      "lesson_plans_writing",
-      "lesson_plans_language_activity",
-    ];
-
-    const planUnsubs: (() => void)[] = [];
-    let allPlans: LessonPlan[] = [];
-
-    lessonPlanCollections.forEach((colName) => {
-      const qy = query(collection(getDb(), colName), where("isShared", "==", true));
-      const unsubscribe = onSnapshot(qy, (snapshot) => {
-        const plansData: LessonPlan[] = snapshot.docs.map((docSnap) => ({
-          id: docSnap.id,
-          result: (docSnap.data() as any).result,
-          modelType: colName.replace("lesson_plans_", ""),
-        }));
-        const typeKey = colName.replace("lesson_plans_", "");
-        allPlans = [...allPlans.filter((p) => p.modelType !== typeKey), ...plansData];
-        setLessonPlans([...allPlans]);
-      });
-      planUnsubs.push(unsubscribe);
-    });
-
     return () => {
       unsubscribers.forEach((unsub) => unsub());
-      planUnsubs.forEach((unsub) => unsub());
     };
   }, []);
+
+  // 共有中の記録に紐づく授業案はAPI経由で取得する（授業案そのものは非公開のため）
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      for (const r of records) {
+        if (!r.modelType) continue;
+        if (lessonPlans.some((p) => p.id === r.lessonId)) continue;
+        try {
+          const res = await fetch(
+            `/api/practice-plan?type=${encodeURIComponent(r.modelType)}&id=${encodeURIComponent(r.lessonId)}`
+          );
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (cancelled || !data.result) continue;
+          setLessonPlans((prev) =>
+            prev.some((p) => p.id === r.lessonId)
+              ? prev
+              : [...prev, { id: r.lessonId, result: data.result, modelType: r.modelType }]
+          );
+        } catch {}
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [records]);
 
   // 前回訪問時刻の初期化
   useEffect(() => {
