@@ -196,7 +196,7 @@ async function exportPdf(rootId: string, filename: string) {
       scrollY: 0,
     },
     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-    pagebreak: { mode: ["css", "legacy"] },
+    pagebreak: { mode: ["css", "legacy", "avoid-all"] },
   };
 
   try {
