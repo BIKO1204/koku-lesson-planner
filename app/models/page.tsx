@@ -385,6 +385,7 @@ export default function EducationModelsPage() {
           margin: 15,
           filename,
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy", "avoid-all"] },
         })
         .save();
     } catch (e) {
