@@ -793,9 +793,9 @@ export default function PracticeSharePage() {
             lessonPlanHtml += `<ul class="h2pdf-avoid" style="margin:0 0 4px; padding-left:16px;">
               ${flow
                 .map((it: any) =>
-                  `<li style="margin-bottom:2px;">${
+                  `<li style="margin-bottom:2px;"><span style="white-space:pre-wrap;">${
                     typeof it === "string" ? bulletHtml(escapeHtml(reorderFlowText(it))) : escapeHtml(JSON.stringify(it))
-                  }</li>`
+                  }</span></li>`
                 )
                 .join("")}
             </ul>`;
@@ -809,9 +809,9 @@ export default function PracticeSharePage() {
               ${entries
                 .map(
                   ([k, v]) =>
-                    `<li style="margin-bottom:2px;"><strong>${escapeHtml(k)}:</strong> ${
+                    `<li style="margin-bottom:2px;"><strong>${escapeHtml(k)}:</strong> <span style="white-space:pre-wrap;">${
                       typeof v === "string" ? bulletHtml(escapeHtml(reorderFlowText(v))) : escapeHtml(JSON.stringify(v))
-                    }</li>`
+                    }</span></li>`
                 )
                 .join("")}
             </ul>`;
