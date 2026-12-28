@@ -6,7 +6,7 @@ import { signOut, useSession } from "next-auth/react";
 import {
   collection,
   query,
-  orderBy,
+  where,
   onSnapshot,
   addDoc,
   updateDoc,
@@ -101,19 +101,18 @@ export default function EducationModelsPage() {
   // 一覧取得（共有=true か、自分のモデルは常に表示）＋ 新着カウント／通知（許可済みのみ）
   useEffect(() => {
     const colRef = collection(getDb(), "educationModels");
-    const qy = query(
-      colRef,
-      orderBy(
-        sortOrder === "newest" ? "updatedAt" : "name",
-        sortOrder === "newest" ? "desc" : "asc"
-      )
-    );
-
-    const unsub = onSnapshot(qy, (snapshot) => {
-      const raw = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<EducationModel, "id">),
-      })) as EducationModel[];
+    // 未共有の他人のモデルがあると全体が権限エラーになるため、
+    // 共有ONと自分のものを分けて取得して統合する
+    let sharedModels: EducationModel[] = [];
+    let ownModels: EducationModel[] = [];
+    const applyMerged = () => {
+      const byId = new Map<string, EducationModel>();
+      [...sharedModels, ...ownModels].forEach((m) => byId.set(m.id, m));
+      const raw = [...byId.values()].sort((a, b) =>
+        sortOrder === "newest"
+          ? String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))
+          : String(a.name || "").localeCompare(String(b.name || ""), "ja")
+      );
 
       // 共有ON(isShared===true)のものと自分のものだけ表示。未設定は非共有扱い
       const list = raw.filter((m) => m.isShared === true || m.creatorId === userId);
@@ -137,9 +136,32 @@ export default function EducationModelsPage() {
           new Notification(title, { body });
         } catch {}
       }
-    });
+    };
 
-    return () => unsub();
+    const toModels = (snapshot: any): EducationModel[] =>
+      snapshot.docs.map((d: any) => ({
+        id: d.id,
+        ...(d.data() as Omit<EducationModel, "id">),
+      })) as EducationModel[];
+
+    const unsubShared = onSnapshot(
+      query(colRef, where("isShared", "==", true)),
+      (snapshot) => {
+        sharedModels = toModels(snapshot);
+        applyMerged();
+      }
+    );
+    const unsubOwn = userId
+      ? onSnapshot(query(colRef, where("creatorId", "==", userId)), (snapshot) => {
+          ownModels = toModels(snapshot);
+          applyMerged();
+        })
+      : () => {};
+
+    return () => {
+      unsubShared();
+      unsubOwn();
+    };
   }, [sortOrder, userId, lastSeen]);
 
   const handleChange = (field: keyof typeof form, value: string) => {
