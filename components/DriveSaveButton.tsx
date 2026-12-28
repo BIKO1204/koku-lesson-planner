@@ -25,6 +25,7 @@ export default function DriveSaveButton({ unit, className = "" }: DriveSaveButto
           filename:    `${unit}_授業案.pdf`,
           html2canvas: { scale: 2 },
           jsPDF:       { unit: "pt", format: "a4", orientation: "portrait" },
+          pagebreak:   { mode: ["css", "legacy", "avoid-all"] },
         })
         .outputPdf("blob");
 
