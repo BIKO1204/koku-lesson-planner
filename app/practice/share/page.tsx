@@ -648,40 +648,6 @@ export default function PracticeSharePage() {
     return canvas.toDataURL("image/jpeg", jpegQuality);
   };
 
-  // 横長の板書写真を左右2枚に割り、PDFで大きく読めるようにする
-  const splitWideImage = async (dataUrl: string): Promise<string[]> => {
-    try {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error("load"));
-        img.src = dataUrl;
-      });
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
-      if (!w || !h || w / h < 1.5) return [dataUrl];
-      const overlap = Math.floor(w * 0.08);
-      const half = Math.floor(w / 2);
-      const parts: string[] = [];
-      for (const [sx, sw] of [
-        [0, half + overlap],
-        [half - overlap, w - half + overlap],
-      ] as const) {
-        const c = document.createElement("canvas");
-        c.width = sw;
-        c.height = h;
-        const ctx = c.getContext("2d");
-        if (!ctx) return [dataUrl];
-        ctx.drawImage(img, sx, 0, sw, h, 0, 0, sw, h);
-        parts.push(c.toDataURL("image/jpeg", 0.92));
-      }
-      return parts;
-    } catch {
-      return [dataUrl];
-    }
-  };
-
   const convertImagesToBase64 = async (
     images: BoardImage[],
     opts?: EnhanceOpts,
@@ -876,23 +842,16 @@ export default function PracticeSharePage() {
       if (record.boardImages.length > 0) {
         const base64Images = await convertImagesToBase64(record.boardImages, imgOpts);
         boardImagesHtml += `<h2 class="h2pdf-section h2pdf-avoid" style="color:#3F5D45; margin-top:16px; margin-bottom:12px;">板書画像</h2>`;
-        let blockNo = 0;
-        for (let idx = 0; idx < base64Images.length; idx++) {
+        base64Images.forEach((base64, idx) => {
           const original = record.boardImages[idx];
-          const src = base64Images[idx] || original.src;
-          const parts = await splitWideImage(src);
-          parts.forEach((part, pi) => {
-            const label =
-              parts.length > 1 ? `板書${idx + 1}（${pi === 0 ? "左" : "右"}）` : `板書${idx + 1}`;
-            boardImagesHtml += `
-            <div class="h2pdf-section h2pdf-avoid" style="margin-bottom:12px; ${blockNo > 0 ? "page-break-before: always; break-before: page;" : ""}">
-              <p style="margin:4px 0 6px; font-weight:bold;">${label}</p>
-              <img src="${part}" crossorigin="anonymous" class="h2pdf-img" style="filter: contrast(1.10) brightness(1.03) saturate(1.05);" />
+          const src = base64 || original.src;
+          boardImagesHtml += `
+            <div class="h2pdf-section h2pdf-avoid" style="margin-bottom:10px;">
+              <p style="margin:4px 0 6px; font-weight:bold;">板書${idx + 1}</p>
+              <img src="${src}" crossorigin="anonymous" class="h2pdf-img" style="filter: contrast(1.10) brightness(1.03) saturate(1.05);" />
             </div>
           `;
-            blockNo++;
-          });
-        }
+        });
       }
 
       let commentsHtml = "";
