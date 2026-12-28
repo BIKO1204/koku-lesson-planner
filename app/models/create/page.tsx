@@ -15,6 +15,7 @@ import {
   deleteDoc,
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
+import { useConfirm } from "@/components/ConfirmModal";
 
 type EducationModel = {
   id: string;
@@ -30,6 +31,7 @@ type EducationModel = {
 };
 
 export default function EducationModelsPage() {
+  const { confirm, confirmModal } = useConfirm();
   const router = useRouter();
   const { data: session } = useSession();
 
@@ -266,7 +268,7 @@ export default function EducationModelsPage() {
       alert("削除は作成者本人のみ可能です。");
       return;
     }
-    if (!confirm("このモデルを削除しますか？")) return;
+    if (!await confirm("このモデルを削除しますか？")) return;
 
     try {
       await deleteDoc(doc(getDb(), "educationModels", id));
@@ -283,6 +285,7 @@ export default function EducationModelsPage() {
 
   return (
     <>
+      {confirmModal}
       {/* ナビバー（実践記録ページと統一） */}
       <nav style={navBarStyle}>
         <div

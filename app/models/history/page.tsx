@@ -16,6 +16,7 @@ import {
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
 import BulletText from "@/components/BulletText";
+import { useConfirm } from "@/components/ConfirmModal";
 
 /* =========================
  * 型
@@ -309,6 +310,7 @@ function PortfolioEditor({
  * メイン
  * ======================= */
 export default function GroupedHistoryPage() {
+  const { confirm, confirmModal } = useConfirm();
   const { data: session } = useSession();
   const userId = session?.user?.email || "";
   const [groupedHistories, setGroupedHistories] = useState<GroupedHistory[]>([]);
@@ -381,7 +383,7 @@ export default function GroupedHistoryPage() {
   const collapseAll = () => setExpandedIds(new Set());
 
   const deleteHistory = async (id: string) => {
-    if (!confirm("この履歴を削除しますか？")) return;
+    if (!await confirm("この履歴を削除しますか？")) return;
     try {
       await deleteDoc(doc(getDb(), "educationModelsHistory", id));
       setGroupedHistories((prev) =>
@@ -449,6 +451,7 @@ export default function GroupedHistoryPage() {
 
   return (
     <>
+      {confirmModal}
       {/* ナビバー */}
       <nav style={navBarStyle}>
         <div

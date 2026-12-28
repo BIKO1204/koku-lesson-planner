@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, CSSProperties } from "react";
+import { useConfirm } from "@/components/ConfirmModal";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { openDB } from "idb";
@@ -158,6 +159,7 @@ const H2PDF_PRINT_CSS = `
 
 // ---------- コンポーネント本体 ----------
 export default function PracticeHistoryPage() {
+  const { confirm, confirmModal } = useConfirm();
   const { data: session } = useSession();
   const userEmail = session?.user?.email || "";
 
@@ -217,7 +219,7 @@ export default function PracticeHistoryPage() {
   }
 
   async function handleDelete(lessonId: string) {
-    if (!confirm("この実践記録を削除しますか？")) return;
+    if (!await confirm("この実践記録を削除しますか？")) return;
     setDeletingId(lessonId);
     try {
       await deleteLocalRecord(lessonId);
@@ -260,7 +262,7 @@ export default function PracticeHistoryPage() {
     }
 
     if (
-      !confirm(
+      !await confirm(
         `実践記録から授業案を復元します。\n\n作成先: ${coll}\n教材名: ${unit || "（未設定）"}\n学年: ${
           rec.grade || "（未設定）"
         }\nジャンル: ${rec.genre || "（未設定）"}\n\nよろしいですか？`
@@ -318,7 +320,7 @@ export default function PracticeHistoryPage() {
   async function handleReshare(rec: PracticeRecord) {
     const short = normalizeModelType(rec.modelType || "reading");
     const coll = `practiceRecords_${short}`;
-    if (!confirm("この実践記録を共有に戻しますか？\n（共有版実践記録に再掲載されます）")) return;
+    if (!await confirm("この実践記録を共有に戻しますか？\n（共有版実践記録に再掲載されます）")) return;
 
     setSharingId(rec.lessonId);
     try {
@@ -348,7 +350,7 @@ export default function PracticeHistoryPage() {
   async function handleUnshare(rec: PracticeRecord) {
     const short = normalizeModelType(rec.modelType || "reading");
     const coll = `practiceRecords_${short}`;
-    if (!confirm("この実践記録の共有を解除しますか？\n（共有版実践記録から外れます。記録自体は残ります）")) return;
+    if (!await confirm("この実践記録の共有を解除しますか？\n（共有版実践記録から外れます。記録自体は残ります）")) return;
 
     setSharingId(rec.lessonId);
     try {
@@ -517,6 +519,7 @@ export default function PracticeHistoryPage() {
 
   return (
     <>
+      {confirmModal}
       {/* PDF分割回避用CSSを注入 */}
       <style dangerouslySetInnerHTML={{ __html: H2PDF_PRINT_CSS }} />
 
