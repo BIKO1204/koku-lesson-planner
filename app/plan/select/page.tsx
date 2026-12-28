@@ -13,6 +13,7 @@ import {
   doc,
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
+import { useConfirm } from "@/components/ConfirmModal";
 
 type LessonPlan = {
   id: string;
@@ -28,6 +29,7 @@ type LessonPlan = {
 };
 
 export default function SelectPlansPage() {
+  const { confirm, confirmModal } = useConfirm();
   const [plans, setPlans] = useState<LessonPlan[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -95,7 +97,7 @@ export default function SelectPlansPage() {
       alert("まず削除する授業案を選択してください。");
       return;
     }
-    if (!confirm("選択した授業案を本当に削除しますか？")) return;
+    if (!await confirm("選択した授業案を本当に削除しますか？")) return;
 
     const idsToDelete = Array.from(selectedIds);
 
@@ -119,6 +121,7 @@ export default function SelectPlansPage() {
 
   return (
     <main style={mainStyle}>
+      {confirmModal}
       <button onClick={() => router.back()} style={backButtonStyle}>
         ← 戻る
       </button>

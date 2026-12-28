@@ -4,6 +4,7 @@
 import React, { useState, useEffect, CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useConfirm } from "@/components/ConfirmModal";
 import {
   collection,
   query,
@@ -138,6 +139,7 @@ const pickUnitName = (r: PracticeRecord, plan?: LessonPlan) =>
 const CORE_GENRES = ["物語文", "説明文", "詩", "書くこと", "話すこと・聞くこと", "言葉"] as const;
 
 export default function PracticeSharePage() {
+  const { confirm, confirmModal } = useConfirm();
   const { data: session } = useSession();
   const userId = session?.user?.email || "";
   const isAdminUser =
@@ -462,7 +464,7 @@ export default function PracticeSharePage() {
   };
 
   const handleDeleteApiComment = async (r: PracticeRecord, commentId: string) => {
-    if (!confirm("このコメントを削除しますか？")) return;
+    if (!await confirm("このコメントを削除しますか？")) return;
     const key = commentKeyOf(r);
     try {
       const res = await fetch(`/api/comments?id=${encodeURIComponent(commentId)}`, { method: "DELETE" });
@@ -538,7 +540,7 @@ export default function PracticeSharePage() {
       alert("PDFファイル名がありません");
       return;
     }
-    if (!confirm("本当にPDFファイルを削除しますか？")) return;
+    if (!await confirm("本当にPDFファイルを削除しますか？")) return;
 
     setUploadingPdfIds((prev) => [...prev, lessonId]);
     try {
@@ -980,6 +982,7 @@ export default function PracticeSharePage() {
    * ======================= */
   return (
     <>
+      {confirmModal}
       {/* ナビバー */}
       <nav style={navBarStyle}>
         <div
@@ -1509,7 +1512,7 @@ export default function PracticeSharePage() {
                   {isAuthor && (
                     <div style={{ marginTop: 12 }}>
                       <button
-                        onClick={() => {
+                        onClick={async () => {
                           if (!session) return alert("ログインしてください");
                           const record = records.find((x) => x.lessonId === r.lessonId);
                           if (!record || !record.modelType)
@@ -1517,7 +1520,7 @@ export default function PracticeSharePage() {
                           if (record.author !== userId)
                             return alert("共有解除は投稿者のみ可能です");
                           if (
-                            !confirm(
+                            !await confirm(
                               "この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？"
                             )
                           )
@@ -1551,7 +1554,7 @@ export default function PracticeSharePage() {
                           if (!r.modelType)
                             return alert("対象の実践案が見つかりません");
                           if (
-                            !confirm(
+                            !await confirm(
                               "管理者として、この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？"
                             )
                           )

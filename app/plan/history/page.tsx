@@ -3,6 +3,7 @@
 import React, { useEffect, useState, CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useConfirm } from "@/components/ConfirmModal";
 import { signOut, useSession } from "next-auth/react";
 import { flowLinesInOrder } from "@/lib/flowOrder";
 import BulletText from "@/components/BulletText";
@@ -203,6 +204,7 @@ const toDraftFromPlan = (plan: any): any => {
 };
 
 export default function HistoryPage() {
+  const { confirm, confirmModal } = useConfirm();
   const { data: session } = useSession();
   const userEmail = session?.user?.email || "";
 
@@ -312,7 +314,7 @@ export default function HistoryPage() {
           )}\n\n授業案を削除すると、これらの実践記録は残り、以後「授業案から編集」ができなくなります。\n（必要であれば「実践履歴」から個別に削除してください）\n\n授業案のみ削除してよろしいですか？`
       : "この授業案を本当に削除しますか？";
 
-    if (!confirm(warnMsg)) return;
+    if (!await confirm(warnMsg)) return;
 
     let remoteDeleted = false;
     try {
@@ -463,6 +465,7 @@ export default function HistoryPage() {
 
   return (
     <>
+      {confirmModal}
       {/* PDF分割回避用CSSを注入 */}
       <style dangerouslySetInnerHTML={{ __html: H2PDF_PRINT_CSS }} />
 

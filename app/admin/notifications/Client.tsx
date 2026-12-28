@@ -13,6 +13,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { getDb } from "@/lib/firebase";
+import { useConfirm } from "@/components/ConfirmModal";
 
 type Notification = {
   id: string;
@@ -23,6 +24,7 @@ type Notification = {
 };
 
 export default function NotificationAdmin() {
+  const { confirm, confirmModal } = useConfirm();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -155,7 +157,7 @@ export default function NotificationAdmin() {
 
   // 削除
   async function deleteNotification(id: string) {
-    if (!confirm("この通知を削除しますか？")) return;
+    if (!await confirm("この通知を削除しますか？")) return;
     try {
       const ref = doc(getDb(), "通知", id);
       await deleteDoc(ref);
@@ -175,6 +177,7 @@ export default function NotificationAdmin() {
 
   return (
     <div style={{ maxWidth: 980, margin: "24px auto", padding: "0 16px", fontFamily: "var(--font-gothic)" }}>
+      {confirmModal}
       <h1 className="font-mincho" style={{ fontSize: 22, marginBottom: 16 }}>通知管理</h1>
 
       {errorMsg && <div style={alertStyle("error")}>{errorMsg}</div>}
