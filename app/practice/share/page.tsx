@@ -8,7 +8,7 @@ import { useConfirm } from "@/components/ConfirmModal";
 import {
   collection,
   query,
-  orderBy,
+  where,
   onSnapshot,
   doc,
   updateDoc,
@@ -240,7 +240,7 @@ export default function PracticeSharePage() {
     let allRecords: PracticeRecord[] = [];
 
     modelCollections.forEach((colName) => {
-      const qy = query(collection(getDb(), colName), orderBy("practiceDate", "desc"));
+      const qy = query(collection(getDb(), colName), where("isShared", "==", true));
       const unsubscribe = onSnapshot(qy, (snapshot) => {
         const recs: PracticeRecord[] = snapshot.docs
           .map((docSnap) => {
@@ -281,7 +281,7 @@ export default function PracticeSharePage() {
     let allPlans: LessonPlan[] = [];
 
     lessonPlanCollections.forEach((colName) => {
-      const qy = query(collection(getDb(), colName));
+      const qy = query(collection(getDb(), colName), where("isShared", "==", true));
       const unsubscribe = onSnapshot(qy, (snapshot) => {
         const plansData: LessonPlan[] = snapshot.docs.map((docSnap) => ({
           id: docSnap.id,
