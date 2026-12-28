@@ -1527,7 +1527,8 @@ export default function PracticeSharePage() {
                             return alert("共有解除は投稿者のみ可能です");
                           if (
                             !await confirm(
-                              "この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？"
+                              "この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？",
+                              "共有から外す"
                             )
                           )
                             return;
@@ -1561,7 +1562,8 @@ export default function PracticeSharePage() {
                             return alert("対象の実践案が見つかりません");
                           if (
                             !await confirm(
-                              "管理者として、この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？"
+                              "管理者として、この実践記録を共有版から外します（個人の実践記録は残ります）。よろしいですか？",
+                              "共有から外す"
                             )
                           )
                             return;
