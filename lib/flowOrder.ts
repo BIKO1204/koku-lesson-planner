@@ -78,3 +78,16 @@ export function flowLinesInOrder(text: unknown): string[] {
 export function reorderFlowText(text: unknown): string {
   return flowLinesInOrder(text).join("\n");
 }
+
+/** 「1時間目」「2時間目」…のキーから時数を取り出す（無ければ大きな数） */
+export function hourNumberOf(key: string): number {
+  const m = String(key).match(/(\d+)\s*時間目/) || String(key).match(/^(\d+)/);
+  return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
+}
+
+/** 授業の流れのエントリを時数順（1時間目→2時間目…）に並べる */
+export function sortedHourEntries<T>(flow: Record<string, T>): [string, T][] {
+  return Object.entries(flow).sort(
+    (a, b) => hourNumberOf(a[0]) - hourNumberOf(b[0]) || a[0].localeCompare(b[0], "ja")
+  );
+}

@@ -15,7 +15,7 @@ import {
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { useSession } from "next-auth/react";
-import { flowLinesInOrder } from "@/lib/flowOrder";
+import { flowLinesInOrder, sortedHourEntries } from "@/lib/flowOrder";
 import BulletText from "@/components/BulletText";
 
 /** 下書きをローカル保存するキー */
@@ -2017,7 +2017,7 @@ export default function ClientPlan() {
                 <div style={titleStyle}>授業の流れ</div>
                 {parsedResult["授業の流れ"] &&
                   typeof parsedResult["授業の流れ"] === "object" &&
-                  Object.entries(parsedResult["授業の流れ"]).map(([key, val], i) => (
+                  sortedHourEntries(parsedResult["授業の流れ"] as Record<string, any>).map(([key, val], i) => (
                     <div
                       key={`flow-${i}`}
                       style={{

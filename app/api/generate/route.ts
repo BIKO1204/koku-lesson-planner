@@ -156,6 +156,15 @@ function ensureFlowKeys(obj: any, hours: number) {
     if (!Number.isFinite(n) || n < 1 || n > h) delete flow[k];
   }
 
+  // キーの順序を時数順（1時間目→2時間目…）に揃える。
+  // 分割生成のマージ等で順序が崩れても、表示・保存が時数順になる。
+  const ordered: Record<string, any> = {};
+  for (let i = 1; i <= h; i++) {
+    const k = `${i}時間目`;
+    if (k in flow) ordered[k] = flow[k];
+  }
+  obj["授業の流れ"] = ordered;
+
   return obj;
 }
 
