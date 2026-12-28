@@ -16,7 +16,7 @@ import {
   increment,
   runTransaction,
 } from "firebase/firestore";
-import { getDb, getFirebaseStorage } from "@/lib/firebase";
+import { getDb, getFirebaseAuth, getFirebaseStorage } from "@/lib/firebase";
 import { useSession, signOut } from "next-auth/react";
 import { reorderFlowText } from "@/lib/flowOrder";
 import { ANIMAL_ICONS } from "@/lib/animalIcons";
@@ -503,14 +503,17 @@ export default function PracticeSharePage() {
 
     setUploadingPdfIds((prev) => [...prev, lessonId]);
     try {
-      const pdfRef = storageRef(getFirebaseStorage(), `practiceRecords/${lessonId}/${file.name}`);
+      const fbUid = getFirebaseAuth().currentUser?.uid;
+      if (!fbUid) throw new Error("Not logged in");
+      const pdfPath = `practiceRecords/${fbUid}/${lessonId}/${file.name}`;
+      const pdfRef = storageRef(getFirebaseStorage(), pdfPath);
       await uploadBytes(pdfRef, file);
       const url = await getDownloadURL(pdfRef);
       const collectionName = `practiceRecords_${record.modelType}`;
       const docRef = doc(getDb(), collectionName, lessonId);
 
       const newPdfFiles = record.pdfFiles ? [...record.pdfFiles] : [];
-      newPdfFiles.push({ url, name: file.name });
+      newPdfFiles.push({ url, name: file.name, path: pdfPath } as any);
 
       await updateDoc(docRef, { pdfFiles: newPdfFiles });
       alert("PDFをアップロードしました");
@@ -544,7 +547,10 @@ export default function PracticeSharePage() {
 
     setUploadingPdfIds((prev) => [...prev, lessonId]);
     try {
-      const pdfRef = storageRef(getFirebaseStorage(), `practiceRecords/${lessonId}/${pdfName}`);
+      const fbUid = getFirebaseAuth().currentUser?.uid;
+      const stored = (record.pdfFiles || []).find((p: any) => p.name === pdfName) as any;
+      const pdfPath = stored?.path || (fbUid ? `practiceRecords/${fbUid}/${lessonId}/${pdfName}` : `practiceRecords/${lessonId}/${pdfName}`);
+      const pdfRef = storageRef(getFirebaseStorage(), pdfPath);
       await deleteObject(pdfRef);
 
       const collectionName = `practiceRecords_${record.modelType}`;
