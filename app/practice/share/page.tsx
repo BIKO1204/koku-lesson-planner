@@ -22,6 +22,7 @@ import { reorderFlowText } from "@/lib/flowOrder";
 import { ANIMAL_ICONS } from "@/lib/animalIcons";
 import ReflectionText, { reflectionHtml } from "@/components/ReflectionText";
 import BulletText, { bulletHtml } from "@/components/BulletText";
+import { splitFlowHead } from "@/components/FlowFold";
 
 import {
   ref as storageRef,
@@ -1415,7 +1416,33 @@ export default function PracticeSharePage() {
                                       <li key={key}>
                                         <strong>{key}:</strong>{" "}
                                         {typeof val === "string" ? (
-                                          <BulletText text={reorderFlowText(val)} />
+                                          (() => {
+                                            const split = splitFlowHead(val);
+                                            if (!split)
+                                              return (
+                                                <BulletText text={reorderFlowText(val)} />
+                                              );
+                                            return (
+                                              <>
+                                                <BulletText text={split.head} />
+                                                <details style={{ marginTop: 6 }}>
+                                                  <summary
+                                                    style={{
+                                                      cursor: "pointer",
+                                                      color: "var(--ai)",
+                                                      fontWeight: 600,
+                                                      fontSize: 14,
+                                                    }}
+                                                  >
+                                                    活動・反応・支援・評価を見る
+                                                  </summary>
+                                                  <div style={{ marginTop: 6 }}>
+                                                    <BulletText text={split.rest} />
+                                                  </div>
+                                                </details>
+                                              </>
+                                            );
+                                          })()
                                         ) : (
                                           JSON.stringify(val)
                                         )}

@@ -17,6 +17,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { useSession } from "next-auth/react";
 import { flowLinesInOrder, sortedHourEntries } from "@/lib/flowOrder";
 import BulletText from "@/components/BulletText";
+import { splitFlowHead } from "@/components/FlowFold";
 
 /** 下書きをローカル保存するキー */
 const EDIT_KEY = "editLessonPlan";
@@ -2039,7 +2040,7 @@ export default function ClientPlan() {
                       <div className="font-mincho" style={{ fontWeight: 700, fontSize: "1.15rem", color: "var(--ai)", marginBottom: 12 }}>
                         {key}
                       </div>
-                      {flowLinesInOrder(val)
+                      {flowLinesInOrder(splitFlowHead(val)?.head ?? val)
                         .map((line, j) => {
                           const m = line.match(/^【([^】]+)】(.*)$/) || line.match(/^(ねらい|発問|活動|予想される反応|支援|評価)[：:]\s*(.*)$/);
                           const labelColors: Record<string, { c: string; tint: string; text: string }> = {
@@ -2068,6 +2069,42 @@ export default function ClientPlan() {
                             </p>
                           );
                         })}
+                      {splitFlowHead(val) && (
+                        <details style={{ marginTop: 8 }}>
+                          <summary style={{ cursor: "pointer", color: "var(--ai)", fontWeight: 600, fontSize: 14 }}>活動・反応・支援・評価を見る</summary>
+                          <div style={{ marginTop: 8 }}>
+                      {flowLinesInOrder(splitFlowHead(val)?.rest ?? "")
+                          .map((line, j) => {
+                            const m = line.match(/^【([^】]+)】(.*)$/) || line.match(/^(ねらい|発問|活動|予想される反応|支援|評価)[：:]\s*(.*)$/);
+                            const labelColors: Record<string, { c: string; tint: string; text: string }> = {
+                              "ねらい": { c: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
+                              "発問": { c: "var(--shu)", tint: "var(--shu-tint)", text: "var(--shu-dark)" },
+                              "活動": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
+                              "学習活動": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
+                              "予想される反応": { c: "var(--ai)", tint: "var(--ai-tint)", text: "var(--ai)" },
+                              "支援": { c: "var(--wakatake)", tint: "var(--wakatake-tint)", text: "var(--wakatake-dark)" },
+                              "評価": { c: "var(--shu)", tint: "var(--shu-tint)", text: "var(--shu-dark)" },
+                            };
+                            const lc = m ? labelColors[m[1]] : undefined;
+                            return m ? (
+                              <p key={j} className="koku-label-row">
+                                <span
+                                  className="koku-label"
+                                  style={lc ? { borderLeftColor: lc.c, background: lc.tint, color: lc.text } : undefined}
+                                >
+                                  【{m[1]}】
+                                </span>
+                                <span className="koku-label-body"><BulletText text={m[2]} /></span>
+                              </p>
+                            ) : (
+                              <p key={j} style={{ margin: "0 0 12px", lineHeight: 1.85 }}>
+                                {line}
+                              </p>
+                            );
+                          })}
+                          </div>
+                        </details>
+                      )}
                     </div>
                   ))}
               </div>
