@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/authOptions";
 import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { teacherIdOf, RECORD_COLLECTIONS } from "@/lib/teacherId";
+import { notifyRecordOwner } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -48,6 +49,11 @@ export async function POST(req: NextRequest) {
   else {
     await ref.set({ collection, recordId, teacherId: myId, createdAt: new Date().toISOString() });
     liked = true;
+  }
+  if (liked) {
+    const profileSnap = await db.collection("teacherProfiles").doc(myId).get();
+    const actorName = String(profileSnap.exists ? profileSnap.data()?.nickname ?? "" : "").trim() || "先生";
+    await notifyRecordOwner(db, { collection, recordId, type: "like", actorTeacherId: myId, actorName });
   }
   const snap = await db.collection("likes")
     .where("collection", "==", collection).where("recordId", "==", recordId).get();

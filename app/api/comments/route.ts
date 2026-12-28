@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/authOptions";
 import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { teacherIdOf, RECORD_COLLECTIONS } from "@/lib/teacherId";
+import { notifyRecordOwner } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -102,6 +103,7 @@ export async function POST(req: NextRequest) {
     createdAt: new Date().toISOString(),
   };
   const ref = await getAdminDb().collection("comments").add(data);
+  await notifyRecordOwner(getAdminDb(), { collection, recordId, type: "comment", actorTeacherId: myTeacherId, actorName: authorName });
   return NextResponse.json({ comment: toComment(ref.id, data) });
 }
 
