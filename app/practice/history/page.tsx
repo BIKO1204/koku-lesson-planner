@@ -266,6 +266,7 @@ export default function PracticeHistoryPage() {
         `実践記録から授業案を復元します。\n\n作成先: ${coll}\n教材名: ${unit || "（未設定）"}\n学年: ${
           rec.grade || "（未設定）"
         }\nジャンル: ${rec.genre || "（未設定）"}\n\nよろしいですか？`
+        , "復元する"
       )
     ) {
       return;
@@ -320,7 +321,7 @@ export default function PracticeHistoryPage() {
   async function handleReshare(rec: PracticeRecord) {
     const short = normalizeModelType(rec.modelType || "reading");
     const coll = `practiceRecords_${short}`;
-    if (!await confirm("この実践記録を共有に戻しますか？\n（共有版実践記録に再掲載されます）")) return;
+    if (!await confirm("この実践記録を共有に戻しますか？\n（共有版実践記録に再掲載されます）", "再共有する")) return;
 
     setSharingId(rec.lessonId);
     try {
@@ -350,7 +351,7 @@ export default function PracticeHistoryPage() {
   async function handleUnshare(rec: PracticeRecord) {
     const short = normalizeModelType(rec.modelType || "reading");
     const coll = `practiceRecords_${short}`;
-    if (!await confirm("この実践記録の共有を解除しますか？\n（共有版実践記録から外れます。記録自体は残ります）")) return;
+    if (!await confirm("この実践記録の共有を解除しますか？\n（共有版実践記録から外れます。記録自体は残ります）", "共有を解除する")) return;
 
     setSharingId(rec.lessonId);
     try {

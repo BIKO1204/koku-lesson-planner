@@ -11,12 +11,13 @@ import React, { useCallback, useState } from "react";
 export function useConfirm() {
   const [state, setState] = useState<{
     message: string;
+    confirmLabel: string;
     resolve: (v: boolean) => void;
   } | null>(null);
 
-  const confirm = useCallback((message: string) => {
+  const confirm = useCallback((message: string, confirmLabel = "削除する") => {
     return new Promise<boolean>((resolve) => {
-      setState({ message, resolve });
+      setState({ message, confirmLabel, resolve });
     });
   }, []);
 
@@ -86,7 +87,7 @@ export function useConfirm() {
               cursor: "pointer",
             }}
           >
-            削除する
+            {state.confirmLabel}
           </button>
         </div>
       </div>
