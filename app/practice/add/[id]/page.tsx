@@ -362,6 +362,8 @@ export default function PracticeAddPage() {
   const { id } = useParams() as { id: string };
   const searchParams = useSearchParams();
   const modelTypeParam = searchParams?.get("modelType") || "";
+  const recordIdParam = searchParams?.get("recordId") || "";
+  const recordDocId = recordIdParam || id;
   const { data: session } = useSession();
 
   // 認証UID（クラウド下書き保存用）
@@ -455,7 +457,7 @@ export default function PracticeAddPage() {
       const target = preferred ? [preferred] : PRACTICE_COLLECTIONS;
 
       for (const coll of target) {
-        const snap = await getDoc(doc(getDb(), coll, id));
+        const snap = await getDoc(doc(getDb(), coll, recordDocId));
         if (!snap.exists()) continue;
 
         const data = snap.data() as any;
@@ -882,7 +884,7 @@ export default function PracticeAddPage() {
     );
 
     const practiceRecordCollection = toPracticeFromLesson(rec.modelType);
-    const docRef = doc(getDb(), practiceRecordCollection, rec.lessonId);
+    const docRef = doc(getDb(), practiceRecordCollection, recordDocId);
 
     const finalSignature = rec.imagesSignature || calcImagesSignature(sourceImages);
 

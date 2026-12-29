@@ -27,6 +27,7 @@ type BoardImage = { name: string; src: string };
 
 type PracticeRecord = {
   lessonId: string;
+  planId?: string;
   lessonTitle: string;
   practiceDate: string;
   reflection: string;
@@ -100,6 +101,7 @@ async function fetchRemotePracticeRecords(userEmail: string): Promise<PracticeRe
       const data = d.data() as any;
       all.push({
         lessonId: d.id,
+        planId: data.lessonId || d.id,
         lessonTitle: data.lessonTitle || "",
         practiceDate: data.practiceDate || "",
         reflection: data.reflection || "",
@@ -342,6 +344,37 @@ export default function PracticeHistoryPage() {
     } catch (e) {
       console.error(e);
       alert("再共有に失敗しました。");
+    } finally {
+      setSharingId(null);
+    }
+  }
+
+  // 実践記録の複製（同じ授業案にもう1件作る）
+  async function handleDuplicate(rec: PracticeRecord) {
+    const short = normalizeModelType(rec.modelType || "reading");
+    const coll = `practiceRecords_${short}`;
+    if (!await confirm("この実践記録を複製しますか？\n（複製は未共有で作られます）", "複製する")) return;
+    setSharingId(rec.lessonId);
+    try {
+      const snap = await getDoc(doc(getDb(), coll, rec.lessonId));
+      if (!snap.exists()) { alert("元の記録が見つかりませんでした。"); return; }
+      const data = snap.data() as any;
+      const newId = `${rec.planId || rec.lessonId}__c${Date.now()}`;
+      const { likedUsers, ...rest } = data;
+      await setDoc(doc(getDb(), coll, newId), {
+        ...rest,
+        lessonId: rec.planId || rec.lessonId,
+        isShared: false,
+        shared: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      const refreshed = await fetchRemotePracticeRecords(userEmail);
+      setRecords(refreshed);
+      alert("複製しました。一覧の下の方に追加されています。");
+    } catch (e) {
+      console.error(e);
+      alert("複製に失敗しました。");
     } finally {
       setSharingId(null);
     }
@@ -625,13 +658,13 @@ export default function PracticeHistoryPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {records.map((r) => {
               const planForDisplay = lessonPlans.find(
-                (p) => p.id === r.lessonId && p.modelType === normalizeModelType(r.modelType || "")
+                (p) => p.id === (r.planId || r.lessonId) && p.modelType === normalizeModelType(r.modelType || "")
               );
-              const planAny = lessonPlans.find((p) => p.id === r.lessonId);
+              const planAny = lessonPlans.find((p) => p.id === (r.planId || r.lessonId));
 
-              const editHref = `/practice/add/${r.lessonId}?modelType=practiceRecords_${normalizeModelType(
+              const editHref = `/practice/add/${r.planId || r.lessonId}?modelType=practiceRecords_${normalizeModelType(
                 r.modelType || "reading"
-              )}`;
+              )}${r.planId && r.planId !== r.lessonId ? `&recordId=${encodeURIComponent(r.lessonId)}` : ""}`;
 
               const scaleVal = 2;
 
@@ -861,6 +894,10 @@ export default function PracticeHistoryPage() {
                         {sharingId === r.lessonId ? "共有中..." : "再共有"}
                       </button>
                     )}
+
+                    <button onClick={() => handleDuplicate(r)} style={actionBtn} disabled={sharingId === r.lessonId}>
+                      複製
+                    </button>
 
                     <Link href={editHref}>
                       <button style={actionBtn}>編集</button>
