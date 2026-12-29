@@ -30,7 +30,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "共有されていません" }, { status: 404 });
   }
 
-  const planSnap = await db.collection(`lesson_plans_${type}`).doc(id).get();
+  const planId = typeof rec.lessonId === "string" && rec.lessonId ? rec.lessonId : id;
+  const planSnap = await db.collection(`lesson_plans_${type}`).doc(planId).get();
   if (!planSnap.exists) {
     return NextResponse.json({ result: null });
   }
