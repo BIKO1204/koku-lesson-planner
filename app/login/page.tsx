@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 
-export default function LoginPage() {
+function LoginInner() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const error = searchParams?.get("error");
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -24,6 +26,8 @@ export default function LoginPage() {
     <main
       style={{
         display: "flex",
+        flexDirection: "column",
+        gap: "1.25rem",
         alignItems: "center",
         justifyContent: "center",
         height: "100vh",
@@ -33,6 +37,25 @@ export default function LoginPage() {
         fontFamily: "var(--font-gothic)",
       }}
     >
+      {error && (
+        <p
+          role="alert"
+          style={{
+            maxWidth: 520,
+            margin: 0,
+            padding: "1rem 1.25rem",
+            background: "#FDF3F2",
+            border: "1px solid var(--shu)",
+            borderRadius: 8,
+            color: "var(--sumi)",
+            fontSize: "1rem",
+            lineHeight: 1.7,
+          }}
+        >
+          現在は招待制のため、このアカウントでは利用できません。
+          招待されたメールアドレスのGoogleアカウントでログインしてください。
+        </p>
+      )}
       <button
         onClick={() => signIn("google")}
         style={{
@@ -48,5 +71,13 @@ export default function LoginPage() {
         Googleアカウントでログイン
       </button>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginInner />
+    </Suspense>
   );
 }
