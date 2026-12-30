@@ -391,6 +391,7 @@ export default function PracticeSharePage() {
     }
     const collectionName = `practiceRecords_${record.modelType}`;
     const docRef = doc(getDb(), collectionName, lessonId);
+    const alreadyLiked = record.likedUsers?.includes(userId) ?? false;
 
     try {
       await runTransaction(getDb(), async (transaction) => {
@@ -411,6 +412,14 @@ export default function PracticeSharePage() {
           });
         }
       });
+      // いいねを付けたときだけ、記録の持ち主へお知らせを作る
+      if (!alreadyLiked) {
+        void fetch("/api/likes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ collection: collectionName, recordId: lessonId, notifyOnly: true }),
+        }).catch(() => {});
+      }
     } catch (error) {
       console.error("いいね処理中にエラー", error);
       alert("いいね処理に失敗しました");

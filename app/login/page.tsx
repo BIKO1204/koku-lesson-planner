@@ -68,7 +68,9 @@ function LoginInner() {
           cursor: "pointer",
         }}
       >
-        Googleアカウントでログイン
+        Googleアカウントで
+        <br />
+        ログイン
       </button>
     </main>
   );

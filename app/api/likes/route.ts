@@ -42,6 +42,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "入力が不正です" }, { status: 400 });
   const myId = teacherIdOf(session!.user!.email!);
   const db = getAdminDb();
+  // 共有版のいいね（Firestore直接更新）からのお知らせ専用呼び出し
+  if (body?.notifyOnly === true) {
+    const profileSnap = await db.collection("teacherProfiles").doc(myId).get();
+    const actorName = String(profileSnap.exists ? profileSnap.data()?.nickname ?? "" : "").trim() || "先生";
+    await notifyRecordOwner(db, { collection, recordId, type: "like", actorTeacherId: myId, actorName });
+    return NextResponse.json({ ok: true });
+  }
   const ref = db.collection("likes").doc(`${collection}__${recordId}__${myId}`);
   const existing = await ref.get();
   let liked: boolean;

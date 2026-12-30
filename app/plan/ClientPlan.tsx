@@ -1240,7 +1240,14 @@ export default function ClientPlan() {
       });
 
       const text = await res.text();
-      if (!res.ok) throw new Error(text || res.statusText);
+      if (!res.ok) {
+        let message = "時間をおいて、もう一度お試しください。";
+        try {
+          const parsed = JSON.parse(text);
+          if (typeof parsed?.error === "string" && parsed.error) message = parsed.error;
+        } catch {}
+        throw new Error(message);
+      }
 
       let data: ParsedResult;
       try {
