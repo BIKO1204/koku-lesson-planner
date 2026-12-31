@@ -390,36 +390,28 @@ export default function PracticeSharePage() {
       return;
     }
     const collectionName = `practiceRecords_${record.modelType}`;
-    const docRef = doc(getDb(), collectionName, lessonId);
-    const alreadyLiked = record.likedUsers?.includes(userId) ?? false;
 
     try {
-      await runTransaction(getDb(), async (transaction) => {
-        const snap = await transaction.get(docRef);
-        if (!snap.exists()) throw new Error("該当データがありません");
-        const data = snap.data() as any;
-        const likedUsers: string[] = data.likedUsers || [];
-
-        if (likedUsers.includes(userId)) {
-          transaction.update(docRef, {
-            likes: increment(-1),
-            likedUsers: likedUsers.filter((id) => id !== userId),
-          });
-        } else {
-          transaction.update(docRef, {
-            likes: increment(1),
-            likedUsers: arrayUnion(userId),
-          });
-        }
+      const res = await fetch("/api/likes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collection: collectionName, recordId: lessonId }),
       });
-      // いいねを付けたときだけ、記録の持ち主へお知らせを作る
-      if (!alreadyLiked) {
-        void fetch("/api/likes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ collection: collectionName, recordId: lessonId, notifyOnly: true }),
-        }).catch(() => {});
-      }
+      if (!res.ok) throw new Error("いいね処理に失敗しました");
+      const data = await res.json();
+      setRecords((prev) =>
+        prev.map((r) =>
+          r.lessonId === lessonId
+            ? {
+                ...r,
+                likes: Math.max(0, (r.likes || 0) + (data.liked ? 1 : -1)),
+                likedUsers: data.liked
+                  ? [...(r.likedUsers || []), userId]
+                  : (r.likedUsers || []).filter((id) => id !== userId),
+              }
+            : r
+        )
+      );
     } catch (error) {
       console.error("いいね処理中にエラー", error);
       alert("いいね処理に失敗しました");
