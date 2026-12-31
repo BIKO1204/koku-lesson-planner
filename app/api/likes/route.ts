@@ -5,6 +5,7 @@ import { requireAllowedUser } from "@/lib/allowedUsers";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { teacherIdOf, RECORD_COLLECTIONS } from "@/lib/teacherId";
 import { notifyRecordOwner } from "@/lib/notify";
+import { FieldValue } from "firebase-admin/firestore";
 
 export const runtime = "nodejs";
 
@@ -42,13 +43,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "入力が不正です" }, { status: 400 });
   const myId = teacherIdOf(session!.user!.email!);
   const db = getAdminDb();
-  // 共有版のいいね（Firestore直接更新）からのお知らせ専用呼び出し
-  if (body?.notifyOnly === true) {
-    const profileSnap = await db.collection("teacherProfiles").doc(myId).get();
-    const actorName = String(profileSnap.exists ? profileSnap.data()?.nickname ?? "" : "").trim() || "先生";
-    await notifyRecordOwner(db, { collection, recordId, type: "like", actorTeacherId: myId, actorName });
-    return NextResponse.json({ ok: true });
-  }
   const ref = db.collection("likes").doc(`${collection}__${recordId}__${myId}`);
   const existing = await ref.get();
   let liked: boolean;
@@ -57,6 +51,13 @@ export async function POST(req: NextRequest) {
     await ref.set({ collection, recordId, teacherId: myId, createdAt: new Date().toISOString() });
     liked = true;
   }
+  // 記録側の表示用カウント（likes / likedUsers）もサーバー側でそろえる
+  const myEmail = session!.user!.email!;
+  await db.collection(collection).doc(recordId).update(
+    liked
+      ? { likes: FieldValue.increment(1), likedUsers: FieldValue.arrayUnion(myEmail) }
+      : { likes: FieldValue.increment(-1), likedUsers: FieldValue.arrayRemove(myEmail) }
+  ).catch(() => {});
   if (liked) {
     const profileSnap = await db.collection("teacherProfiles").doc(myId).get();
     const actorName = String(profileSnap.exists ? profileSnap.data()?.nickname ?? "" : "").trim() || "先生";
